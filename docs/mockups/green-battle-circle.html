@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Green battle circle — Karen preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --lp-green: #57d35b;
+      --lp-green-deep: #3dbd48;
+      --lp-green-soft: rgba(87, 211, 91, 0.28);
+      --lp-surface: #ffffff;
+      --lp-border: rgba(15, 23, 42, 0.1);
+      --lp-ink: #0f172a;
+      --lp-muted: #475569;
+      --lp-font-ui: "Nunito", system-ui, sans-serif;
+      --shadow-open: 0 3px 0 color-mix(in srgb, var(--lp-border) 70%, var(--lp-ink));
+      --shadow-won: 0 3px 0 color-mix(in srgb, var(--lp-green-deep) 82%, var(--lp-ink));
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 1.25rem 1rem 2rem;
+      font-family: var(--lp-font-ui);
+      background: #e8ecf1;
+      color: #334155;
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .page-intro {
+      margin: 0 0 1.25rem;
+      max-width: 52rem;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .gallery {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 1.25rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      align-items: flex-start;
+    }
+
+    .variant {
+      flex: 0 0 390px;
+      width: 390px;
+    }
+
+    .variant__label {
+      margin: 0 0 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #475569;
+    }
+
+    .phone {
+      --lp-surface: #ffffff;
+      --lp-border: rgba(15, 23, 42, 0.1);
+      --lp-ink: #0f172a;
+      --lp-muted: #475569;
+      width: 390px;
+      background: linear-gradient(180deg, #dbe6f2 0%, #eef1ea 55%, #e8edf4 100%);
+      border-radius: 20px;
+      padding: 14px 0 12px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+    }
+
+    .phone.is-dark {
+      --lp-surface: #171c22;
+      --lp-border: rgba(255, 255, 255, 0.1);
+      --lp-ink: #f3f6f8;
+      --lp-muted: #9aa6b2;
+      background: linear-gradient(180deg, #1e2a44 0%, #1a2032 55%, #0b0f14 100%);
+    }
+
+  .goal {
+      margin: 0 12px 10px;
+      padding: 10px 12px;
+      background: color-mix(in srgb, var(--lp-surface) 92%, transparent);
+      border: 1px solid var(--lp-border);
+      border-radius: 16px;
+    }
+
+    .goal__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .goal__title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--lp-ink);
+    }
+
+    .goal__pct {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--lp-muted);
+    }
+
+    .goal__track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--lp-border);
+      overflow: hidden;
+    }
+
+    .goal__fill {
+      display: block;
+      height: 100%;
+      width: 30%;
+      border-radius: inherit;
+      background: var(--lp-green-deep);
+    }
+
+    .rows {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      background: color-mix(in srgb, var(--lp-surface) 88%, transparent);
+      border-top: 1px solid var(--lp-border);
+      border-bottom: 1px solid var(--lp-border);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.35rem 0.75rem;
+      min-height: 3rem;
+      border-top: 1px solid var(--lp-border);
+    }
+
+    .row:first-child { border-top: 0; }
+
+    .row__title {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--lp-ink);
+    }
+
+    .tap-wrap {
+      position: relative;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+    }
+
+    .tap-wrap--show-outline::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px dashed color-mix(in srgb, var(--lp-green) 55%, var(--lp-muted));
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .tap-wrap--auto {
+      width: auto;
+      height: auto;
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    .circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2.5px solid var(--lp-border);
+      background: var(--lp-surface);
+      box-shadow: var(--shadow-open);
+      position: relative;
+      flex: none;
+    }
+
+    .circle--next {
+      width: 32px;
+      height: 32px;
+      border-width: 3px;
+      border-color: var(--lp-green);
+    }
+
+    .circle--next-a {
+      background: var(--lp-green-soft);
+    }
+
+    .circle--next-b {
+      background: var(--lp-surface);
+      box-shadow:
+        var(--shadow-open),
+        0 0 0 2px color-mix(in srgb, var(--lp-green) 22%, transparent),
+        0 0 14px color-mix(in srgb, var(--lp-green) 35%, transparent);
+    }
+
+    .circle--won {
+      background: var(--lp-green);
+      border-color: var(--lp-green);
+      box-shadow: var(--shadow-won);
+    }
+
+    .circle--won::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0.28rem;
+      height: 0.55rem;
+      margin-top: -0.32rem;
+      margin-left: -0.16rem;
+      border: solid var(--lp-surface);
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg);
+    }
+
+    .variant__note {
+      margin: 0.55rem 0 0;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: #475569;
+      min-height: 2.6em;
+    }
+
+    .dark-block {
+      margin-top: 8px;
+      border-top: 1px dashed var(--lp-border);
+      padding-top: 8px;
+    }
+
+    .dark-block__mini {
+      margin: 0 12px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--lp-muted);
+    }
+  </style>
+</head>
+<body>
+  <h1>Open battle check — photo Today</h1>
+  <p class="page-intro">Static preview for Karen. Values match production tokens; dashed squares show a 44×44 tap target in mockups only.</p>
+
+  <div class="gallery">
+    <!-- 1 NOW -->
+    <section class="variant">
+      <p class="variant__label">1 — Now</p>
+      <div class="phone">
+        <div class="goal">
+          <div class="goal__row">
+            <p class="goal__title">Camp progress</p>
+            <p class="goal__pct">30%</p>
+          </div>
+          <div class="goal__track"><span class="goal__fill"></span></div>
+        </div>
+        <ul class="rows">
+          <li class="row">
+            <p class="row__title">Walk 10 minutes</p>
+            <span class="circle" aria-hidden="true"></span>
+          </li>
+          <li class="row">
+            <p class="row__title">Read 5 pages</p>
+            <span class="circle" aria-hidden="true"></span>
+          </li>
+          <li class="row">
+            <p class="row__title">Drink a glass of water</p>
+            <span class="circle" aria-hidden="true"></span>
+          </li>
+        </ul>
+      </div>
+      <p class="variant__note">What we ship today: every open battle uses a small white circle.</p>
+    </section>
+
+    <!-- 2 Option A -->
+    <section class="variant">
+      <p class="variant__label">2 — Option A</p>
+      <div class="phone">
+        <div class="goal">
+          <div class="goal__row">
+            <p class="goal__title">Camp progress</p>
+            <p class="goal__pct">30%</p>
+          </div>
+          <div class="goal__track"><span class="goal__fill"></span></div>
+        </div>
+        <ul class="rows">
+          <li class="row">
+            <p class="row__title">Walk 10 minutes</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle circle--next circle--next-a" aria-hidden="true"></span>
+            </div>
+          </li>
+          <li class="row">
+            <p class="row__title">Read 5 pages</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle" aria-hidden="true"></span>
+            </div>
+          </li>
+          <li class="row">
+            <p class="row__title">Drink a glass of water</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle" aria-hidden="true"></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <p class="variant__note">Only the next battle is green (soft fill); bigger tap target; the rest stay white.</p>
+    </section>
+
+    <!-- 3 Option B -->
+    <section class="variant">
+      <p class="variant__label">3 — Option B</p>
+      <div class="phone">
+        <div class="goal">
+          <div class="goal__row">
+            <p class="goal__title">Camp progress</p>
+            <p class="goal__pct">30%</p>
+          </div>
+          <div class="goal__track"><span class="goal__fill"></span></div>
+        </div>
+        <ul class="rows">
+          <li class="row">
+            <p class="row__title">Walk 10 minutes</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle circle--next circle--next-b" aria-hidden="true"></span>
+            </div>
+          </li>
+          <li class="row">
+            <p class="row__title">Read 5 pages</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle" aria-hidden="true"></span>
+            </div>
+          </li>
+          <li class="row">
+            <p class="row__title">Drink a glass of water</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle" aria-hidden="true"></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <p class="variant__note">Next battle gets a green ring and glow on white; others stay plain.</p>
+    </section>
+
+    <!-- 4 Option C -->
+    <section class="variant">
+      <p class="variant__label">4 — Option C</p>
+      <div class="phone">
+        <div class="goal">
+          <div class="goal__row">
+            <p class="goal__title">Camp progress</p>
+            <p class="goal__pct">30%</p>
+          </div>
+          <div class="goal__track"><span class="goal__fill"></span></div>
+        </div>
+        <ul class="rows">
+          <li class="row">
+            <p class="row__title">Walk 10 minutes</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle circle--next circle--next-a" aria-hidden="true"></span>
+            </div>
+          </li>
+          <li class="row">
+            <p class="row__title">Read 5 pages</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle circle--next circle--next-a" aria-hidden="true"></span>
+            </div>
+          </li>
+          <li class="row">
+            <p class="row__title">Drink a glass of water</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle circle--next circle--next-a" aria-hidden="true"></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <p class="variant__note">Every open battle looks like Option A — compare with “next only”.</p>
+    </section>
+
+    <!-- 5 WON -->
+    <section class="variant">
+      <p class="variant__label">5 — Won + next</p>
+      <div class="phone">
+        <div class="goal">
+          <div class="goal__row">
+            <p class="goal__title">Camp progress</p>
+            <p class="goal__pct">30%</p>
+          </div>
+          <div class="goal__track"><span class="goal__fill"></span></div>
+        </div>
+        <ul class="rows">
+          <li class="row">
+            <p class="row__title" style="text-decoration: line-through; color: var(--lp-muted);">Walk 10 minutes</p>
+            <span class="circle circle--won" aria-hidden="true"></span>
+          </li>
+          <li class="row">
+            <p class="row__title">Read 5 pages</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle circle--next circle--next-a" aria-hidden="true"></span>
+            </div>
+          </li>
+          <li class="row">
+            <p class="row__title">Drink a glass of water</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle" aria-hidden="true"></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <p class="variant__note">Won stays solid green with a tick; the new “next” row picks up Option A.</p>
+    </section>
+
+    <!-- 6 Dark -->
+    <section class="variant">
+      <p class="variant__label">6 — Dark theme</p>
+      <div class="phone is-dark">
+        <div class="goal">
+          <div class="goal__row">
+            <p class="goal__title">Camp progress</p>
+            <p class="goal__pct">30%</p>
+          </div>
+          <div class="goal__track"><span class="goal__fill"></span></div>
+        </div>
+        <p class="dark-block__mini">Option A (open)</p>
+        <ul class="rows">
+          <li class="row">
+            <p class="row__title">Walk 10 minutes</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle circle--next circle--next-a" aria-hidden="true"></span>
+            </div>
+          </li>
+          <li class="row">
+            <p class="row__title">Read 5 pages</p>
+            <div class="tap-wrap tap-wrap--show-outline">
+              <span class="circle" aria-hidden="true"></span>
+            </div>
+          </li>
+        </ul>
+        <div class="dark-block">
+          <p class="dark-block__mini">Won + next</p>
+          <ul class="rows">
+            <li class="row">
+              <p class="row__title" style="text-decoration: line-through; color: var(--lp-muted);">Walk 10 minutes</p>
+              <span class="circle circle--won" aria-hidden="true"></span>
+            </li>
+            <li class="row">
+              <p class="row__title">Read 5 pages</p>
+              <div class="tap-wrap tap-wrap--show-outline">
+                <span class="circle circle--next circle--next-a" aria-hidden="true"></span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <p class="variant__note">Same Option A and won styles on dark surfaces and borders.</p>
+    </section>
+  </div>
+</body>
+</html>
