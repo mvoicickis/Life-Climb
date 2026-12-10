@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   get "/auth/google_oauth2/callback", to: "omniauth_callbacks#google_oauth2"
   get "/auth/failure", to: "omniauth_callbacks#failure"
   get "/auth/google_native/start", to: "omniauth_callbacks#google_native_start"
+  post "/auth/google_native", to: "omniauth_callbacks#google_native"
   resources :passwords, param: :token
   resource :registration, only: %i[ new create ]
   resource :two_factor_session, only: %i[ new create destroy ]

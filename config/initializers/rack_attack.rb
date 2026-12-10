@@ -35,6 +35,10 @@ class Rack::Attack
     req.ip if req.path == "/auth/google_oauth2/callback" && req.get?
   end
 
+  throttle("google_native_sign_in/ip", limit: 10, period: 3.minutes) do |req|
+    req.ip if req.path == "/auth/google_native" && req.post?
+  end
+
   throttle("registrations/ip", limit: 5, period: 15.minutes) do |req|
     req.ip if req.path == "/registration" && req.post?
   end
