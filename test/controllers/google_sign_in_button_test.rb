@@ -4,6 +4,7 @@ require "test_helper"
 
 class GoogleSignInButtonTest < ActionDispatch::IntegrationTest
   MESSENGER_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/MessengerForiOS;FBAV/450.0.0.0.0;]"
+  HOTWIRE_NATIVE_ANDROID_UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 Hotwire Native Android; Turbo Native Android;"
 
   test "shows continue with google when oauth is configured" do
     with_google_oauth_configured do
@@ -40,6 +41,26 @@ class GoogleSignInButtonTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "hotwire native android shows link instead of google post form" do
+    with_google_oauth_configured do
+      get new_session_path, headers: { "HTTP_USER_AGENT" => HOTWIRE_NATIVE_ANDROID_UA }
+
+      assert_response :success
+      assert_select "a.lp-auth-google-btn[href=?]", "/auth/google_native/start"
+      assert_select "form[action=?]", "/auth/google_oauth2", count: 0
+      assert_select ".lp-auth-or", count: 1
+      assert_select ".lp-auth-google-hint", count: 0
+      assert_match I18n.t("auth.continue_with_google"), response.body
+    end
+  end
+
+  test "google native start redirects to login without a session cookie" do
+    get "/auth/google_native/start"
+
+    assert_redirected_to new_session_path
+    assert_empty cookies[:session_id].to_s
+  end
+
   private
 
   def with_google_oauth_configured
@@ -58,3 +79,4 @@ class GoogleSignInButtonTest < ActionDispatch::IntegrationTest
     previous.each { |key, value| ENV[key] = value }
   end
 end
+

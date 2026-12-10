@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class OmniauthCallbacksController < ApplicationController
-  allow_unauthenticated_access only: %i[ google_oauth2 failure ]
+  allow_unauthenticated_access only: %i[ google_oauth2 failure google_native_start ]
 
   def google_oauth2
     auth = request.env["omniauth.auth"]
@@ -17,9 +17,14 @@ class OmniauthCallbacksController < ApplicationController
     google_sign_in_failed!
   end
 
+  def google_native_start
+    redirect_to new_session_path
+  end
+
   private
 
   def google_sign_in_failed!
     redirect_to new_session_path, alert: t("auth.google_sign_in_failed")
   end
 end
+
