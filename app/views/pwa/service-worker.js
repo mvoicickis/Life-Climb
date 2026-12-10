@@ -152,11 +152,9 @@ self.addEventListener("fetch", (event) => {
       event.respondWith(networkFirstOfflinePage(request))
       return
     }
-    // #region agent log
     // Android WebView custom UA (Hotwire Native) is dropped when a service
     // worker re-fetches HTML. Auth pages key off that UA for the native
     // Google link — do not intercept so the WebView keeps the real header.
-    // #endregion
     if (url.origin === self.location.origin && isAuthDocumentPath(url.pathname)) {
       return
     }
