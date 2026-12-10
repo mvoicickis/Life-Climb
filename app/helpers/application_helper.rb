@@ -546,6 +546,10 @@ module ApplicationHelper
     %w[FBAN FBAV FB_IAB FBIOS Instagram Messenger].any? { |token| ua.include?(token) }
   end
 
+  def hotwire_native_android?
+    request.user_agent.to_s.include?("Hotwire Native Android")
+  end
+
   def beta_card_visible?
     !authenticated? && !play_app?
   end
