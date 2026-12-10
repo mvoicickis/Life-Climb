@@ -558,4 +558,3 @@ module ApplicationHelper
     google_sign_in_configured? && !in_app_browser?
   end
 end
-

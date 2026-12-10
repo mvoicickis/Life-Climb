@@ -79,4 +79,3 @@ class GoogleSignInButtonTest < ActionDispatch::IntegrationTest
     previous.each { |key, value| ENV[key] = value }
   end
 end
-

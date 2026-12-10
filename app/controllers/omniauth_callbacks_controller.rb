@@ -27,4 +27,3 @@ class OmniauthCallbacksController < ApplicationController
     redirect_to new_session_path, alert: t("auth.google_sign_in_failed")
   end
 end
-
