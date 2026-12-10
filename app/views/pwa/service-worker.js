@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v14"
+const CACHE_VERSION = "v15"
 const CACHE_NAME = `lifepoints-${CACHE_VERSION}`
 const PAGE_CACHE_NAME = `${CACHE_NAME}-pages`
 const OFFLINE_URL = "/offline.html"
@@ -150,6 +150,14 @@ self.addEventListener("fetch", (event) => {
     const url = new URL(request.url)
     if (url.origin === self.location.origin && isOfflinePageNavigationPath(url.pathname)) {
       event.respondWith(networkFirstOfflinePage(request))
+      return
+    }
+    // #region agent log
+    // Android WebView custom UA (Hotwire Native) is dropped when a service
+    // worker re-fetches HTML. Auth pages key off that UA for the native
+    // Google link — do not intercept so the WebView keeps the real header.
+    // #endregion
+    if (url.origin === self.location.origin && isAuthDocumentPath(url.pathname)) {
       return
     }
     event.respondWith(networkOnlyDocument(request))
@@ -343,6 +351,17 @@ function isOfflinePageNavigationPath(pathname) {
     pathname === "/" ||
     pathname === "/dashboard" ||
     /^\/life_journeys\/\d+$/.test(pathname)
+  )
+}
+
+function isAuthDocumentPath(pathname) {
+  return (
+    pathname === "/session/new" ||
+    pathname === "/session" ||
+    pathname === "/registrations/new" ||
+    pathname === "/passwords/new" ||
+    pathname.startsWith("/passwords/") ||
+    pathname.startsWith("/auth/")
   )
 }
 
