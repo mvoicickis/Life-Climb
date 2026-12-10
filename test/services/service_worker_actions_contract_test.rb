@@ -57,9 +57,18 @@ class ServiceWorkerActionsContractTest < ActiveSupport::TestCase
   end
 
   test "cache version bumped for high_five push visibility" do
-    assert_includes @source, 'CACHE_VERSION = "v14"'
+    assert_includes @source, 'CACHE_VERSION = "v15"'
     assert_includes @source, "PAGE_CACHE_NAME"
     assert_includes @source, "-pages"
+  end
+
+  test "auth document navigations are not intercepted by the service worker" do
+    assert_includes @source, "isAuthDocumentPath"
+    assert_includes @source, 'pathname === "/session/new"'
+    assert_includes @source, 'pathname.startsWith("/auth/")'
+    fetch_handler = @source[/self\.addEventListener\("fetch"[\s\S]*?(?=self\.addEventListener\("message")/]
+    assert fetch_handler.present?, "expected fetch listener in the service worker"
+    assert_includes fetch_handler, "isAuthDocumentPath(url.pathname)"
   end
 
   test "documents match navigate destination document or Accept html" do
