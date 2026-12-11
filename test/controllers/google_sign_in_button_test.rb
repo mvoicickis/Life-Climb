@@ -15,6 +15,7 @@ class GoogleSignInButtonTest < ActionDispatch::IntegrationTest
       assert_select ".lp-auth-google-btn", count: 1
       assert_match I18n.t("auth.continue_with_google"), response.body
       assert_select ".lp-auth-or", count: 1
+      assert_select "meta[name=google-native-nonce]", count: 0
     end
   end
 
@@ -38,6 +39,7 @@ class GoogleSignInButtonTest < ActionDispatch::IntegrationTest
       assert_select ".lp-auth-google-hint", text: I18n.t("auth.google_open_in_browser")
       assert_select ".lp-auth-or", count: 0
       assert_select "form[action=?]", session_path
+      assert_select "meta[name=google-native-nonce]", count: 0
     end
   end
 
@@ -51,6 +53,24 @@ class GoogleSignInButtonTest < ActionDispatch::IntegrationTest
       assert_select ".lp-auth-or", count: 1
       assert_select ".lp-auth-google-hint", count: 0
       assert_match I18n.t("auth.continue_with_google"), response.body
+      nonce = css_select("meta[name=google-native-nonce]").first["content"]
+      assert nonce.present?
+      assert_equal nonce, session["google_native_nonce"]["v"]
+
+      get new_session_path, headers: { "HTTP_USER_AGENT" => HOTWIRE_NATIVE_ANDROID_UA }
+
+      assert_equal nonce, css_select("meta[name=google-native-nonce]").first["content"]
+    end
+  end
+
+  test "hotwire native android signup shows the google nonce" do
+    with_google_oauth_configured do
+      get new_registration_path, headers: { "HTTP_USER_AGENT" => HOTWIRE_NATIVE_ANDROID_UA }
+
+      assert_response :success
+      nonce = css_select("meta[name=google-native-nonce]").first["content"]
+      assert nonce.present?
+      assert_equal nonce, session["google_native_nonce"]["v"]
     end
   end
 
@@ -59,6 +79,7 @@ class GoogleSignInButtonTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_session_path
     assert_empty cookies[:session_id].to_s
+    assert_nil session["google_native_nonce"]
   end
 
   private

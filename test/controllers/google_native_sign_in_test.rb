@@ -7,6 +7,7 @@ require "openssl"
 class GoogleNativeSignInTest < ActionDispatch::IntegrationTest
   CLIENT_ID = "test-google-native-client-id"
   KID = "test-google-native-kid"
+  NATIVE_UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 Hotwire Native Android; Turbo Native Android;"
 
   setup do
     @user = users(:one)
@@ -167,9 +168,75 @@ class GoogleNativeSignInTest < ActionDispatch::IntegrationTest
     ActionController::Base.allow_forgery_protection = previous
   end
 
+  test "matching nonce signs in and clears the key" do
+    nonce = plant_native_nonce
+    token = id_token(sub: "sub-nonce-#{SecureRandom.hex(4)}", email: @user.email_address, name: @user.name, nonce: nonce)
+
+    post "/auth/google_native", params: { id_token: token }
+
+    assert_redirected_to dashboard_url
+    assert cookies[:session_id].present?
+    assert_nil session["google_native_nonce"]
+  end
+
+  test "matching nonce is cleared before the two factor challenge" do
+    enable_otp!(@admin)
+    nonce = plant_native_nonce
+    token = id_token(sub: "sub-nonce-2fa-#{SecureRandom.hex(4)}", email: @admin.email_address, name: @admin.name, nonce: nonce)
+
+    post "/auth/google_native", params: { id_token: token }
+
+    assert_redirected_to new_two_factor_session_path
+    assert_empty cookies[:session_id].to_s
+    assert_nil session["google_native_nonce"]
+    assert session["pending_2fa_user_id"].present?
+  end
+
+  test "mismatched nonce redirects to login and keeps the key" do
+    nonce = plant_native_nonce
+    token = id_token(
+      sub: "sub-nonce-mismatch-#{SecureRandom.hex(4)}",
+      email: @user.email_address,
+      name: @user.name,
+      nonce: "other-nonce-#{SecureRandom.hex(4)}"
+    )
+
+    post "/auth/google_native", params: { id_token: token }
+
+    assert_redirected_to new_session_path
+    assert_equal I18n.t("auth.google_sign_in_failed"), flash[:alert]
+    assert_empty cookies[:session_id].to_s
+    assert_equal nonce, session["google_native_nonce"]["v"]
+  end
+
+  test "missing nonce claim still signs in and keeps the key through two factor" do
+    enable_otp!(@admin)
+    nonce = plant_native_nonce
+    token = id_token(sub: "sub-nonce-missing-#{SecureRandom.hex(4)}", email: @admin.email_address, name: @admin.name)
+
+    post "/auth/google_native", params: { id_token: token }
+
+    assert_redirected_to new_two_factor_session_path
+    assert_empty cookies[:session_id].to_s
+    assert_equal nonce, session["google_native_nonce"]["v"]
+  end
+
+  test "expired nonce redirects to login" do
+    nonce = plant_native_nonce
+    token = id_token(sub: "sub-nonce-expired-#{SecureRandom.hex(4)}", email: @user.email_address, name: @user.name, nonce: nonce)
+
+    travel 11.minutes do
+      post "/auth/google_native", params: { id_token: token }
+    end
+
+    assert_redirected_to new_session_path
+    assert_equal I18n.t("auth.google_sign_in_failed"), flash[:alert]
+    assert_empty cookies[:session_id].to_s
+  end
+
   private
 
-  def id_token(sub:, email:, name: "Google User", email_verified: true, iss: "https://accounts.google.com", aud: CLIENT_ID, exp: 1.hour.from_now.to_i, signing_key: nil)
+  def id_token(sub:, email:, name: "Google User", email_verified: true, iss: "https://accounts.google.com", aud: CLIENT_ID, exp: 1.hour.from_now.to_i, signing_key: nil, nonce: nil)
     payload = {
       "sub" => sub,
       "email" => email,
@@ -180,8 +247,23 @@ class GoogleNativeSignInTest < ActionDispatch::IntegrationTest
       "exp" => exp,
       "iat" => Time.now.to_i
     }
+    payload["nonce"] = nonce if nonce.present?
 
     JWT.encode(payload, signing_key || @rsa, "RS256", { kid: KID })
+  end
+
+  def plant_native_nonce
+    previous_secret = ENV["GOOGLE_CLIENT_SECRET"]
+    ENV["GOOGLE_CLIENT_SECRET"] = "test-client-secret"
+    get new_session_path, headers: { "HTTP_USER_AGENT" => NATIVE_UA }
+    assert_response :success
+    session["google_native_nonce"].fetch("v")
+  ensure
+    if previous_secret.nil?
+      ENV.delete("GOOGLE_CLIENT_SECRET")
+    else
+      ENV["GOOGLE_CLIENT_SECRET"] = previous_secret
+    end
   end
 
   def stub_jwks!(jwks)
