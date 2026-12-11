@@ -8,6 +8,8 @@ class OverlayHidesNavTest < ApplicationSystemTestCase
   setup do
     page.driver.browser.manage.window.resize_to(360, 640)
     @password = "password12345"
+    visit new_session_path
+    drop_service_worker_caches!
   end
 
   test "finale continue and share stay in viewport while nav is hidden" do
@@ -100,6 +102,26 @@ class OverlayHidesNavTest < ApplicationSystemTestCase
     fill_in "Email", with: user.email_address
     fill_in "Password", with: @password
     click_button "Sign in"
+    assert_selector ".lp-dash.is-today-v2", wait: 8
+  end
+
+  # The worker and its page cache survive Capybara's cookie reset and can
+  # answer /dashboard and /life_journeys/:id with offline.html or another test's HTML.
+  def drop_service_worker_caches!
+    cleared = page.evaluate_async_script(<<~JS)
+      const done = arguments[0];
+      (async () => {
+        if (navigator.serviceWorker) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map((registration) => registration.unregister()));
+        }
+        if (window.caches) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+        }
+      })().then(() => done(true)).catch((error) => done(String(error)));
+    JS
+    assert_equal true, cleared
   end
 
   def assert_nav_hidden!
