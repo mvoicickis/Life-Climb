@@ -25,6 +25,13 @@ class OmniauthCallbacksController < ApplicationController
     claims = Auth::GoogleIdToken.verify(params[:id_token])
     return google_sign_in_failed! if claims.blank?
 
+    status = Auth::GoogleNativeNonce.consume(session, claims["nonce"])
+    if status == :missing
+      Rails.logger.warn("[Auth::GoogleNativeNonce] MissingClaim")
+    elsif status != :ok
+      return google_sign_in_failed!
+    end
+
     result = Auth::GoogleSignIn.call(
       { "extra" => { "raw_info" => claims } },
       referrer: Referrals.referrer_for(cookies)

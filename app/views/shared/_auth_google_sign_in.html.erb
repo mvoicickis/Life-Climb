@@ -2,6 +2,9 @@
   <% if in_app_browser? %>
     <p class="lp-auth-google-hint"><%= t("auth.google_open_in_browser") %></p>
   <% elsif hotwire_native_android? %>
+    <% content_for :head do %>
+      <%= tag.meta name: "google-native-nonce", content: Auth::GoogleNativeNonce.issue(session) %>
+    <% end %>
     <%= link_to "/auth/google_native/start", class: "lp-auth-google-btn" do %>
       <span class="lp-auth-google-btn__inner">
         <svg class="lp-auth-google-btn__icon" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
