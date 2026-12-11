@@ -28868,7 +28868,7 @@ a.lp-rpg-camp-row {
   padding: 0.4rem 0.35rem;
   border-radius: 0.65rem;
   border: 1px solid var(--lp-border);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--lp-surface);
 }
 .lp-feedback__rating-input { position: absolute; opacity: 0; pointer-events: none; }
 .lp-feedback__rating:has(.lp-feedback__rating-input:checked) {
@@ -28880,17 +28880,20 @@ a.lp-rpg-camp-row {
 .lp-feedback__textarea {
   width: 100%;
   border-radius: 0.85rem;
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  background: rgba(0, 0, 0, 0.22);
-  color: inherit;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-surface);
+  color: var(--lp-ink);
   font-size: 1rem;
   font-weight: 600;
   padding: 0.75rem 0.85rem;
   resize: vertical;
 }
+.lp-feedback__textarea::placeholder {
+  color: var(--lp-muted);
+}
 .lp-feedback__textarea:focus {
   outline: none;
-  border-color: var(--lp-green, #57d35b);
+  border-color: var(--lp-green);
 }
 .lp-feedback__submit {
   border: 0;
@@ -28925,16 +28928,19 @@ a.lp-rpg-camp-row {
 .lp-feedback__input {
   width: 100%;
   border-radius: 0.75rem;
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  background: rgba(0, 0, 0, 0.22);
-  color: inherit;
-  font-size: 0.95rem;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  font-size: 1rem;
   font-weight: 700;
   padding: 0.65rem 0.8rem;
 }
+.lp-feedback__input::placeholder {
+  color: var(--lp-muted);
+}
 .lp-feedback__input:focus {
   outline: none;
-  border-color: var(--lp-green, #57d35b);
+  border-color: var(--lp-green);
 }
 .lp-feedback__hint {
   margin: 0;
