@@ -75,6 +75,28 @@ class PushRemindersStatusContractTest < ActiveSupport::TestCase
     assert_includes permission, '"unsupported"'
   end
 
+  test "native settings listens for the permission result and patches accept or denial" do
+    assert_includes @controller, 'document.addEventListener("lifeclimb:notification-permission", this._permissionHandler)'
+    assert_includes @controller, 'document.removeEventListener("lifeclimb:notification-permission", this._permissionHandler)'
+    connect = @controller[/connect\(\)\s*\{[\s\S]*?\n  \}/]
+    assert connect.present?
+    assert_includes connect, "nativeAndroidApp()"
+    assert connect.index("addEventListener") < connect.index("refreshState()")
+    assert_includes @controller, 'status === "granted"'
+    assert_includes @controller, 'status === "denied"'
+    assert_includes @controller, "this.acceptUrlValue"
+    assert_includes @controller, "this.deniedUrlValue"
+    assert_includes @controller, "fetchPatch"
+    assert_includes @controller, 'method: "PATCH"'
+    assert_includes @controller, "this.applyToggle(true)"
+    assert_includes @controller, "nativeTurnOffMessage()"
+    assert_includes @controller, "this.applyToggle(false)"
+    assert_includes @controller, "nativeBlockedMessage()"
+    assert_includes @controller, "Notifications are blocked. Turn them on in your phone settings for Life Climb."
+    web = @controller[/async enable\(event\)\s*\{[\s\S]*?\n  \}/]
+    assert_includes web, "enablePushSubscription"
+  end
+
   test "existing hooks stay wired" do
     assert_includes @controller, "static targets = ["
     assert_includes @controller, '"enable"'

@@ -59,6 +59,7 @@ class SettingsNativeRemindersTest < ActionDispatch::IntegrationTest
     assert_equal "true", host["data-push-reminders-native-android-value"]
     assert_equal "true", host["data-push-reminders-native-on-value"]
     assert_equal native_notifications_enable_path, host["data-push-reminders-native-enable-url-value"]
+    assert_equal accept_push_offer_path, host["data-push-reminders-accept-url-value"]
   end
 
   private
@@ -74,5 +75,6 @@ class SettingsNativeRemindersTest < ActionDispatch::IntegrationTest
     host = css_select("#you-reminders").first
     assert_equal "true", host["data-push-reminders-native-android-value"]
     assert_equal "false", host["data-push-reminders-native-on-value"]
+    assert_equal accept_push_offer_path, host["data-push-reminders-accept-url-value"]
   end
 end

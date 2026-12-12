@@ -3115,6 +3115,7 @@ en:
     reminders_open_chrome: "Open in Chrome"
     reminders_browser_fallback: "your browser"
     reminders_native_phone_settings: "To turn reminders off, use your phone's notification settings."
+    reminders_native_blocked: "Notifications are blocked. Turn them on in your phone settings for Life Climb."
     install_offer:
       row_label: "Add to home screen"
       browser_menu: "Your browser will offer this from its own menu."
