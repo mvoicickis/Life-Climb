@@ -20,6 +20,15 @@ class PushOffersController < ApplicationController
     head :no_content
   end
 
+  def accept
+    current_user.mark_push_offer_accepted!
+    current_user.mark_push_offer_shown!(count_show_day: push_offer_count_show_day_param)
+    Rails.logger.info(
+      "[PushOffer] user_id=#{current_user.id} action=accept source=#{push_offer_source_param}"
+    )
+    head :no_content
+  end
+
   def shown
     current_user.mark_push_offer_shown!(count_show_day: push_offer_count_show_day_param)
     Rails.logger.info(

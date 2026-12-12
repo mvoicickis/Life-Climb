@@ -9,6 +9,7 @@ class UserPushOfferTest < ActiveSupport::TestCase
       push_offer_dismiss_count: 0,
       push_offer_dismissed_at: nil,
       push_offer_permission_denied_at: nil,
+      push_offer_accepted_at: nil,
       push_offer_last_shown_on: nil,
       push_offer_show_days: 0
     )
@@ -91,6 +92,16 @@ class UserPushOfferTest < ActiveSupport::TestCase
   test "permission denied is permanent" do
     @user.mark_push_offer_permission_denied!
     refute @user.push_offer_eligible?(win_number: 1)
+    refute @user.push_offer_eligible?(win_number: 5)
+  end
+
+  test "accepted at stops the offer and does not deny" do
+    @user.mark_push_offer_accepted!
+    @user.mark_push_offer_accepted!
+    @user.reload
+    assert @user.push_offer_accepted_at.present?
+    assert_nil @user.push_offer_permission_denied_at
+    refute @user.push_offer_eligible?
     refute @user.push_offer_eligible?(win_number: 5)
   end
 

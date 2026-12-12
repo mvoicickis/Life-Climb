@@ -14,6 +14,8 @@
      data-controller="push-offer"
      data-push-offer-dismiss-url-value="<%= push_offer_path %>"
      data-push-offer-denied-url-value="<%= push_offer_path %>"
+     data-push-offer-accept-url-value="<%= accept_push_offer_path %>"
+     data-push-offer-native-android-value="<%= hotwire_native_android? ? 'true' : 'false' %>"
      data-push-offer-shown-url-value="<%= shown_push_offer_path %>"
      data-push-offer-vapid-url-value="<%= push_config_path(format: :json) %>"
      data-push-offer-subscribe-url-value="<%= push_subscription_path %>"

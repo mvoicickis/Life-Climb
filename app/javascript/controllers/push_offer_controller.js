@@ -18,6 +18,7 @@ export default class extends Controller {
   static values = {
     dismissUrl: String,
     deniedUrl: String,
+    acceptUrl: String,
     shownUrl: String,
     vapidUrl: String,
     subscribeUrl: String,
@@ -33,6 +34,7 @@ export default class extends Controller {
     countShowDay: { type: Boolean, default: true },
     campSheet: Boolean,
     source: { type: String, default: "today" },
+    nativeAndroid: Boolean,
     yesLabel: String,
     notNowLabel: String,
     iosHeadline: String,
@@ -56,7 +58,9 @@ export default class extends Controller {
     this._prefetchPublicKey = null
     this._doneTimer = null
     this._celebrateHandler = (event) => this.onCelebrate(event.detail || {})
+    this._permissionHandler = (event) => this.onNotificationPermission(event)
     document.addEventListener("battle-day:celebrate", this._celebrateHandler)
+    document.addEventListener("lifeclimb:notification-permission", this._permissionHandler)
     this.syncPushEndpointFields()
     repairPushSubscriptionIfNeeded({
       vapidUrl: this.vapidUrlValue,
@@ -72,6 +76,7 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("battle-day:celebrate", this._celebrateHandler)
+    document.removeEventListener("lifeclimb:notification-permission", this._permissionHandler)
     this.clearDoneTimer()
     this.setPushOfferOpen(false)
     if (this.offerSource() !== "streak") release("push_offer")
@@ -109,6 +114,11 @@ export default class extends Controller {
   }
 
   async prepareOffer() {
+    if (this.nativeAndroidValue) {
+      this.renderCard()
+      return
+    }
+
     const state = await getPushSubscriptionState()
 
     if (state.subscribed) {
@@ -144,6 +154,8 @@ export default class extends Controller {
   }
 
   cardMode() {
+    if (this.nativeAndroidValue) return "remind"
+
     const iosInstallNeeded = isIos() && !isStandalonePwa() && !canEnablePushHere()
     const unsupported = !canEnablePushHere() && !iosInstallNeeded
 
@@ -226,13 +238,7 @@ export default class extends Controller {
       actions.className = "lp-push-offer__actions lp-push-offer__actions--row"
 
       if (mode !== "unsupported") {
-        const yes = document.createElement("button")
-        yes.type = "button"
-        yes.className = "lp-push-offer__yes lp-push-offer__yes--quiet"
-        yes.textContent = this.yesLabelValue
-        yes.addEventListener("click", (event) => this.enable(event))
-        actions.appendChild(yes)
-        this.yesButton = yes
+        actions.appendChild(this.remindYesControl("lp-push-offer__yes lp-push-offer__yes--quiet", this.yesLabelValue))
       } else if (this.settingsUrlValue) {
         const settings = document.createElement("a")
         settings.className = "lp-push-offer__yes lp-push-offer__yes--quiet"
@@ -278,13 +284,7 @@ export default class extends Controller {
       actions.className = "lp-push-offer__actions"
 
       if (mode !== "unsupported") {
-        const yes = document.createElement("button")
-        yes.type = "button"
-        yes.className = "lp-cta lp-push-offer__yes"
-        yes.textContent = this.yesLabelValue
-        yes.addEventListener("click", (event) => this.enable(event))
-        actions.appendChild(yes)
-        this.yesButton = yes
+        actions.appendChild(this.remindYesControl("lp-cta lp-push-offer__yes", this.yesLabelValue))
       } else if (this.settingsUrlValue) {
         const settings = document.createElement("a")
         settings.className = "lp-cta lp-push-offer__yes"
@@ -349,9 +349,14 @@ export default class extends Controller {
     line.textContent = this.mountainLineValue || "One small step each day gets you there."
     ask.appendChild(line)
 
-    const yes = document.createElement("button")
-    yes.type = "button"
+    const yes = this.nativeAndroidValue ? document.createElement("a") : document.createElement("button")
     yes.className = "lp-push-offer__yes is-mountain-yes"
+    if (this.nativeAndroidValue) {
+      yes.href = "/native/notifications/enable"
+    } else {
+      yes.type = "button"
+      yes.addEventListener("click", (event) => this.enable(event))
+    }
     const bell = document.createElement("span")
     bell.className = "lp-push-offer__bell-inline"
     bell.setAttribute("aria-hidden", "true")
@@ -361,7 +366,6 @@ export default class extends Controller {
     const yesText = document.createElement("span")
     yesText.textContent = this.mountainYesValue || "Remind me tomorrow"
     yes.appendChild(yesText)
-    yes.addEventListener("click", (event) => this.enable(event))
     ask.appendChild(yes)
     this.yesButton = yes
 
@@ -461,6 +465,25 @@ export default class extends Controller {
     if (!this.yesButton) return
     this.yesButton.disabled = busy
     this.yesButton.setAttribute("aria-busy", busy ? "true" : "false")
+  }
+
+  remindYesControl(className, label) {
+    if (this.nativeAndroidValue) {
+      const yes = document.createElement("a")
+      yes.className = className
+      yes.href = "/native/notifications/enable"
+      yes.textContent = label
+      this.yesButton = yes
+      return yes
+    }
+
+    const yes = document.createElement("button")
+    yes.type = "button"
+    yes.className = className
+    yes.textContent = label
+    yes.addEventListener("click", (event) => this.enable(event))
+    this.yesButton = yes
+    return yes
   }
 
   offerSource() {
@@ -627,6 +650,40 @@ export default class extends Controller {
     } catch (error) {
       console.error(error)
     }
+  }
+
+  onNotificationPermission(event) {
+    const status = event?.detail?.status
+    if (status === "granted") {
+      this.acceptFromPermission()
+    } else if (status === "later") {
+      this.hideCard()
+    } else if (status === "denied") {
+      this.denyFromPermission()
+    }
+  }
+
+  async acceptFromPermission() {
+    if (this._enabling) return
+
+    this._enabling = true
+    try {
+      if (this.acceptUrlValue) {
+        await this.fetchPatchOk(this.offerUrl(this.acceptUrlValue))
+      }
+      if (this.campSheetValue) this.showCampSheetDone()
+      else this.hideCard()
+    } catch (error) {
+      console.error(error)
+      this.showNotSavedError()
+    } finally {
+      this._enabling = false
+    }
+  }
+
+  async denyFromPermission() {
+    await this.markDenied()
+    this.hideCard()
   }
 
   hideCard() {

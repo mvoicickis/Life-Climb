@@ -40,6 +40,7 @@ Rails.application.routes.draw do
   resource :install_offer, only: %i[ destroy update ]
   resource :push_offer, only: %i[ destroy update ] do
     patch :shown, on: :member
+    patch :accept, on: :member
   end
   resource :streak_commitment, only: %i[ create destroy ], controller: "streak_commitments" do
     post :decline, on: :member
@@ -57,6 +58,7 @@ Rails.application.routes.draw do
     post :test
   end
   resource :native_push_token, only: %i[ create destroy ], controller: "native_push_tokens"
+  get "/native/notifications/enable", to: "native/notifications#enable", as: :native_notifications_enable
   resource :notification_time_zone, only: :update, controller: "notification_time_zones"
   namespace :notifications do
     resource :quick_add, only: :create, controller: "quick_adds"
