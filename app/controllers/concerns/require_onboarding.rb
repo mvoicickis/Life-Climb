@@ -78,6 +78,7 @@ module RequireOnboarding
       camp_arrangements
       settings
       push_subscriptions
+      native_push_tokens
       push_configs
       notification_time_zones
       two_factors

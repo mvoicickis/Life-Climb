@@ -56,6 +56,7 @@ Rails.application.routes.draw do
   resource :push_subscription, only: %i[ create destroy ], controller: "push_subscriptions" do
     post :test
   end
+  resource :native_push_token, only: %i[ create destroy ], controller: "native_push_tokens"
   resource :notification_time_zone, only: :update, controller: "notification_time_zones"
   namespace :notifications do
     resource :quick_add, only: :create, controller: "quick_adds"
