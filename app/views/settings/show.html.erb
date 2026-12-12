@@ -103,11 +103,18 @@
                  data-billing-checkout-checkout-url-value="<%= billing_checkout_path %>"
                  data-billing-checkout-portal-url-value="<%= billing_portal_path %>"
                  <% end %>>
+          <% native_app = hotwire_native_android? %>
+          <% native_reminders_on = current_user.push_offer_accepted_at.present? && current_user.native_push_tokens.exists? %>
+          <% show_native_on = native_app && native_reminders_on %>
           <div id="you-reminders"
                data-controller="push-reminders"
                data-push-reminders-vapid-url-value="<%= push_config_path(format: :json) %>"
                data-push-reminders-subscribe-url-value="<%= push_subscription_path %>"
                data-push-reminders-unsubscribe-url-value="<%= push_subscription_path %>"
+               data-push-reminders-native-android-value="<%= native_app ? 'true' : 'false' %>"
+               data-push-reminders-native-on-value="<%= native_reminders_on ? 'true' : 'false' %>"
+               data-push-reminders-native-enable-url-value="<%= native_notifications_enable_path %>"
+               data-native-turn-off-message="<%= t('settings.reminders_native_phone_settings') %>"
                data-status-on="<%= t('settings.reminders_status_on') %>"
                data-status-off="<%= t('settings.reminders_status_off') %>"
                data-enabled-message="<%= t('settings.reminders_enabled') %>"
@@ -125,18 +132,30 @@
             <div class="lp-you-row lp-you-row--static">
               <span class="lp-you-row__icon" aria-hidden="true">🔔</span>
               <span class="lp-you-row__label"><%= t("settings.reminders_title") %></span>
-              <button type="button"
-                      class="lp-you-switch"
-                      role="switch"
-                      aria-checked="false"
-                      aria-label="<%= t('settings.reminders_title') %>"
-                      data-push-reminders-target="switch"
-                      data-action="click->push-reminders#toggleSwitch">
-                <span class="lp-you-switch__knob"></span>
-              </button>
+              <% if native_app && !native_reminders_on %>
+                <a class="lp-you-switch"
+                   role="switch"
+                   aria-checked="false"
+                   aria-label="<%= t('settings.reminders_title') %>"
+                   href="<%= native_notifications_enable_path %>"
+                   data-push-reminders-target="switch"
+                   data-action="click->push-reminders#toggleSwitch">
+                  <span class="lp-you-switch__knob"></span>
+                </a>
+              <% else %>
+                <button type="button"
+                        class="lp-you-switch<%= " is-on" if show_native_on %>"
+                        role="switch"
+                        aria-checked="<%= show_native_on ? "true" : "false" %>"
+                        aria-label="<%= t('settings.reminders_title') %>"
+                        data-push-reminders-target="switch"
+                        data-action="click->push-reminders#toggleSwitch">
+                  <span class="lp-you-switch__knob"></span>
+                </button>
+              <% end %>
             </div>
-            <div class="lp-you-reminders-hint" data-push-reminders-target="hint" hidden>
-              <p class="lp-you-reminders-hint__text" data-push-reminders-target="hintText"></p>
+            <div class="lp-you-reminders-hint" data-push-reminders-target="hint" <% unless show_native_on %>hidden<% end %>>
+              <p class="lp-you-reminders-hint__text" data-push-reminders-target="hintText"><%= show_native_on ? t("settings.reminders_native_phone_settings") : "" %></p>
               <button type="button"
                       class="lp-you-reminders-hint__action"
                       data-push-reminders-target="turnOn"
@@ -186,7 +205,7 @@
                 <p class="lp-you-sr" data-pwa-install-target="message"></p>
               </div>
             <% end %>
-            <p class="lp-you-sr" hidden data-push-reminders-target="message"></p>
+            <p class="<%= native_app ? "lp-you-reminders-status" : "lp-you-sr" %>" hidden data-push-reminders-target="message"></p>
           </div>
           <div id="you-sound"
                class="lp-you-row lp-you-row--static"

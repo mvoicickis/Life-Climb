@@ -6,6 +6,7 @@ import {
   completePushSubscription,
   enablePushSubscription,
   getPushSubscriptionState,
+  isHotwireNativeAndroid,
   isIos,
   prefetchPushResources,
   repairPushSubscriptionIfNeeded,
@@ -113,8 +114,12 @@ export default class extends Controller {
     }
   }
 
+  hotwireNativeAndroid() {
+    return isHotwireNativeAndroid(this.element.getAttribute("data-push-offer-native-android-value"))
+  }
+
   async prepareOffer() {
-    if (this.nativeAndroidValue) {
+    if (this.hotwireNativeAndroid()) {
       this.renderCard()
       return
     }
@@ -154,7 +159,7 @@ export default class extends Controller {
   }
 
   cardMode() {
-    if (this.nativeAndroidValue) return "remind"
+    if (this.hotwireNativeAndroid()) return "remind"
 
     const iosInstallNeeded = isIos() && !isStandalonePwa() && !canEnablePushHere()
     const unsupported = !canEnablePushHere() && !iosInstallNeeded
@@ -349,9 +354,9 @@ export default class extends Controller {
     line.textContent = this.mountainLineValue || "One small step each day gets you there."
     ask.appendChild(line)
 
-    const yes = this.nativeAndroidValue ? document.createElement("a") : document.createElement("button")
+    const yes = this.hotwireNativeAndroid() ? document.createElement("a") : document.createElement("button")
     yes.className = "lp-push-offer__yes is-mountain-yes"
-    if (this.nativeAndroidValue) {
+    if (this.hotwireNativeAndroid()) {
       yes.href = "/native/notifications/enable"
     } else {
       yes.type = "button"
@@ -468,7 +473,7 @@ export default class extends Controller {
   }
 
   remindYesControl(className, label) {
-    if (this.nativeAndroidValue) {
+    if (this.hotwireNativeAndroid()) {
       const yes = document.createElement("a")
       yes.className = className
       yes.href = "/native/notifications/enable"
@@ -497,6 +502,14 @@ export default class extends Controller {
     host.hidden = false
     this.cardElement = host
     this.yesButton = host.querySelector("[data-action*='push-offer#enable']")
+    if (this.hotwireNativeAndroid() && this.yesButton && this.yesButton.tagName !== "A") {
+      const link = document.createElement("a")
+      link.className = this.yesButton.className
+      link.href = "/native/notifications/enable"
+      link.textContent = this.yesButton.textContent
+      this.yesButton.replaceWith(link)
+      this.yesButton = link
+    }
     this.errorElement = host.querySelector(".lp-push-offer__error, .lp-streak-moment__error")
     this.markShownIfNeeded()
   }
