@@ -3,6 +3,8 @@
 require "test_helper"
 
 class PushOfferTodayTest < ActionDispatch::IntegrationTest
+  HOTWIRE_NATIVE_ANDROID_UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 Hotwire Native Android; Turbo Native Android;"
+
   setup do
     @user = users(:one)
     sign_in_as @user
@@ -36,6 +38,7 @@ class PushOfferTodayTest < ActionDispatch::IntegrationTest
       push_offer_dismiss_count: 0,
       push_offer_dismissed_at: nil,
       push_offer_permission_denied_at: nil,
+      push_offer_accepted_at: nil,
       push_offer_last_shown_on: nil,
       push_offer_show_days: 0
     )
@@ -62,6 +65,8 @@ class PushOfferTodayTest < ActionDispatch::IntegrationTest
     assert_equal "true", host["data-push-offer-compact-value"]
     assert_equal "false", host["data-push-offer-show-not-now-value"]
     assert_equal "today", host["data-push-offer-source-value"]
+    assert_equal "false", host["data-push-offer-native-android-value"]
+    assert_equal accept_push_offer_path, host["data-push-offer-accept-url-value"]
     assert_equal I18n.t("dash.push_offer.ios_steps"), host["data-push-offer-ios-steps-value"]
     assert_equal "", host["data-push-offer-goal-title-value"].to_s
   end
@@ -107,6 +112,14 @@ class PushOfferTodayTest < ActionDispatch::IntegrationTest
     assert_response :success
     host = css_select("#today-push-offer-host").first
     assert_equal "false", host["data-push-offer-show-on-connect-value"]
+  end
+
+  test "native android today host opts the offer into the app" do
+    get dashboard_path, headers: { "HTTP_USER_AGENT" => HOTWIRE_NATIVE_ANDROID_UA }
+    assert_response :success
+    host = css_select("#today-push-offer-host").first
+    assert_equal "true", host["data-push-offer-native-android-value"]
+    assert_equal accept_push_offer_path, host["data-push-offer-accept-url-value"]
   end
 
   test "mountain page has no push offer host" do

@@ -9,7 +9,9 @@ class PushOffersControllerTest < ActionDispatch::IntegrationTest
       push_offer_dismiss_count: 0,
       push_offer_dismissed_at: nil,
       push_offer_permission_denied_at: nil,
-      push_offer_show_days: 0
+      push_offer_accepted_at: nil,
+      push_offer_show_days: 0,
+      push_offer_last_shown_on: nil
     )
     sign_in_as @user
     seed_climb!(@user, today_mission: "Ship auth")
@@ -82,5 +84,37 @@ class PushOffersControllerTest < ActionDispatch::IntegrationTest
     sign_out
     delete push_offer_path
     assert_redirected_to new_session_path
+  end
+
+  test "accept records acceptance without denial and is idempotent" do
+    travel_to Time.zone.local(2026, 8, 6, 15, 0, 0) do
+      patch accept_push_offer_path
+      assert_response :no_content
+      @user.reload
+      assert @user.push_offer_accepted_at.present?
+      assert_nil @user.push_offer_permission_denied_at
+      assert_equal Date.new(2026, 8, 6), @user.push_offer_last_shown_on
+      assert_equal 1, @user.push_offer_show_days
+
+      patch accept_push_offer_path
+      assert_response :no_content
+      @user.reload
+      assert @user.push_offer_accepted_at.present?
+      assert_nil @user.push_offer_permission_denied_at
+      assert_equal 1, @user.push_offer_show_days
+      refute @user.push_offer_eligible?
+    end
+  end
+
+  test "enable url redirects to the dashboard and writes nothing" do
+    get native_notifications_enable_path
+    assert_redirected_to dashboard_path
+    @user.reload
+    assert_nil @user.push_offer_accepted_at
+    assert_nil @user.push_offer_permission_denied_at
+    assert_nil @user.push_offer_dismissed_at
+    assert_nil @user.push_offer_last_shown_on
+    assert_equal 0, @user.push_offer_dismiss_count
+    assert_equal 0, @user.push_offer_show_days
   end
 end
