@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_104800) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -440,6 +440,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
     t.index ["user_id"], name: "index_missions_on_user_id"
   end
 
+  create_table "native_push_tokens", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.text "token", null: false
+    t.string "platform", default: "android", null: false
+    t.datetime "last_seen_at"
+    t.datetime "last_success_at"
+    t.datetime "last_error_at"
+    t.string "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_native_push_tokens_on_token", unique: true
+    t.index ["user_id"], name: "index_native_push_tokens_on_user_id"
+  end
+
   create_table "notification_preferences", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "frequency", default: "sometimes", null: false
@@ -767,6 +781,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
   add_foreign_key "life_point_ledgers", "users"
   add_foreign_key "missions", "life_journeys"
   add_foreign_key "missions", "users"
+  add_foreign_key "native_push_tokens", "users"
   add_foreign_key "notification_preferences", "users"
   add_foreign_key "oauth_identities", "users"
   add_foreign_key "pattern_snapshots", "users"

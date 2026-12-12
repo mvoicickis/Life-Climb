@@ -30,6 +30,7 @@ class User < ApplicationRecord
   has_many :pattern_snapshots, dependent: :destroy
   has_many :user_events, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
+  has_many :native_push_tokens, dependent: :destroy
   has_many :oauth_identities, dependent: :destroy
   has_many :climb_partnerships_as_inviter, class_name: "ClimbPartnership",
            foreign_key: :inviter_id, inverse_of: :inviter, dependent: :destroy
