@@ -33,15 +33,63 @@ export default class extends Controller {
     vapidUrl: String,
     subscribeUrl: String,
     unsubscribeUrl: String,
-    testUrl: String
+    testUrl: String,
+    acceptUrl: String,
+    deniedUrl: String
   }
 
   connect() {
     if (this.nativeAndroidApp()) {
+      this._permissionHandler = (event) => this.onNotificationPermission(event)
+      document.addEventListener("lifeclimb:notification-permission", this._permissionHandler)
       this.applyNativeReminders()
       return
     }
     this.refreshState()
+  }
+
+  disconnect() {
+    if (!this._permissionHandler) return
+    document.removeEventListener("lifeclimb:notification-permission", this._permissionHandler)
+    this._permissionHandler = null
+  }
+
+  onNotificationPermission(event) {
+    if (!this.nativeAndroidApp()) return
+    const status = event?.detail?.status
+    if (status === "granted") this.acceptFromPermission()
+    else if (status === "denied") this.denyFromPermission()
+  }
+
+  async acceptFromPermission() {
+    if (this._permissionBusy) return
+    this._permissionBusy = true
+    try {
+      await this.fetchPatch(this.acceptUrlValue)
+      this.clearMessage()
+      this.applyToggle(true)
+      this.showHintLine(this.nativeTurnOffMessage())
+    } catch (error) {
+      console.error(error)
+      this.showMessage(this.element.dataset.errorMessage || "Something went wrong. Try again.", true)
+    } finally {
+      this._permissionBusy = false
+    }
+  }
+
+  async denyFromPermission() {
+    if (this._permissionBusy) return
+    this._permissionBusy = true
+    try {
+      await this.fetchPatch(this.deniedUrlValue)
+    } catch (error) {
+      console.error(error)
+    }
+    this.applyToggle(false)
+    this.hideHint()
+    this.revealStatusText()
+    this.showMessage(this.nativeBlockedMessage(), false)
+    this._permissionBusy = false
   }
 
   nativeAndroidApp() {
@@ -63,6 +111,11 @@ export default class extends Controller {
   nativeTurnOffMessage() {
     return this.element.getAttribute("data-native-turn-off-message") ||
       "To turn reminders off, use your phone's notification settings."
+  }
+
+  nativeBlockedMessage() {
+    return this.element.getAttribute("data-native-blocked-message") ||
+      "Notifications are blocked. Turn them on in your phone settings for Life Climb."
   }
 
   nativeEnableUrl() {
@@ -312,6 +365,20 @@ export default class extends Controller {
     const host = window.location.host
     const path = `${window.location.pathname}${window.location.search}`
     return `intent://${host}${path}#Intent;scheme=https;package=com.android.chrome;end`
+  }
+
+  async fetchPatch(url) {
+    if (!url) throw new Error("Request failed")
+    const token = document.querySelector("meta[name='csrf-token']")?.content
+    const response = await fetch(url, {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: {
+        Accept: "application/json",
+        "X-CSRF-Token": token || ""
+      }
+    })
+    if (!response.ok) throw new Error("Request failed")
   }
 
   async fetchJson(url, options = {}) {
