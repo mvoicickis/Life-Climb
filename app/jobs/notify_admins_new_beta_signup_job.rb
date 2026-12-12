@@ -24,7 +24,7 @@ class NotifyAdminsNewBetaSignupJob < ApplicationJob
   private
 
   def admin_recipients
-    User.where(admin: true).where(id: PushSubscription.select(:user_id))
+    User.where(admin: true).where(id: User.with_push_channel.select(:id))
   end
 
   def push_body_for(signup)

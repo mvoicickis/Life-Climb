@@ -38,6 +38,16 @@ class NotifyAdminsNewBetaSignupJobTest < ActiveJob::TestCase
     refute_includes admin_ids, @member.id
   end
 
+  test "enqueues for an admin with only a native token" do
+    @admin_sub.destroy!
+    @admin.native_push_tokens.create!(token: "admin-native-token", platform: "android")
+    signup = BetaSignup.create!(email: "native-admin@example.com")
+
+    assert_enqueued_jobs 1, only: SendWebPushJob do
+      NotifyAdminsNewBetaSignupJob.perform_now(signup.id)
+    end
+  end
+
   test "skips admins without push subscriptions" do
     @admin_sub.destroy!
     signup = BetaSignup.create!(email: "quiet@example.com")

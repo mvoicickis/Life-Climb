@@ -83,5 +83,6 @@ gem "rqrcode", "~> 3.2"
 gem "ruby-vips", "~> 2.2"
 
 gem "web-push", "~> 3.1"
+gem "googleauth", "~> 1.17"
 
 gem "stripe", "~> 15.0"

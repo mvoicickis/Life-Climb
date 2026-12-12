@@ -47,7 +47,7 @@ class PushSubscriptionsController < ApplicationController
   end
 
   def test
-    unless current_user.push_subscriptions.exists?
+    unless current_user.push_subscriptions.exists? || current_user.native_push_tokens.exists?
       return render json: { ok: false, error: t("settings.reminders_no_subscription") }, status: :unprocessable_entity
     end
 
