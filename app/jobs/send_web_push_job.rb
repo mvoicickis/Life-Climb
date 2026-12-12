@@ -26,6 +26,16 @@ class SendWebPushJob < ApplicationJob
     end
 
     enrich_message!(user, message)
+
+    native_tokens = user.native_push_tokens.to_a
+    if native_tokens.any?
+      if Notifications::FcmSender.configured?
+        return deliver_native(native_tokens, message)
+      end
+
+      Notifications::FcmSender.log_missing_env_once
+    end
+
     json = message.to_json
     delivered = false
 
@@ -107,6 +117,47 @@ class SendWebPushJob < ApplicationJob
     Time.current.in_time_zone(zone).to_date
   rescue ArgumentError, TZInfo::InvalidTimezoneIdentifier
     Date.current
+  end
+
+  def deliver_native(tokens, message)
+    delivered = false
+    tokens.each do |record|
+      delivered = true if send_native(record, message)
+    end
+    delivered
+  end
+
+  def send_native(record, message)
+    result = Notifications::FcmSender.deliver(device_token: record.token, message: message)
+    if result.ok?
+      record.update_columns(last_success_at: Time.current)
+      return true
+    end
+
+    if result.drop_token?
+      Rails.logger.info(
+        "[SendWebPushJob] native expired user=#{record.user_id} token_id=#{record.id} #{result.summary}"
+      )
+      record.destroy
+      return false
+    end
+
+    stamp_native_error(record, result.summary)
+    false
+  rescue StandardError => e
+    stamp_native_error(record, e.class.name)
+    false
+  end
+
+  def stamp_native_error(record, summary)
+    short = summary.to_s.truncate(180)
+    record.update_columns(
+      last_error_at: Time.current,
+      last_error: short.truncate(255)
+    )
+    Rails.logger.warn(
+      "[SendWebPushJob] native error user=#{record.user_id} token_id=#{record.id} #{short}"
+    )
   end
 
   def send_to(subscription, message)

@@ -4,6 +4,7 @@ require "test_helper"
 
 class SendWebPushJobTest < ActiveJob::TestCase
   FakeResponse = Struct.new(:body, :inspect)
+  FcmResponse = Struct.new(:code, :body)
 
   setup do
     @user = users(:one)
@@ -395,6 +396,173 @@ class SendWebPushJobTest < ActiveJob::TestCase
     refute delivered
   end
 
+  test "native token sends FCM and skips web push" do
+    @user.create_notification_preference!(intensity: "gentle")
+    token = create_native_token!("native-device-token-1")
+
+    with_fcm_env do
+      logs = capture_logs do
+        stub_fcm do |requests|
+          delivered = SendWebPushJob.perform_now(
+            @user.id,
+            {
+              "title" => "Life Climb",
+              "body" => "Push works.",
+              "url" => "/dashboard",
+              "kind" => "test",
+              "tag" => "test-tag",
+              "image" => "https://lifeclimb.app/images/push_mountain.webp"
+            }
+          )
+          assert delivered
+          assert_equal 1, requests.size
+          request = requests.first
+          assert_equal(
+            "https://fcm.googleapis.com/v1/projects/lifeclimb-test/messages:send",
+            request[:uri]
+          )
+          assert_equal "Bearer test-access-token", request[:authorization]
+          body = JSON.parse(request[:body])
+          assert_equal %w[token data android], body["message"].keys
+          refute body["message"].key?("notification")
+          assert_equal "HIGH", body.dig("message", "android", "priority")
+          assert_equal token.token, body.dig("message", "token")
+          data = body.dig("message", "data")
+          assert_equal %w[title body url kind tag image intensity], data.keys
+          data.each_value { |value| assert_kind_of String, value }
+          assert_equal "Life Climb", data["title"]
+          assert_equal "Push works.", data["body"]
+          assert_equal "/dashboard", data["url"]
+          assert_equal "test", data["kind"]
+          assert_equal "test-tag", data["tag"]
+          assert_equal "https://lifeclimb.app/images/push_mountain.webp", data["image"]
+          assert_equal "gentle", data["intensity"]
+          refute_includes request[:body], "actions"
+          refute_includes request[:body], "quick_add"
+        end
+      end
+
+      refute_includes logs, token.token
+      refute_includes logs, "test-access-token"
+      refute_includes logs, "service_account"
+    end
+
+    assert_equal 0, @send_calls
+    assert token.reload.last_success_at.present?
+  end
+
+  test "web-only user still uses web push when FCM is configured" do
+    with_fcm_env do
+      stub_fcm do |requests|
+        delivered = SendWebPushJob.perform_now(
+          @user.id,
+          { "title" => "Hi", "body" => "Test", "kind" => "test" }
+        )
+        assert delivered
+        assert_empty requests
+      end
+    end
+
+    assert_equal 1, @send_calls
+    payload = JSON.parse(@last_kwargs[:message])
+    assert_equal "Hi", payload["title"]
+    assert payload.key?("actions")
+  end
+
+  test "destroys native token on UNREGISTERED" do
+    token = create_native_token!("native-unregistered-token")
+    body = fcm_error_body(status: "NOT_FOUND", error_code: "UNREGISTERED")
+
+    with_fcm_env do
+      stub_fcm(code: "404", body: body) do
+        assert_difference -> { NativePushToken.count }, -1 do
+          delivered = SendWebPushJob.perform_now(@user.id, { "title" => "Hi", "kind" => "test" })
+          refute delivered
+        end
+      end
+    end
+
+    assert_equal 0, @send_calls
+    assert_nil NativePushToken.find_by(id: token.id)
+  end
+
+  test "destroys native token on INVALID_ARGUMENT" do
+    token = create_native_token!("native-invalid-token")
+    body = fcm_error_body(status: "INVALID_ARGUMENT", error_code: "INVALID_ARGUMENT")
+
+    with_fcm_env do
+      stub_fcm(code: "400", body: body) do
+        assert_difference -> { NativePushToken.count }, -1 do
+          SendWebPushJob.perform_now(@user.id, { "title" => "Hi", "kind" => "test" })
+        end
+      end
+    end
+
+    assert_equal 0, @send_calls
+    assert_nil NativePushToken.find_by(id: token.id)
+  end
+
+  test "keeps native token on 500 and stores the error" do
+    token = create_native_token!("native-keep-token")
+    body = fcm_error_body(status: "INTERNAL", error_code: "INTERNAL")
+
+    with_fcm_env do
+      logs = capture_logs do
+        stub_fcm(code: "500", body: body) do
+          delivered = SendWebPushJob.perform_now(@user.id, { "title" => "Hi", "kind" => "test" })
+          refute delivered
+        end
+      end
+      refute_includes logs, token.token
+      refute_includes logs, "test-access-token"
+    end
+
+    token.reload
+    assert token.last_error_at.present?
+    assert_includes token.last_error, "500"
+    refute_includes token.last_error, token.token
+    assert_nil token.last_success_at
+    assert_equal 0, @send_calls
+  end
+
+  test "keeps native token on 400 that is not INVALID_ARGUMENT" do
+    token = create_native_token!("native-bad-payload-token")
+    body = fcm_error_body(status: "FAILED_PRECONDITION", error_code: "FAILED_PRECONDITION")
+
+    with_fcm_env do
+      stub_fcm(code: "400", body: body) do
+        delivered = SendWebPushJob.perform_now(@user.id, { "title" => "Hi", "kind" => "test" })
+        refute delivered
+      end
+    end
+
+    token.reload
+    assert_includes token.last_error, "400"
+    refute_includes token.last_error, "INVALID_ARGUMENT"
+    assert_equal 0, @send_calls
+  end
+
+  test "missing FCM env falls back to web push and logs once" do
+    token = create_native_token!("native-fallback-token")
+
+    without_fcm_env do
+      logs = capture_logs do
+        stub_fcm do |requests|
+          2.times do
+            SendWebPushJob.perform_now(@user.id, { "title" => "Hi", "body" => "Test", "kind" => "test" })
+          end
+          assert_empty requests
+        end
+      end
+      assert_equal 1, logs.scan("falling back to web push").size
+      refute_includes logs, token.token
+      refute_includes logs, "service_account"
+    end
+
+    assert_equal 2, @send_calls
+    assert token.reload.persisted?
+  end
+
   private
 
   def capture_logs
@@ -405,5 +573,74 @@ class SendWebPushJobTest < ActiveJob::TestCase
     io.string
   ensure
     Rails.logger = previous
+  end
+
+  def create_native_token!(value)
+    @user.native_push_tokens.create!(token: value, platform: "android")
+  end
+
+  def fcm_error_body(status:, error_code:)
+    {
+      "error" => {
+        "status" => status,
+        "details" => [
+          {
+            "@type" => "type.googleapis.com/google.firebase.fcm.v1.FcmError",
+            "errorCode" => error_code
+          }
+        ]
+      }
+    }.to_json
+  end
+
+  def with_fcm_env(&block)
+    swap_fcm_env(
+      "FCM_SERVICE_ACCOUNT_JSON" => '{"type":"service_account"}',
+      "FCM_PROJECT_ID" => "lifeclimb-test",
+      &block
+    )
+  end
+
+  def without_fcm_env(&block)
+    swap_fcm_env(
+      "FCM_SERVICE_ACCOUNT_JSON" => nil,
+      "FCM_PROJECT_ID" => nil,
+      &block
+    )
+  end
+
+  def swap_fcm_env(values)
+    previous = values.keys.to_h { |key| [ key, ENV[key] ] }
+    values.each do |key, value|
+      value.nil? ? ENV.delete(key) : ENV[key] = value
+    end
+    Notifications::FcmSender.reset_cache!
+    yield
+  ensure
+    previous&.each do |key, value|
+      value.nil? ? ENV.delete(key) : ENV[key] = value
+    end
+    Notifications::FcmSender.reset_cache!
+  end
+
+  def stub_fcm(code: "200", body: "{}")
+    sender = Notifications::FcmSender
+    original_http = sender.method(:perform_http)
+    original_token = sender.method(:access_token)
+    requests = []
+    response = FcmResponse.new(code, body)
+    sender.define_singleton_method(:access_token) { "test-access-token" }
+    sender.define_singleton_method(:perform_http) do |uri, request|
+      requests << {
+        uri: uri.to_s,
+        body: request.body,
+        authorization: request["Authorization"]
+      }
+      response
+    end
+    yield requests
+  ensure
+    sender.define_singleton_method(:perform_http, original_http)
+    sender.define_singleton_method(:access_token, original_token)
   end
 end

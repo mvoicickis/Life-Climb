@@ -30,8 +30,8 @@ module Notifications
     end
 
     def subscribed_with_preferences
-      User.joins(:notification_preference)
-          .where(id: PushSubscription.select(:user_id))
+      User.with_push_channel
+          .joins(:notification_preference)
           .where.not(notification_preferences: { time_zone: [ nil, "" ] })
     end
 

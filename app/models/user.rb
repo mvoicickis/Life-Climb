@@ -121,6 +121,12 @@ class User < ApplicationRecord
 
   scope :excluding_privileged, -> { where.not(id: privileged.select(:id)) }
 
+  # Web push subscription or a native device token.
+  scope :with_push_channel, -> {
+    where(id: PushSubscription.select(:user_id))
+      .or(where(id: NativePushToken.select(:user_id)))
+  }
+
   def planning_v2?
     planning_version.to_i >= 2
   end

@@ -154,6 +154,16 @@ class PushSubscriptionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "test enqueues when only a native token exists" do
+    @user.native_push_tokens.create!(token: "settings-native-token", platform: "android")
+
+    assert_enqueued_with(job: SendWebPushJob) do
+      post test_push_subscription_path, as: :json
+    end
+
+    assert_response :success
+  end
+
   test "test fails without subscription" do
     post test_push_subscription_path, as: :json
     assert_response :unprocessable_entity
