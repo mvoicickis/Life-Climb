@@ -7,6 +7,7 @@ import {
   enablePushSubscription,
   getPushSubscriptionState,
   isAndroid,
+  isHotwireNativeAndroid,
   repairPushSubscriptionIfNeeded
 } from "push_subscription"
 
@@ -36,10 +37,73 @@ export default class extends Controller {
   }
 
   connect() {
+    if (this.nativeAndroidApp()) {
+      this.applyNativeReminders()
+      return
+    }
     this.refreshState()
   }
 
+  nativeAndroidApp() {
+    return isHotwireNativeAndroid(this.element.getAttribute("data-push-reminders-native-android-value"))
+  }
+
+  applyNativeReminders() {
+    const on = this.element.getAttribute("data-push-reminders-native-on-value") === "true"
+    this.applyToggle(on)
+    this.revealStatusText()
+    if (on) {
+      this.showHintLine(this.nativeTurnOffMessage())
+      return
+    }
+    this.hideHint()
+    this.ensureNativeEnableLink()
+  }
+
+  nativeTurnOffMessage() {
+    return this.element.getAttribute("data-native-turn-off-message") ||
+      "To turn reminders off, use your phone's notification settings."
+  }
+
+  nativeEnableUrl() {
+    return this.element.getAttribute("data-push-reminders-native-enable-url-value") ||
+      "/native/notifications/enable"
+  }
+
+  revealStatusText() {
+    if (!this.hasMessageTarget) return
+    this.messageTarget.classList.remove("lp-you-sr")
+    this.messageTarget.classList.add("lp-you-reminders-status")
+  }
+
+  ensureNativeEnableLink() {
+    if (!this.hasSwitchTarget || this.switchTarget.tagName === "A") return
+
+    const link = document.createElement("a")
+    link.className = this.switchTarget.className
+    link.href = this.nativeEnableUrl()
+    link.setAttribute("role", "switch")
+    link.setAttribute("aria-checked", "false")
+    const label = this.switchTarget.getAttribute("aria-label")
+    if (label) link.setAttribute("aria-label", label)
+    link.setAttribute("data-push-reminders-target", "switch")
+    link.setAttribute("data-action", "click->push-reminders#toggleSwitch")
+    link.innerHTML = this.switchTarget.innerHTML
+    this.switchTarget.replaceWith(link)
+  }
+
+  openNativeNotifications() {
+    window.location.assign(this.nativeEnableUrl())
+  }
+
   async enable(event) {
+    if (this.nativeAndroidApp()) {
+      event.preventDefault()
+      const on = this.hasSwitchTarget && this.switchTarget.classList.contains("is-on")
+      if (!on) this.openNativeNotifications()
+      return
+    }
+
     event.preventDefault()
     this.clearMessage()
 
@@ -74,6 +138,11 @@ export default class extends Controller {
   }
 
   async disable(event) {
+    if (this.nativeAndroidApp()) {
+      event.preventDefault()
+      return
+    }
+
     event.preventDefault()
     this.clearMessage()
 
@@ -138,6 +207,17 @@ export default class extends Controller {
   }
 
   toggleSwitch(event) {
+    if (this.nativeAndroidApp()) {
+      const on = this.hasSwitchTarget && this.switchTarget.classList.contains("is-on")
+      if (on || (this.hasSwitchTarget && this.switchTarget.tagName === "A")) {
+        if (on) event.preventDefault()
+        return
+      }
+      event.preventDefault()
+      this.openNativeNotifications()
+      return
+    }
+
     event.preventDefault()
     const subscribed = this.hasSwitchTarget && this.switchTarget.classList.contains("is-on")
     if (subscribed) this.disable(event)

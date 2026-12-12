@@ -638,6 +638,28 @@
   background: var(--lp-green);
 }
 
+a.lp-you-switch {
+  display: inline-block;
+  box-sizing: border-box;
+  text-decoration: none;
+  color: inherit;
+}
+
+.lp-you-reminders-status {
+  margin: 0;
+  padding: 0 0.85rem 0.75rem;
+  color: var(--lp-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lp-you-reminders-status[hidden] {
+  display: none;
+}
+
 .lp-you-switch__knob {
   position: absolute;
   top: 2px;

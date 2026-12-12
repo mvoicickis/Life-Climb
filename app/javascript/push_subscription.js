@@ -11,6 +11,20 @@ export function isAndroid() {
   return /Android/i.test(navigator.userAgent)
 }
 
+// True when the server flag survived, or this page is the Android app.
+// Service-worker re-fetches drop the custom UA, so the flag can be "false"
+// on HTML that is still running inside the WebView.
+export function isHotwireNativeAndroid(dataFlag) {
+  if (dataFlag === true || dataFlag === "true") return true
+  if (typeof navigator === "undefined") return false
+  return String(navigator.userAgent || "").includes("Hotwire Native Android")
+}
+
+function notificationPermission() {
+  if (typeof Notification === "undefined") return "unsupported"
+  return Notification.permission
+}
+
 // Short browser label for phone-settings help copy.
 export function detectPushBrowserName(ua = typeof navigator !== "undefined" ? navigator.userAgent : "") {
   const s = String(ua || "")
@@ -31,7 +45,8 @@ export function detectPushBrowserName(ua = typeof navigator !== "undefined" ? na
 }
 
 export function canEnablePushHere() {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false
+  if (typeof navigator === "undefined") return false
+  if (!("serviceWorker" in navigator) || typeof PushManager === "undefined") return false
   if (isIos() && !isStandalonePwa()) return false
   return true
 }
@@ -85,24 +100,40 @@ async function postSubscriptionToServer(subscription, subscribeUrl, timeZone = "
 }
 
 export async function getPushSubscriptionState() {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-    return { subscribed: false, permission: Notification.permission }
+  if (
+    typeof navigator === "undefined" ||
+    typeof Notification === "undefined" ||
+    typeof PushManager === "undefined" ||
+    !("serviceWorker" in navigator)
+  ) {
+    return { subscribed: false, permission: "unsupported" }
   }
 
   try {
     const registration = await navigator.serviceWorker.ready
+    if (
+      typeof registration?.pushManager === "undefined" ||
+      typeof registration.pushManager.getSubscription !== "function"
+    ) {
+      return { subscribed: false, permission: "unsupported" }
+    }
+
     const subscription = await registration.pushManager.getSubscription()
+    const permission = notificationPermission()
     return {
-      subscribed: !!subscription && Notification.permission === "granted",
-      permission: Notification.permission,
+      subscribed: !!subscription && permission === "granted",
+      permission,
       endpoint: subscription?.endpoint
     }
   } catch (_) {
-    return { subscribed: false, permission: Notification.permission }
+    return { subscribed: false, permission: notificationPermission() }
   }
 }
 
 export function requestNotificationPermission() {
+  if (typeof Notification === "undefined" || typeof Notification.requestPermission !== "function") {
+    return Promise.resolve("unsupported")
+  }
   return Notification.requestPermission()
 }
 
@@ -124,6 +155,14 @@ export async function completePushSubscription({
   subscribeUrl,
   timeZone = ""
 }) {
+  if (
+    !registration ||
+    typeof registration.pushManager === "undefined" ||
+    typeof registration.pushManager.subscribe !== "function"
+  ) {
+    throw new Error("unsupported")
+  }
+
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(publicKey)
@@ -138,7 +177,8 @@ export async function enablePushSubscription({ vapidUrl, subscribeUrl, timeZone 
     throw new Error("unsupported")
   }
 
-  const permission = await Notification.requestPermission()
+  const permission = await requestNotificationPermission()
+  if (permission === "unsupported") throw new Error("unsupported")
   if (permission !== "granted") {
     return { ok: false, permission }
   }
@@ -165,11 +205,23 @@ export async function enablePushSubscription({ vapidUrl, subscribeUrl, timeZone 
 }
 
 export async function disablePushSubscription({ unsubscribeUrl }) {
-  const registration = "serviceWorker" in navigator ? await navigator.serviceWorker.ready : null
-  const subscription = registration ? await registration.pushManager.getSubscription() : null
-  const endpoint = subscription?.endpoint
+  let endpoint = null
 
-  if (subscription) await subscription.unsubscribe()
+  if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+    if (typeof PushManager === "undefined") throw new Error("unsupported")
+
+    const registration = await navigator.serviceWorker.ready
+    if (
+      typeof registration?.pushManager === "undefined" ||
+      typeof registration.pushManager.getSubscription !== "function"
+    ) {
+      throw new Error("unsupported")
+    }
+
+    const subscription = await registration.pushManager.getSubscription()
+    endpoint = subscription?.endpoint
+    if (subscription && typeof subscription.unsubscribe === "function") await subscription.unsubscribe()
+  }
 
   const url = endpoint
     ? `${unsubscribeUrl}?endpoint=${encodeURIComponent(endpoint)}`
@@ -212,13 +264,23 @@ export async function repairPushSubscriptionIfNeeded({ vapidUrl, subscribeUrl, t
     markPushRepairRan()
 
     const registration = await navigator.serviceWorker.ready
-    let subscription = await registration.pushManager.getSubscription()
+    if (
+      !registration ||
+      typeof registration.pushManager === "undefined" ||
+      typeof registration.pushManager.getSubscription !== "function"
+    ) {
+      return { ok: false, skipped: "unsupported" }
+    }
+
+    const pushManager = registration.pushManager
+    let subscription = await pushManager.getSubscription()
 
     if (!subscription) {
       const { publicKey } = await fetchJson(vapidUrl)
       if (!publicKey) return { ok: false, skipped: "no_vapid" }
+      if (typeof pushManager.subscribe !== "function") return { ok: false, skipped: "unsupported" }
 
-      subscription = await registration.pushManager.subscribe({
+      subscription = await pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(publicKey)
       })

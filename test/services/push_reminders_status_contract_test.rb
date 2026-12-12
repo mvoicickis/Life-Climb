@@ -49,6 +49,32 @@ class PushRemindersStatusContractTest < ActiveSupport::TestCase
     assert_includes @controller, "isAndroid()"
   end
 
+  test "native android detection is shared and prepareOffer checks it first" do
+    offer = Rails.root.join("app/javascript/controllers/push_offer_controller.js").read
+    assert_includes @push, "export function isHotwireNativeAndroid"
+    assert_includes @push, 'dataFlag === "true"'
+    assert_includes @push, "Hotwire Native Android"
+    assert_includes @controller, "isHotwireNativeAndroid"
+    assert_includes offer, "isHotwireNativeAndroid"
+    prepare = offer[/async prepareOffer\(\)\s*\{[\s\S]*?\n  \}/]
+    assert prepare.present?
+    assert_includes prepare, "hotwireNativeAndroid()"
+    assert prepare.index("hotwireNativeAndroid()") < prepare.index("getPushSubscriptionState()")
+  end
+
+  test "missing Notification is unsupported and is not read bare" do
+    state = @push[/export async function getPushSubscriptionState\(\)\s*\{[\s\S]*?\n\}/]
+    assert state.present?
+    assert_includes state, 'typeof Notification === "undefined"'
+    assert_includes state, 'typeof PushManager === "undefined"'
+    assert_includes state, 'permission: "unsupported"'
+    refute_includes state, "permission: Notification.permission"
+    permission = @push[/export function requestNotificationPermission\(\)\s*\{[\s\S]*?\n\}/]
+    assert_includes permission, 'typeof Notification === "undefined"'
+    assert_includes permission, "Notification.requestPermission()"
+    assert_includes permission, '"unsupported"'
+  end
+
   test "existing hooks stay wired" do
     assert_includes @controller, "static targets = ["
     assert_includes @controller, '"enable"'
