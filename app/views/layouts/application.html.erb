@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>" data-theme="<%= theme_for_request %>"<% if hotwire_native_android? %> class="is-hotwire-native-android"<% end %>>
+<html lang="<%= I18n.locale %>" data-theme="<%= theme_for_request %>"<% if hotwire_native_android? %> class="is-hotwire-native-android"<% end %><% if (safe_top_preview = native_safe_top_preview_style) %> style="<%= safe_top_preview %>"<% end %>>
   <head>
     <title><%= page_meta_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

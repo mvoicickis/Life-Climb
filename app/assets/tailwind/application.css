@@ -861,6 +861,7 @@
     justify-content: space-between;
     gap: 0.75rem;
     margin-bottom: 0.25rem;
+    padding-top: var(--lp-safe-top);
   }
 
   .auth-topbar-brand {
@@ -1284,13 +1285,13 @@
     width: min(72rem, 100%);
     margin: 0 auto;
     padding: 0.75rem 1rem;
-    padding-top: max(0.75rem, env(safe-area-inset-top));
+    padding-top: max(0.75rem, var(--lp-safe-top));
   }
 
   @media (min-width: 768px) {
     .lp-landing-nav {
       gap: 0.75rem;
-      padding: 1.35rem 2rem;
+      padding: calc(1.35rem + var(--lp-safe-top)) 2rem 1.35rem;
     }
   }
 
@@ -3708,6 +3709,8 @@
   --lp-rpg-veil-c: rgba(241, 245, 249, 0.78);
   --lp-rpg-scenic-filter: saturate(1.02) contrast(1.02) brightness(1.05);
   --lp-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Browsers use the real inset. The Android app sets --lp-native-safe-top when env() is 0. */
+  --lp-safe-top: max(env(safe-area-inset-top, 0px), var(--lp-native-safe-top, 0px));
 }
 
 html.is-hotwire-native-android {
@@ -3970,7 +3973,7 @@ html[data-theme="dark"] {
   max-width: 100%;
   min-width: 0;
   /* Clear fixed .lp-dash-nav (+ home-indicator). Do not override with Tailwind pb-*. */
-  padding: var(--lp-space-3) var(--lp-space-4) calc(6.75rem + var(--lp-safe-bottom));
+  padding: calc(var(--lp-space-3) + var(--lp-safe-top)) var(--lp-space-4) calc(6.75rem + var(--lp-safe-bottom));
 }
 
 .lp-home__title {
@@ -5585,7 +5588,7 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
 .lp-main:has(.lp-progress) {
   max-width: 42rem;
   margin-inline: auto;
-  padding: 1rem 1rem calc(4.85rem + var(--lp-safe-bottom));
+  padding: calc(1rem + var(--lp-safe-top)) 1rem calc(4.85rem + var(--lp-safe-bottom));
 }
 
 .lp-main:has(.lp-dash.is-today-photo) {
@@ -11358,14 +11361,14 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
   max-width: 42rem;
   width: 100%;
   margin-inline: auto;
-  padding: 0.7rem 0.75rem calc(6.75rem + var(--lp-safe-bottom));
+  padding: calc(0.7rem + var(--lp-safe-top)) 0.75rem calc(6.75rem + var(--lp-safe-bottom));
   overflow-x: clip;
 }
 
 @media (min-width: 640px) {
   .lp-main:has(.lp-progress) {
     max-width: 72rem;
-    padding: 1rem 1rem calc(6.5rem + var(--lp-safe-bottom));
+    padding: calc(1rem + var(--lp-safe-top)) 1rem calc(6.5rem + var(--lp-safe-bottom));
   }
 }
 
@@ -17035,7 +17038,7 @@ button.lp-strategy-overflow {
 .lp-admin__top-inner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 0.85rem 1.1rem;
+  padding: calc(0.85rem + var(--lp-safe-top)) 1.1rem 0.85rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem 1.25rem;
@@ -21828,7 +21831,7 @@ button.lp-basic-sheet__edit-row {
 .lp-flash {
   position: relative;
   z-index: 15;
-  margin: max(0.5rem, env(safe-area-inset-top, 0px)) 0.75rem 0;
+  margin: max(0.5rem, var(--lp-safe-top)) 0.75rem 0;
   min-height: var(--lp-tap, 2.75rem);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
   cursor: pointer;
@@ -28819,7 +28822,7 @@ a.lp-rpg-camp-row {
 .lp-feedback {
   max-width: 28rem;
   margin: 0 auto;
-  padding: 1.25rem 1rem 6rem;
+  padding: calc(1.25rem + var(--lp-safe-top)) 1rem 6rem;
 }
 .lp-feedback__title {
   margin: 0.35rem 0 0;
@@ -29789,7 +29792,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 1.35rem 1rem var(--lp-ob-dock-clearance);
+  padding: calc(1.35rem + var(--lp-safe-top)) 1rem var(--lp-ob-dock-clearance);
   max-width: 28rem;
   margin: 0 auto;
   width: 100%;
@@ -30115,6 +30118,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
 .lp-ob__kicker--standalone {
   position: relative;
   z-index: 2;
+  padding-top: calc(0.85rem + var(--lp-safe-top));
 }
 
 .lp-ob__example-hint {
@@ -30185,7 +30189,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
 
 .lp-ob-intro__skip-form {
   position: absolute;
-  top: 0.7rem;
+  top: calc(0.7rem + var(--lp-safe-top));
   right: 0.7rem;
   z-index: 8;
   margin: 0;
@@ -30583,7 +30587,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding-top: 0.85rem;
+  padding-top: calc(0.85rem + var(--lp-safe-top));
   padding-bottom: 0;
   overflow: hidden;
 }
@@ -30953,7 +30957,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   gap: var(--lp-space-3);
   max-width: 46rem;
   margin: 0 auto;
-  padding: var(--lp-space-3) var(--lp-space-4);
+  padding: calc(var(--lp-space-3) + var(--lp-safe-top)) var(--lp-space-4) var(--lp-space-3);
   min-width: 0;
 }
 

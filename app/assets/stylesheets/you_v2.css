@@ -96,7 +96,7 @@
   align-items: center;
   gap: 0.55rem;
   margin-top: -3.25rem;
-  padding: 0 1rem 1.15rem;
+  padding: var(--lp-safe-top) 1rem 1.15rem;
   text-align: center;
 }
 
