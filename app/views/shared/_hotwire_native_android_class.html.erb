@@ -1,0 +1,4 @@
+<%# Before paint. The native shell already pads the WebView; a service-worker refetch can drop the UA header. %>
+<%= javascript_tag(nonce: true) do %>
+  if ((navigator.userAgent || "").includes("Hotwire Native Android")) document.documentElement.classList.add("is-hotwire-native-android");
+<% end %>

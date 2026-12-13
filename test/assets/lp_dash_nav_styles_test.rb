@@ -44,6 +44,15 @@ class LpDashNavStylesTest < ActiveSupport::TestCase
     refute_match(/linear-gradient/, fab)
   end
 
+  test "v4 tab bar is four equal columns unless the plant slot is present" do
+    bar = @mountain_css[/\.lp-dash-nav\.is-v4\s*\{[^}]+\}/m]
+    assert_match(/grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/, bar)
+
+    with_slot = @mountain_css[/\.lp-dash-nav\.is-v4:has\(\.lp-dash-nav__fab-slot\)\s*\{[^}]+\}/m]
+    assert with_slot, "expected fab-slot grid rule"
+    assert_match(/grid-template-columns:\s*1fr 1fr auto 1fr 1fr/, with_slot)
+  end
+
   test "v4 phone shell uses paper behind reserved nav band" do
     shell = @mountain_css[/\.lp-rpg\.is-v4-phone\s*\{[^}]+\}/m]
     assert shell, "expected .lp-rpg.is-v4-phone block"

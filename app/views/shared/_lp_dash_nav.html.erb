@@ -73,8 +73,8 @@
 <nav class="lp-dash-nav is-v4" aria-label="Primary">
   <%= today_link %>
   <%= mountain_link %>
-  <div class="lp-dash-nav__fab-slot">
-    <% if show_plant_fab %>
+  <% if show_plant_fab %>
+    <div class="lp-dash-nav__fab-slot">
       <button type="button"
               class="lp-dash-nav__fab lp-pressable"
               data-controller="pressable"
@@ -84,8 +84,8 @@
           <path d="M12 5v14M5 12h14"/>
         </svg>
       </button>
-    <% end %>
-  </div>
+    </div>
+  <% end %>
   <%= journey_link %>
   <%= you_link %>
 </nav>

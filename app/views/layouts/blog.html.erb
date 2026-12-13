@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>">
+<html lang="<%= I18n.locale %>"<% if hotwire_native_android? %> class="is-hotwire-native-android"<% end %>>
   <head>
     <title><%= page_meta_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <%= render "shared/hotwire_native_android_class" %>
     <meta name="robots" content="<%= content_for?(:blog_robots) ? yield(:blog_robots) : "index, follow" %>">
     <meta name="application-name" content="Life Climb">
     <%= render "shared/social_meta" %>

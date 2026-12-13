@@ -12,7 +12,7 @@
 }
 
 .lp-streak-moment {
-  --lp-streak-nav-chrome: calc(0.6rem + var(--lp-tap) + env(safe-area-inset-bottom, 0px));
+  --lp-streak-nav-chrome: calc(0.6rem + var(--lp-tap) + var(--lp-safe-bottom));
   position: absolute;
   inset: 0;
   z-index: 6;

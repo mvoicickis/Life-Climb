@@ -224,7 +224,7 @@
   .today-fab {
     position: fixed;
     right: max(1rem, env(safe-area-inset-right));
-    bottom: max(1rem, env(safe-area-inset-bottom));
+    bottom: max(1rem, var(--lp-safe-bottom));
     z-index: 40;
     display: grid;
     place-items: center;
@@ -1428,7 +1428,7 @@
     justify-content: flex-end;
     width: min(40rem, 100%);
     margin: 0 auto 0 0;
-    padding: 1rem 1rem max(1.35rem, env(safe-area-inset-bottom));
+    padding: 1rem 1rem max(1.35rem, var(--lp-safe-bottom));
   }
 
   @media (min-width: 768px) {
@@ -1907,7 +1907,7 @@
 
   .lp-landing-cta-band {
     padding: 3.5rem 1rem 4rem;
-    padding-bottom: max(4rem, calc(2.5rem + env(safe-area-inset-bottom)));
+    padding-bottom: max(4rem, calc(2.5rem + var(--lp-safe-bottom)));
     text-align: center;
   }
 
@@ -1973,7 +1973,7 @@
   .lp-legal {
     width: min(40rem, 100%);
     margin: 0 auto;
-    padding: var(--lp-space-4) var(--lp-space-3) calc(var(--lp-space-5) + env(safe-area-inset-bottom, 0px));
+    padding: var(--lp-space-4) var(--lp-space-3) calc(var(--lp-space-5) + var(--lp-safe-bottom));
     min-width: 0;
     box-sizing: border-box;
   }
@@ -2546,7 +2546,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.15rem;
-  padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom));
+  padding: 0.45rem 0.5rem calc(0.45rem + var(--lp-safe-bottom));
   background: rgba(243, 241, 234, 0.96);
   border-top: 1px solid rgba(28, 36, 33, 0.08);
   backdrop-filter: blur(12px);
@@ -3707,6 +3707,11 @@
   --lp-rpg-veil-b: rgba(248, 250, 252, 0.22);
   --lp-rpg-veil-c: rgba(241, 245, 249, 0.78);
   --lp-rpg-scenic-filter: saturate(1.02) contrast(1.02) brightness(1.05);
+  --lp-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html.is-hotwire-native-android {
+  --lp-safe-bottom: 0px;
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -3803,7 +3808,7 @@ html[data-theme="dark"] {
   color: var(--lp-ink);
   min-height: 100vh;
   min-height: 100dvh;
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(5.5rem + var(--lp-safe-bottom));
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: contain;
 }
@@ -3965,7 +3970,7 @@ html[data-theme="dark"] {
   max-width: 100%;
   min-width: 0;
   /* Clear fixed .lp-dash-nav (+ home-indicator). Do not override with Tailwind pb-*. */
-  padding: var(--lp-space-3) var(--lp-space-4) calc(6.75rem + env(safe-area-inset-bottom, 0px));
+  padding: var(--lp-space-3) var(--lp-space-4) calc(6.75rem + var(--lp-safe-bottom));
 }
 
 .lp-home__title {
@@ -4199,7 +4204,7 @@ html[data-theme="dark"] {
 }
 
 .avatar-picker-sheet__panel {
-  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(1.25rem + var(--lp-safe-bottom));
 }
 
 .avatar-picker-sheet__grid {
@@ -4262,7 +4267,7 @@ html[data-theme="dark"] {
 }
 
 .climb-together-sheet__panel {
-  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(1.25rem + var(--lp-safe-bottom));
 }
 
 .climb-together-sheet__body {
@@ -4340,7 +4345,7 @@ html[data-theme="dark"] {
 .lp-climb-accept__card {
   position: relative;
   z-index: 2;
-  margin: 0 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  margin: 0 1rem calc(1.25rem + var(--lp-safe-bottom));
   padding: 1.15rem 1.1rem 1.2rem;
   background: var(--lp-surface);
   border-radius: var(--lp-radius-card);
@@ -4415,7 +4420,7 @@ html[data-theme="dark"] {
   display: flex;
   flex-direction: column;
   background: var(--lp-paper);
-  padding: 0.75rem 0.75rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.75rem 0.75rem calc(1rem + var(--lp-safe-bottom));
   overflow-y: auto;
 }
 
@@ -4602,7 +4607,7 @@ button.lp-partner-row__cheer {
 }
 
 .delete-account-sheet__panel {
-  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(1.25rem + var(--lp-safe-bottom));
 }
 
 .delete-account-sheet__body {
@@ -4855,7 +4860,7 @@ button.lp-partner-row__cheer {
   grid-template-columns: 1fr 1fr auto 1fr 1fr;
   gap: 0.25rem;
   align-items: center;
-  padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom));
+  padding: 0.55rem 0.75rem calc(0.55rem + var(--lp-safe-bottom));
   background: rgba(245, 246, 243, 0.94);
   border-top: 1px solid rgba(34, 197, 94, 0.12);
   backdrop-filter: blur(14px);
@@ -5580,7 +5585,7 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
 .lp-main:has(.lp-progress) {
   max-width: 42rem;
   margin-inline: auto;
-  padding: 1rem 1rem calc(4.85rem + env(safe-area-inset-bottom));
+  padding: 1rem 1rem calc(4.85rem + var(--lp-safe-bottom));
 }
 
 .lp-main:has(.lp-dash.is-today-photo) {
@@ -5588,7 +5593,7 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
   padding-left: 0;
   padding-right: 0;
   padding-top: 0.35rem;
-  padding-bottom: calc(4.85rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(4.85rem + var(--lp-safe-bottom));
 }
 
 .lp-dash {
@@ -8299,7 +8304,7 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
 /* Habits page — game chrome */
 .lp-habits {
   width: 100%;
-  padding: var(--lp-space-3) var(--lp-space-4) calc(7rem + env(safe-area-inset-bottom, 0px));
+  padding: var(--lp-space-3) var(--lp-space-4) calc(7rem + var(--lp-safe-bottom));
 }
 
 .lp-habits__head {
@@ -9874,7 +9879,7 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
 .lp-adventure__form {
   display: grid;
   gap: 0.75rem;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: var(--lp-safe-bottom);
 }
 
 .lp-adventure__examples-plain {
@@ -11276,7 +11281,7 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 0.05rem;
-  padding: 0.3rem 0.25rem calc(0.3rem + env(safe-area-inset-bottom));
+  padding: 0.3rem 0.25rem calc(0.3rem + var(--lp-safe-bottom));
   background: var(--lp-glass);
   border-top: 1px solid var(--lp-border);
   color: #e2e8f0;
@@ -11353,14 +11358,14 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
   max-width: 42rem;
   width: 100%;
   margin-inline: auto;
-  padding: 0.7rem 0.75rem calc(6.75rem + env(safe-area-inset-bottom));
+  padding: 0.7rem 0.75rem calc(6.75rem + var(--lp-safe-bottom));
   overflow-x: clip;
 }
 
 @media (min-width: 640px) {
   .lp-main:has(.lp-progress) {
     max-width: 72rem;
-    padding: 1rem 1rem calc(6.5rem + env(safe-area-inset-bottom));
+    padding: 1rem 1rem calc(6.5rem + var(--lp-safe-bottom));
   }
 }
 
@@ -11373,7 +11378,7 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
 }
 
 .lp-stats {
-  padding: 0 var(--lp-space-2, 1rem) calc(5rem + env(safe-area-inset-bottom));
+  padding: 0 var(--lp-space-2, 1rem) calc(5rem + var(--lp-safe-bottom));
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -15261,7 +15266,7 @@ button.lp-strategy-overflow {
 
 .lp-strategy-fight.is-sticky {
   position: sticky;
-  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  bottom: calc(4.75rem + var(--lp-safe-bottom));
   z-index: 20;
   display: grid;
   gap: 0.55rem;
@@ -15865,7 +15870,7 @@ button.lp-strategy-overflow {
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: var(--rpg-card, #171c22);
   padding: var(--lp-sheet-space-3) var(--lp-sheet-space-3)
-    max(var(--lp-sheet-space-4), env(safe-area-inset-bottom, 0px));
+    max(var(--lp-sheet-space-4), var(--lp-safe-bottom));
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   transform-origin: center center;
 }
@@ -17015,7 +17020,7 @@ button.lp-strategy-overflow {
   color: var(--lp-ink);
   font-family: var(--lp-font-ui);
   /* Admin has no fixed bottom nav — don't inherit .lp-game void padding */
-  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  padding-bottom: max(1.5rem, var(--lp-safe-bottom));
 }
 
 .lp-admin__top {
@@ -17933,7 +17938,7 @@ button.lp-strategy-overflow {
   max-height: min(85dvh, 40rem);
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 1rem 1.1rem max(1rem, env(safe-area-inset-bottom, 0px));
+  padding: 1rem 1.1rem max(1rem, var(--lp-safe-bottom));
   border-radius: var(--lp-radius-card);
   border: 1px solid var(--lp-border);
   background: var(--lp-surface);
@@ -20711,7 +20716,7 @@ button.lp-strategy-overflow {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.55rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.55rem 0.9rem calc(0.9rem + var(--lp-safe-bottom));
   border-radius: 1.25rem 1.25rem 0 0;
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-bottom: 0;
@@ -20937,7 +20942,7 @@ button.lp-strategy-overflow {
   border: 1px solid var(--lp-border);
   border-bottom: 0;
   box-shadow: var(--lp-shadow-card);
-  padding: 0.5rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.5rem 1rem calc(1rem + var(--lp-safe-bottom));
 }
 .lp-basic-sheet__inner {
   min-width: 0;
@@ -21326,7 +21331,7 @@ button.lp-basic-sheet__edit-row {
   position: fixed;
   left: 14px;
   right: 14px;
-  bottom: calc(4.2rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(4.2rem + var(--lp-safe-bottom));
   z-index: 40;
   max-width: 42rem;
   margin: 0 auto;
@@ -21813,11 +21818,11 @@ button.lp-basic-sheet__edit-row {
 }
 
 .lp-world.is-camp-notebook .lp-camp-notebook {
-  bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(3.75rem + var(--lp-safe-bottom));
 }
 
 .lp-world.is-camp-notebook.is-notebook-open .lp-world__dock {
-  bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(5.75rem + var(--lp-safe-bottom));
 }
 
 .lp-flash {
@@ -22679,7 +22684,7 @@ button.lp-basic-sheet__edit-row {
 .lp-rpg {
   position: relative;
   min-height: 100dvh;
-  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(6.5rem + var(--lp-safe-bottom));
   overflow-x: hidden;
   color: var(--rpg-ink);
   background: var(--rpg-bg);
@@ -23583,7 +23588,7 @@ button.lp-basic-sheet__edit-row {
 @media (max-width: 639px) {
   .lp-rpg-glass {
     gap: 0.25rem;
-    padding: 0.1rem 0.8rem calc(0.95rem + env(safe-area-inset-bottom));
+    padding: 0.1rem 0.8rem calc(0.95rem + var(--lp-safe-bottom));
   }
 
   .lp-rpg-panel {
@@ -23768,7 +23773,7 @@ button.lp-basic-sheet__edit-row {
     gap: 0.32rem;
     max-width: 72rem;
     margin: 0.12rem auto 0;
-    padding: 0 0.8rem calc(0.95rem + env(safe-area-inset-bottom));
+    padding: 0 0.8rem calc(0.95rem + var(--lp-safe-bottom));
     border-radius: 1rem;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(23, 28, 34, 0.72);
@@ -23811,7 +23816,7 @@ button.lp-basic-sheet__edit-row {
 
 @media (max-width: 389px) {
   .lp-rpg-stats {
-    padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(0.9rem + var(--lp-safe-bottom));
   }
 
   .lp-rpg-stat__label {
@@ -23851,7 +23856,7 @@ button.lp-basic-sheet__edit-row {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding-bottom: calc(4.85rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(4.85rem + var(--lp-safe-bottom));
   box-sizing: border-box;
 }
 /* Scenic must not participate in the flex flow (fixed/absolute flex
@@ -23890,7 +23895,7 @@ button.lp-basic-sheet__edit-row {
   height: auto;
   max-height: none;
   overflow: visible;
-  padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(7.5rem + var(--lp-safe-bottom));
 }
 html:has(.lp-rpg.is-focus-phase:not(.is-first-climb)),
 html:has(.lp-rpg.is-focus-phase:not(.is-first-climb)) body,
@@ -26601,7 +26606,7 @@ a.lp-rpg-practice-cat {
   .lp-rpg.is-focus-phase {
     --lp-rpg-gutter: 0.7rem;
     --lp-rpg-gap: 0.28rem;
-    padding-bottom: calc(4.15rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(4.15rem + var(--lp-safe-bottom));
   }
   .lp-rpg.is-focus-phase .lp-rpg__chrome-top {
     gap: 0.28rem;
@@ -29717,7 +29722,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   --lp-ob-green: var(--lp-green);
   --lp-ob-green-deep: var(--lp-green-deep);
   --lp-ob-tap: var(--lp-tap);
-  --lp-ob-dock-clearance: calc(4.75rem + 16px + env(safe-area-inset-bottom, 0px));
+  --lp-ob-dock-clearance: calc(4.75rem + 16px + var(--lp-safe-bottom));
   height: 100dvh;
   max-height: 100dvh;
   min-height: 100dvh;
@@ -29735,7 +29740,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--lp-ob-keyboard-inset, 0px));
+  bottom: calc(16px + var(--lp-safe-bottom) + var(--lp-ob-keyboard-inset, 0px));
   z-index: 30;
   box-sizing: border-box;
   width: 100%;
@@ -30609,7 +30614,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--lp-ob-keyboard-inset, 0px));
+  bottom: calc(16px + var(--lp-safe-bottom) + var(--lp-ob-keyboard-inset, 0px));
   z-index: 30;
   box-sizing: border-box;
   width: 100%;
@@ -30804,7 +30809,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   z-index: 80;
   display: grid;
   place-items: end center;
-  padding: 1rem 1rem calc(16px + env(safe-area-inset-bottom, 0px));
+  padding: 1rem 1rem calc(16px + var(--lp-safe-bottom));
   background: color-mix(in srgb, var(--lp-ink) 42%, transparent);
 }
 
