@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>">
+<html lang="<%= I18n.locale %>"<% if (safe_top_preview = native_safe_top_preview_style) %> style="<%= safe_top_preview %>"<% end %>>
   <head>
     <title><% if content_for?(:title) %><%= yield(:title) %> · Admin · Life Climb<% else %>Admin · Life Climb<% end %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

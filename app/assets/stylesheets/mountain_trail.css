@@ -514,7 +514,7 @@
 
 .lp-trail-map-sign-stack {
   position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 48px);
+  top: 48px;
   left: max(0.4rem, env(safe-area-inset-left, 0px));
   z-index: 20;
   display: flex;
@@ -561,7 +561,7 @@
 
 .lp-trail-map-sign {
   position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 48px);
+  top: 48px;
   left: max(0.4rem, env(safe-area-inset-left, 0px));
   z-index: 20;
   display: flex;
@@ -1538,6 +1538,8 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
 .lp-trail.is-v4 .lp-trail__scroll {
   position: absolute;
   inset: 0;
+  /* Drops the painted moon below the status bar with the camps, so they stay aligned. */
+  padding-top: var(--lp-safe-top);
   padding-bottom: 0;
 }
 
@@ -1683,7 +1685,7 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
 /* Dark glass HUD (mockup) */
 .lp-trail-hud {
   position: absolute;
-  top: max(0.55rem, env(safe-area-inset-top));
+  top: max(0.55rem, var(--lp-safe-top));
   left: 0.55rem;
   right: 0.55rem;
   z-index: 20;
@@ -1962,7 +1964,7 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
 /* My world corner entry — round glass, same recipe as summit banner, not green */
 .lp-trail.is-v4 .lp-trail__my-world-corner {
   position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  top: calc(var(--lp-safe-top) + 8px);
   left: max(0.75rem, env(safe-area-inset-left, 0px));
   z-index: 21;
   display: flex;
@@ -2028,7 +2030,7 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
 /* Keep camps-ahead map clear of the corner button (≥8px gap) */
 .lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail-map-sign-stack,
 .lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail-map-sign {
-  top: calc(env(safe-area-inset-top, 0px) + 4.75rem);
+  top: 4.75rem;
 }
 
 .lp-trail.is-v4 .lp-trail__summit-banner::after {
@@ -2512,7 +2514,7 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
   box-sizing: border-box;
   flex-shrink: 0;
   padding: 0.5rem 0.55rem 0.75rem 0.35rem;
-  padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
+  padding-top: calc(0.5rem + var(--lp-safe-top));
   background: var(--lp-paper-soft);
   border-bottom: 1px solid var(--lp-border);
 }
@@ -4923,7 +4925,7 @@ body.is-trail-plant-open .lp-dash-nav {
   top: auto;
   width: 100%;
   max-width: 100%;
-  max-height: min(92dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 0.75rem));
+  max-height: min(92dvh, calc(100dvh - var(--lp-safe-top) - 0.75rem));
   margin: 0;
   padding: 1rem 1rem calc(1rem + var(--lp-safe-bottom));
   border-radius: 22px 22px 0 0;
@@ -5438,7 +5440,7 @@ body.is-trail-plant-open .lp-dash-nav {
   position: absolute;
   left: 14px;
   right: 14px;
-  top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  top: calc(4.5rem + var(--lp-safe-top));
   transform: none;
   bottom: auto;
   z-index: 24;
@@ -7080,7 +7082,7 @@ body.is-arrange-open #trail-toast-host .lp-toast {
 
 .lp-trail-arrange__top {
   flex-shrink: 0;
-  padding: calc(0.75rem + env(safe-area-inset-top, 0px)) 1rem 0.5rem;
+  padding: calc(0.75rem + var(--lp-safe-top)) 1rem 0.5rem;
   border-bottom: 1px solid color-mix(in srgb, var(--lp-ink, #0f172a) 8%, transparent);
 }
 
@@ -7481,7 +7483,7 @@ body.is-arrange-open #trail-toast-host .lp-toast {
 
 .lp-trail-summit-scene__pill {
   position: absolute;
-  top: calc(0.5rem + env(safe-area-inset-top, 0px));
+  top: 0.5rem;
   left: max(1rem, env(safe-area-inset-left, 0px));
   z-index: 3;
   margin: 0;

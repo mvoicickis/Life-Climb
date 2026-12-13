@@ -1,4 +1,12 @@
 module ApplicationHelper
+  # Development-only status-bar preview (?preview=safe_top_24). Test and production ignore it.
+  def native_safe_top_preview_style
+    return unless Rails.env.development?
+    return unless params[:preview].to_s == "safe_top_24"
+
+    "--lp-native-safe-top: 24px;"
+  end
+
   # Global habits UI (settings, commitment copy, legacy Today surface).
   # Developers always see habits; everyone else follows GameRules.
   def habits_enabled?

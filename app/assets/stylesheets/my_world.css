@@ -23,7 +23,7 @@
 }
 
 .lp-my-world__inner {
-  padding: 0.65rem 1rem 1rem;
+  padding: calc(0.65rem + var(--lp-safe-top)) 1rem 1rem;
   min-width: 0;
 }
 
@@ -372,7 +372,7 @@ a.lp-my-world-list__row.is-add {
   box-shadow: var(--lp-shadow-card);
   padding: 0.35rem 1.1rem calc(1rem + var(--lp-safe-bottom));
   min-width: 0;
-  max-height: min(78%, calc(100% - 3.5rem));
+  max-height: min(78%, calc(100% - 3.5rem - var(--lp-safe-top)));
   overflow-y: auto;
 }
 
