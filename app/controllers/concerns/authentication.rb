@@ -52,8 +52,15 @@ module Authentication
     end
 
     def request_authentication
-      session[:return_to_after_authenticating] = safe_return_path
-      redirect_to new_session_path
+      if request.get? && request.format.html?
+        session[:return_to_after_authenticating] = safe_return_path
+      end
+
+      if request.format.json?
+        render json: { ok: false }, status: :unauthorized
+      else
+        redirect_to new_session_path
+      end
     end
 
     # Only allow relative in-app paths (prevent open redirects).

@@ -12,7 +12,7 @@ module Billing
     test "requires authentication" do
       sign_out
       post billing_checkout_path, params: { interval: "monthly" }, as: :json
-      assert_redirected_to new_session_path
+      assert_response :unauthorized
     end
 
     test "rejects invalid interval" do

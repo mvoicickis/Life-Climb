@@ -129,7 +129,7 @@ class StreakCommitmentsControllerTest < ActionDispatch::IntegrationTest
   test "requires authentication" do
     sign_out
     post streak_commitment_path, params: { days: 7 }, as: :json
-    assert_redirected_to new_session_path
+    assert_response :unauthorized
   end
 
   private

@@ -12,7 +12,7 @@ module Billing
     test "requires authentication" do
       sign_out
       post billing_portal_path, as: :json
-      assert_redirected_to new_session_path
+      assert_response :unauthorized
     end
 
     test "rejects missing stripe customer" do

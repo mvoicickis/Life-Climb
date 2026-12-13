@@ -32,6 +32,6 @@ class NotificationTimeZonesControllerTest < ActionDispatch::IntegrationTest
   test "requires authentication" do
     sign_out
     patch notification_time_zone_path, params: { time_zone: "UTC" }, as: :json
-    assert_response :redirect
+    assert_response :unauthorized
   end
 end
