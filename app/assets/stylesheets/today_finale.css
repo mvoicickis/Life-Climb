@@ -15,7 +15,7 @@
   flex-direction: column;
   align-items: center;
   padding: 24px;
-  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(24px + var(--lp-safe-bottom));
   text-align: center;
   background: var(--lp-surface);
   color: var(--lp-surface);

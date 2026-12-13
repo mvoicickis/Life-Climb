@@ -1,7 +1,7 @@
 /* My world page — light locked shell, rings picture, list, ring sheet */
 
 .lp-my-world {
-  --lp-dash-nav-chrome: calc(0.8rem + var(--lp-tap) + env(safe-area-inset-bottom, 0px));
+  --lp-dash-nav-chrome: calc(0.8rem + var(--lp-tap) + var(--lp-safe-bottom));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -370,7 +370,7 @@ a.lp-my-world-list__row.is-add {
   background: var(--lp-surface);
   border-radius: 1.15rem 1.15rem 0 0;
   box-shadow: var(--lp-shadow-card);
-  padding: 0.35rem 1.1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.35rem 1.1rem calc(1rem + var(--lp-safe-bottom));
   min-width: 0;
   max-height: min(78%, calc(100% - 3.5rem));
   overflow-y: auto;

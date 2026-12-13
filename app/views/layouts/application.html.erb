@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>" data-theme="<%= theme_for_request %>">
+<html lang="<%= I18n.locale %>" data-theme="<%= theme_for_request %>"<% if hotwire_native_android? %> class="is-hotwire-native-android"<% end %>>
   <head>
     <title><%= page_meta_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <%= render "shared/hotwire_native_android_class" %>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Life Climb">

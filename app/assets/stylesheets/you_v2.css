@@ -11,7 +11,7 @@
   min-width: 0;
   color: var(--lp-ink);
   font-family: var(--lp-font-ui, "Nunito", system-ui, sans-serif);
-  padding: 0 1rem calc(6.75rem + env(safe-area-inset-bottom, 0px));
+  padding: 0 1rem calc(6.75rem + var(--lp-safe-bottom));
 }
 
 .lp-you__scroll {
@@ -775,7 +775,7 @@ a.lp-you-switch {
   --pricing-green-deep: var(--lp-green-deep, #16a34a);
   max-width: 36rem;
   margin: 0 auto;
-  padding: 1rem 1rem calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  padding: 1rem 1rem calc(5.5rem + var(--lp-safe-bottom));
   color: var(--pricing-ink);
 }
 

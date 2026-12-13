@@ -190,13 +190,13 @@ class FixedViewportMountainTest < ActionDispatch::IntegrationTest
 
     dock = mountain_css[/\.lp-trail\.is-v4 \.lp-trail__dock\s*\{[^}]+\}/m]
     assert dock.present?, "expected V4 dock rule in mountain_trail.css"
-    assert_match(/env\(safe-area-inset-bottom/, dock)
+    assert_match(/var\(--lp-safe-bottom\)/, dock)
     refute_match(/4\.75rem/, dock)
     refute_match(/4\.85rem/, dock)
     refute_match(/5\.5rem/, dock)
 
     assert_match(
-      /padding-bottom:\s*calc\(4\.85rem \+ env\(safe-area-inset-bottom\)\)/,
+      /padding-bottom:\s*calc\(4\.85rem \+ var\(--lp-safe-bottom\)\)/,
       shell
     )
   end
