@@ -70,7 +70,9 @@ class NativePushTokensControllerTest < ActionDispatch::IntegrationTest
   test "requires authentication" do
     sign_out
     post native_push_token_path, params: { token: "fcm-anon" }, as: :json
-    assert_response :redirect
+    assert_response :unauthorized
+    assert_equal false, JSON.parse(response.body)["ok"]
+    assert_nil session[:return_to_after_authenticating]
   end
 
   test "rejects blank token" do

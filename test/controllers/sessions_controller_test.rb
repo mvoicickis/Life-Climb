@@ -39,4 +39,39 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     post session_path, params: { email_address: admin.email_address, password: "password12345" }
     assert_redirected_to admin_root_url
   end
+
+  test "signed-out html get stores the page and sign-in returns there" do
+    get settings_path
+
+    assert_redirected_to new_session_path
+    assert_equal settings_path, session[:return_to_after_authenticating]
+
+    post session_path, params: { email_address: @user.email_address, password: "password12345" }
+
+    assert_redirected_to settings_path
+  end
+
+  test "signed-out html form post does not store a return path" do
+    post today_battles_path, params: { title: "Walk the dog" }
+
+    assert_redirected_to new_session_path
+    assert_nil session[:return_to_after_authenticating]
+
+    post session_path, params: { email_address: @user.email_address, password: "password12345" }
+
+    assert_redirected_to dashboard_url
+  end
+
+  test "json and form posts leave an existing return path alone" do
+    get settings_path
+    assert_equal settings_path, session[:return_to_after_authenticating]
+
+    post today_battles_path, params: { title: "Walk the dog" }
+    assert_redirected_to new_session_path
+    assert_equal settings_path, session[:return_to_after_authenticating]
+
+    post native_push_token_path, params: { token: "fcm-anon" }, as: :json
+    assert_response :unauthorized
+    assert_equal settings_path, session[:return_to_after_authenticating]
+  end
 end

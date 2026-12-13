@@ -180,6 +180,6 @@ class PushSubscriptionsControllerTest < ActionDispatch::IntegrationTest
            }
          },
          as: :json
-    assert_response :redirect
+    assert_response :unauthorized
   end
 end

@@ -18,6 +18,6 @@ class PushConfigsControllerTest < ActionDispatch::IntegrationTest
   test "requires authentication" do
     sign_out
     get push_config_path(format: :json)
-    assert_response :redirect
+    assert_response :unauthorized
   end
 end
