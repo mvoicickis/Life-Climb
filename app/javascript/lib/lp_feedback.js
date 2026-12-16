@@ -91,6 +91,17 @@ function nativeHaptic(kind) {
   return false
 }
 
+export function requestReview() {
+  try {
+    const native = window.LifeClimbNative
+    if (native && typeof native.requestReview === "function") {
+      native.requestReview()
+    }
+  } catch (_err) {
+    // browser, iPhone, PWA — no review bridge
+  }
+}
+
 export function hapticTap() {
   if (!feelEnabled() || prefersReducedMotion()) return
   if (nativeHaptic("tap")) return

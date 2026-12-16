@@ -72,6 +72,15 @@ class FeelFoundationContractTest < ActiveSupport::TestCase
     assert_includes @top_bar, "hapticTap"
   end
 
+  test "requestReview calls the native bridge only when it exists" do
+    assert_includes @feedback, "export function requestReview"
+    assert_match(/function nativeHaptic[\s\S]*export function requestReview/, @feedback)
+    assert_match(
+      /export function requestReview\(\) \{\s*try \{\s*const native = window\.LifeClimbNative\s*if \(native && typeof native\.requestReview === "function"\) \{\s*native\.requestReview\(\)\s*\}\s*\} catch \(_err\)/,
+      @feedback
+    )
+  end
+
   test "one confetti path and shared sound API" do
     assert_includes @feedback, "export function burst"
     assert_includes @feedback, "export function markTapBurst"
