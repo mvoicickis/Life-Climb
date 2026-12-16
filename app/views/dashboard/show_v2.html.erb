@@ -59,6 +59,8 @@
           <%= render "dashboard/dash_battlefield_header" %>
         </div>
 
+        <div id="today-camp-done-host"></div>
+
         <% if flash[:human_win].present? %>
           <div class="lp-dash-human-win" role="status">
             <p class="lp-dash-human-win__body"><%= flash[:human_win] %></p>

@@ -7,6 +7,7 @@
           journey: @journey,
           row_state: :open %>
   <% end %>
+  <%= turbo_stream.update "today-camp-done-host" do %><% end %>
 <% else %>
   <%= turbo_stream.replace dom_id(@todo, :battlefield_row) do %>
     <%= render "dashboard/dash_battlefield_row",
@@ -93,6 +94,12 @@
   <% if @stream_finale.present? %>
     <%= turbo_stream.update "today-finale-host" do %>
       <%= render "dashboard/today_finale", finale: @stream_finale %>
+    <% end %>
+  <% end %>
+
+  <%= turbo_stream.update "today-camp-done-host" do %>
+    <% if @camp_done_card %>
+      <%= render "dashboard/today_camp_done_card", camp: @camp_done_card %>
     <% end %>
   <% end %>
 

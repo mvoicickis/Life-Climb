@@ -1,0 +1,19 @@
+<%# locals: camp — live Today card. Finish is unwired until the next change. %>
+<section class="lp-today-camp-done"
+         id="today-camp-done-card"
+         hidden
+         data-controller="today-camp-done"
+         aria-label="<%= t("dash.camp_done_preview.done_aria") %>">
+  <p class="lp-today-camp-done__camp"><%= camp.title %></p>
+  <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.done_title") %></p>
+  <button type="button"
+          class="lp-today-camp-done__finish"
+          data-action="today-camp-done#addMore">
+    <%= t("dash.camp_done_preview.add_next") %>
+  </button>
+  <button type="button"
+          class="lp-today-camp-done__quiet"
+          data-action="today-camp-done#finish">
+    <%= t("dash.camp_done_preview.finish") %>
+  </button>
+</section>
