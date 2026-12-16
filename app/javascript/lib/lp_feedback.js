@@ -1,7 +1,27 @@
 // Shared press / haptic / confetti helpers. One burst implementation for
 // juicy_feedback, battle_day, and strategy_celebrate.
 
-import { play as playSound, isEnabled as soundEnabled } from "lib/lp_sound"
+import { play as playSound } from "lib/lp_sound"
+
+const META_VIBRATION_ENABLED = "lp-vibration-enabled"
+let vibrationEnabledOverride = null
+
+function metaContent(name) {
+  return document.querySelector(`meta[name="${name}"]`)?.content
+}
+
+export function vibrationEnabled() {
+  if (vibrationEnabledOverride !== null) return vibrationEnabledOverride
+  const raw = metaContent(META_VIBRATION_ENABLED)
+  if (raw == null || raw === "") return true
+  return raw === "true" || raw === "1"
+}
+
+export function setVibrationEnabled(next) {
+  vibrationEnabledOverride = Boolean(next)
+  const meta = document.querySelector(`meta[name="${META_VIBRATION_ENABLED}"]`)
+  if (meta) meta.content = vibrationEnabledOverride ? "true" : "false"
+}
 
 const TAP_BURST_KEY = "lpTapBurst"
 const TAP_BURST_TTL_MS = 2500
@@ -46,7 +66,7 @@ export function prefersReducedMotion() {
 }
 
 export function feelEnabled() {
-  return soundEnabled()
+  return vibrationEnabled()
 }
 
 function vibrate(ms) {

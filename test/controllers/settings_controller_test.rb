@@ -51,7 +51,12 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#you-sound[data-controller=?]", "sound-setting"
     assert_select "#you-sound .lp-you-row__label", text: I18n.t("settings.sound_title")
     assert_select "#you-sound button[role=switch][data-action=?]", "click->sound-setting#toggle"
+    assert_select "#you-vibration[data-controller=?]", "vibration-setting"
+    assert_select "#you-sound + #you-vibration"
+    assert_select "#you-vibration .lp-you-row__label", text: I18n.t("settings.vibration_title")
+    assert_select "#you-vibration button[role=switch][data-action=?]", "click->vibration-setting#toggle"
     assert_select "meta[name=lp-sound-enabled][content=?]", "true"
+    assert_select "meta[name=lp-vibration-enabled][content=?]", "true"
     assert_select "#you-reminders button[data-action=?]", "click->push-reminders#enable"
     assert_select "#you-reminders button[data-action=?]", "click->push-reminders#toggleSwitch"
     assert_select "#you-reminders button[data-action=?]", "click->push-reminders#sendTest", count: 0
@@ -366,6 +371,20 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     patch settings_path(format: :json), params: { user: { sound_enabled: "1" } }
     assert_response :success
     assert_equal true, user.reload.sound_enabled?
+  end
+
+  test "vibration toggle saves vibration_enabled via json" do
+    user = users(:one)
+    assert user.vibration_enabled?
+    sign_in_as user
+
+    patch settings_path(format: :json), params: { user: { vibration_enabled: "0" } }
+    assert_response :success
+    assert_equal false, user.reload.vibration_enabled?
+
+    patch settings_path(format: :json), params: { user: { vibration_enabled: "1" } }
+    assert_response :success
+    assert_equal true, user.reload.vibration_enabled?
   end
 
   private

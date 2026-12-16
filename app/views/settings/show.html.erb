@@ -228,6 +228,26 @@
               <span class="lp-you-switch__knob"></span>
             </button>
           </div>
+          <div id="you-vibration"
+               class="lp-you-row lp-you-row--static lp-you-row--vibration"
+               data-controller="vibration-setting"
+               data-vibration-setting-url-value="<%= settings_path(format: :json) %>"
+               data-vibration-setting-enabled-value="<%= current_user.vibration_enabled? %>"
+               data-vibration-setting-not-saved-value="<%= t('settings.sound_not_saved') %>">
+            <span class="lp-you-row__icon" aria-hidden="true">
+              <%= render "shared/lp_icon", name: "bolt", class_name: "lp-icon is-inline" %>
+            </span>
+            <span class="lp-you-row__label"><%= t("settings.vibration_title") %></span>
+            <button type="button"
+                    class="lp-you-switch<%= ' is-on' if current_user.vibration_enabled? %>"
+                    role="switch"
+                    aria-checked="<%= current_user.vibration_enabled? %>"
+                    aria-label="<%= t('settings.vibration_title') %>"
+                    data-vibration-setting-target="switch"
+                    data-action="click->vibration-setting#toggle">
+              <span class="lp-you-switch__knob"></span>
+            </button>
+          </div>
           <% unless play_app? %>
             <%= link_to pricing_path, class: "lp-you-row lp-pressable" do %>
               <span class="lp-you-row__icon" aria-hidden="true">⭐</span>

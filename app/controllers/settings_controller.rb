@@ -28,6 +28,8 @@ class SettingsController < ApplicationController
       current_user.mark_companion_pick_done! if updating?(:character) && current_user.character_chosen?
       if updating?(:sound_enabled) && request.format.json?
         render json: { ok: true, sound_enabled: current_user.sound_enabled? }
+      elsif updating?(:vibration_enabled) && request.format.json?
+        render json: { ok: true, vibration_enabled: current_user.vibration_enabled? }
       else
         redirect_to settings_path(highlight: highlight_key), notice: update_notice
       end
@@ -87,7 +89,7 @@ class SettingsController < ApplicationController
   private
 
   def settings_params
-    params.require(:user).permit(:home_stat_count, :character, :name, :sound_enabled)
+    params.require(:user).permit(:home_stat_count, :character, :name, :sound_enabled, :vibration_enabled)
   end
 
   def update_notice
