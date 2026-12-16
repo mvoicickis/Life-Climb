@@ -4,7 +4,10 @@
 <section class="lp-today-camp-done"
          id="today-camp-done-card"
          <%= "hidden" if hidden %>
-         <% if state != :summit %>data-controller="today-camp-done"<% end %>
+         <% if state != :summit %>
+         data-controller="today-camp-done"
+         data-today-camp-done-not-saved-value="<%= t("dash.battlefield.win_not_saved") %>"
+         <% end %>
          aria-label="<%= state == :summit ? t("dash.camp_done_preview.summit_aria") : t("dash.camp_done_preview.done_aria") %>">
   <% if state == :summit %>
     <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.summit_title") %></p>
@@ -18,7 +21,12 @@
           strategy_goal_manual_completion_path(camp, from: "today"),
           method: :delete,
           class: "lp-today-camp-done__quiet",
-          form: { class: "lp-today-camp-done__form" } %>
+          form: {
+            class: "lp-today-camp-done__form",
+            data: {
+              action: "turbo:submit-start->today-camp-done#lockSubmit turbo:submit-end->today-camp-done#saveEnded"
+            }
+          } %>
   <% else %>
     <p class="lp-today-camp-done__camp"><%= camp.title %></p>
     <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.done_title") %></p>
@@ -27,10 +35,18 @@
             data-action="today-camp-done#addMore">
       <%= t("dash.camp_done_preview.add_next") %>
     </button>
-    <button type="button"
-            class="lp-today-camp-done__quiet"
-            data-action="today-camp-done#finish">
-      <%= t("dash.camp_done_preview.finish") %>
-    </button>
+    <%= button_to t("dash.camp_done_preview.finish"),
+          strategy_goal_manual_completion_path(camp, from: "today"),
+          method: :post,
+          class: "lp-today-camp-done__quiet",
+          form: {
+            class: "lp-today-camp-done__form",
+            data: {
+              action: "turbo:submit-start->today-camp-done#lockSubmit turbo:submit-end->today-camp-done#saveEnded"
+            }
+          } %>
+  <% end %>
+  <% if state != :summit %>
+    <p class="lp-today-camp-done__notice" role="status" hidden></p>
   <% end %>
 </section>
