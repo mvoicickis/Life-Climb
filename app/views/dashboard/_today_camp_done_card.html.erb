@@ -1,19 +1,36 @@
-<%# locals: camp — live Today card. Finish is unwired until the next change. %>
+<%# locals: camp, state (:prompt, :undo, :summit), hidden %>
+<% state = local_assigns.fetch(:state, :prompt).to_sym %>
+<% hidden = local_assigns.fetch(:hidden) { state == :prompt } %>
 <section class="lp-today-camp-done"
          id="today-camp-done-card"
-         hidden
-         data-controller="today-camp-done"
-         aria-label="<%= t("dash.camp_done_preview.done_aria") %>">
-  <p class="lp-today-camp-done__camp"><%= camp.title %></p>
-  <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.done_title") %></p>
-  <button type="button"
-          class="lp-today-camp-done__finish"
-          data-action="today-camp-done#addMore">
-    <%= t("dash.camp_done_preview.add_next") %>
-  </button>
-  <button type="button"
-          class="lp-today-camp-done__quiet"
-          data-action="today-camp-done#finish">
-    <%= t("dash.camp_done_preview.finish") %>
-  </button>
+         <%= "hidden" if hidden %>
+         <% if state != :summit %>data-controller="today-camp-done"<% end %>
+         aria-label="<%= state == :summit ? t("dash.camp_done_preview.summit_aria") : t("dash.camp_done_preview.done_aria") %>">
+  <% if state == :summit %>
+    <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.summit_title") %></p>
+    <%= link_to t("dash.camp_done_preview.choose_next"),
+          summit_next_goal_path,
+          class: "lp-today-camp-done__finish" %>
+  <% elsif state == :undo %>
+    <p class="lp-today-camp-done__camp"><%= camp.title %></p>
+    <p class="lp-today-camp-done__kicker"><%= t("strategy.rpg.trail.finish_camp_card.finished") %></p>
+    <%= button_to t("dash.battlefield.undo"),
+          strategy_goal_manual_completion_path(camp, from: "today"),
+          method: :delete,
+          class: "lp-today-camp-done__quiet",
+          form: { class: "lp-today-camp-done__form" } %>
+  <% else %>
+    <p class="lp-today-camp-done__camp"><%= camp.title %></p>
+    <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.done_title") %></p>
+    <button type="button"
+            class="lp-today-camp-done__finish"
+            data-action="today-camp-done#addMore">
+      <%= t("dash.camp_done_preview.add_next") %>
+    </button>
+    <button type="button"
+            class="lp-today-camp-done__quiet"
+            data-action="today-camp-done#finish">
+      <%= t("dash.camp_done_preview.finish") %>
+    </button>
+  <% end %>
 </section>

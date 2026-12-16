@@ -2440,10 +2440,20 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
+  text-decoration: none;
   overflow-wrap: anywhere;
   box-shadow: var(--lp-shadow-cta);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+.lp-dash.is-today-v2.is-today-photo .lp-today-camp-done__form {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .lp-dash.is-today-v2.is-today-photo .lp-today-camp-done__quiet {

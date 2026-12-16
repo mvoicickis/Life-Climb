@@ -1,0 +1,5 @@
+<% if @project.present? %>
+  <%= turbo_stream.replace "today-camp-done-card" do %>
+    <%= render "dashboard/today_camp_done_card", camp: @project, hidden: false %>
+  <% end %>
+<% end %>
