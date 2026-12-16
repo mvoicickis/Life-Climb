@@ -20,11 +20,18 @@ class TodayCampDonePreviewTest < ActionDispatch::IntegrationTest
 
     get dashboard_path, params: { preview: "camp_done" }
     assert_response :success
-    assert_select "#today-battlefield-all-clear-line #today-camp-done-preview[data-preview=camp_done]"
-    assert_select ".lp-today-camp-done__kicker", text: "Camp done? 🎉"
-    assert_select ".lp-today-camp-done__camp", text: "Auth"
-    assert_select ".lp-today-camp-done__finish", text: "Finish camp"
-    assert_select ".lp-today-camp-done__quiet", text: "Add next battle"
+    assert_select "#today-battlefield-header + #today-camp-done-preview[data-preview=camp_done]"
+    assert_select "#today-battlefield-all-clear-line #today-camp-done-preview", count: 0
+    assert_select "#today-camp-done-preview[data-preview=camp_done]" do |sections|
+      labels = sections.first.css("p, button").map { |node| [ node["class"], node.text.squish ] }
+      assert_equal [
+        [ "lp-today-camp-done__camp", "Auth" ],
+        [ "lp-today-camp-done__kicker", "Is this camp finished, or add more battles?" ],
+        [ "lp-today-camp-done__finish", "Add more battles" ],
+        [ "lp-today-camp-done__quiet", "Finish camp" ]
+      ], labels
+    end
+    assert_select "#today-camp-done-preview button[type=button]", count: 2
     assert_select "#today-camp-done-preview form", count: 0
     assert_select "#today-camp-done-preview button[type=submit]", count: 0
 

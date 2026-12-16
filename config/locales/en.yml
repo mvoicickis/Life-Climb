@@ -156,10 +156,10 @@ en:
       next_day: "Next day →"
       share_toast: "Recap ready — share sheet would open here."
     camp_done_preview:
-      done_title: "Camp done? 🎉"
+      done_title: "Is this camp finished, or add more battles?"
       fallback_camp: "Quality time"
       finish: "Finish camp"
-      add_next: "Add next battle"
+      add_next: "Add more battles"
       summit_title: "You reached the top 🏔"
       choose_next: "Choose your next goal"
       done_aria: "Camp done"

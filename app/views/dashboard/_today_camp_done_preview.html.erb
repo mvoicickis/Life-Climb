@@ -11,13 +11,13 @@
       <%= t("dash.camp_done_preview.choose_next") %>
     </button>
   <% else %>
-    <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.done_title") %></p>
     <p class="lp-today-camp-done__camp"><%= today_camp_done_preview_camp_name %></p>
+    <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.done_title") %></p>
     <button type="button" class="lp-today-camp-done__finish">
-      <%= t("dash.camp_done_preview.finish") %>
+      <%= t("dash.camp_done_preview.add_next") %>
     </button>
     <button type="button" class="lp-today-camp-done__quiet">
-      <%= t("dash.camp_done_preview.add_next") %>
+      <%= t("dash.camp_done_preview.finish") %>
     </button>
   <% end %>
 </section>

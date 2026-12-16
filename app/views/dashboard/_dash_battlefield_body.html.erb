@@ -15,7 +15,7 @@
          first_camp_setup: journey&.first_camp_reveal_pending?
        ) %>
     <%= render "dashboard/dash_battlefield_empty_cta", cta: empty_battlefield_cta %>
-    <div id="today-battlefield-all-clear-line"><%= render "dashboard/today_camp_done_preview" %></div>
+    <div id="today-battlefield-all-clear-line"></div>
   <% elsif health.empty? && show_inline_add %>
     <div class="lp-today-ready" id="today-battlefield-rows" data-today-v2-target="rows">
       <%= image_tag hero_animal_image_path(current_user),
@@ -26,7 +26,7 @@
             decoding: "async" %>
       <h2 class="lp-today-ready__title"><%= t("dash.battlefield.ready_title") %></h2>
     </div>
-    <div id="today-battlefield-all-clear-line"><%= render "dashboard/today_camp_done_preview" %></div>
+    <div id="today-battlefield-all-clear-line"></div>
     <div id="today-battlefield-end-day-host"></div>
   <% else %>
     <div class="lp-today-v2-rows" id="today-battlefield-rows" data-today-v2-target="rows">
@@ -40,7 +40,7 @@
       <% end %>
     </div>
 
-    <div id="today-battlefield-all-clear-line"><%= render "dashboard/today_camp_done_preview" %></div>
+    <div id="today-battlefield-all-clear-line"></div>
 
     <%= render "dashboard/dash_battlefield_won_shell",
           done_todos: done_todos,

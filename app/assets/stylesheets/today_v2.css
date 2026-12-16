@@ -2389,7 +2389,7 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
   align-items: stretch;
   gap: 0.35rem;
   min-width: 0;
-  margin: 0.75rem 1rem 0.35rem;
+  margin: 0;
   padding: 0.85rem 1rem 0.65rem;
   border: 1px solid var(--lp-border);
   border-radius: var(--lp-radius-card);
