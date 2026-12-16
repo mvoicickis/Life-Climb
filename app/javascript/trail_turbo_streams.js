@@ -1,4 +1,7 @@
 import { application } from "controllers/application"
+import { requestReview } from "lib/lp_feedback"
+
+let summitReviewTimer = null
 
 // Opens a trail camp sheet after planting — wired from create.turbo_stream only.
 Turbo.StreamActions.open_trail_camp = function () {
@@ -31,4 +34,15 @@ Turbo.StreamActions.update_mountain_trail_root = function () {
   if (glow) root.style.setProperty("--lp-summit-glow", glow)
   if (climb) root.style.setProperty("--lp-climb-frac", climb)
   if (energy) root.style.setProperty("--lp-trail-energy", energy)
+
+  if (summitReviewTimer) {
+    window.clearTimeout(summitReviewTimer)
+    summitReviewTimer = null
+  }
+  if (summit) {
+    summitReviewTimer = window.setTimeout(() => {
+      summitReviewTimer = null
+      requestReview()
+    }, 2000)
+  }
 }

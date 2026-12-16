@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { clearWinSaveNotice, lockWinSubmit, turboSubmitOk } from "lib/battle_win_feedback"
+import { requestReview } from "lib/lp_feedback"
 
 const RESTORE_EVENT = "lp-trail-finish-card:restore"
 
@@ -179,6 +180,7 @@ export default class extends Controller {
     if (!this.hasUndoButtonTarget) return
     const reopen = this.reopenLabelValue
     if (reopen) this.undoButtonTarget.textContent = reopen
+    requestReview()
   }
 
   addAnotherBattle(event) {
