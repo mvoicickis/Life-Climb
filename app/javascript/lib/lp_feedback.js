@@ -58,18 +58,34 @@ function vibrate(ms) {
   }
 }
 
+function nativeHaptic(kind) {
+  try {
+    const native = window.LifeClimbNative
+    if (native && typeof native.haptic === "function") {
+      native.haptic(kind)
+      return true
+    }
+  } catch (_err) {
+    // bridge missing or rejected — fall back to vibrate
+  }
+  return false
+}
+
 export function hapticTap() {
   if (!feelEnabled() || prefersReducedMotion()) return
+  if (nativeHaptic("tap")) return
   vibrate(18)
 }
 
 export function hapticSuccess() {
   if (!feelEnabled() || prefersReducedMotion()) return
+  if (nativeHaptic("success")) return
   vibrate([ 30, 50, 60 ])
 }
 
 export function haptic(ms = 12) {
   if (!feelEnabled() || prefersReducedMotion()) return
+  if (nativeHaptic("success")) return
   vibrate(ms)
 }
 
