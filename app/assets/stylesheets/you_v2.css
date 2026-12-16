@@ -501,6 +501,16 @@
   cursor: default;
 }
 
+/* Vibration toggle — Android only (html classes set client-side). */
+#you-vibration {
+  display: none;
+}
+
+html.is-android #you-vibration,
+html.is-hotwire-native-android #you-vibration {
+  display: flex;
+}
+
 .lp-you-row__icon {
   display: grid;
   width: 2rem;

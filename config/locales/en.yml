@@ -3088,6 +3088,7 @@ en:
     sound_title: "Sound"
     sound_updated: "Sound updated."
     sound_not_saved: "Not saved. Tap to try again."
+    vibration_title: "Vibration"
     reminders_hint: "Get a gentle nudge on this device. Android Chrome works best for now."
     reminders_status_label: "Status"
     reminders_status_on: "On"

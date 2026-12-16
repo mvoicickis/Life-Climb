@@ -59,7 +59,10 @@ class FeelFoundationContractTest < ActiveSupport::TestCase
     assert_includes @feedback, "export function feelEnabled"
     assert_includes @feedback, "export function hapticTap"
     assert_includes @feedback, "export function hapticSuccess"
-    assert_includes @feedback, "isEnabled as soundEnabled"
+    assert_includes @feedback, "export function vibrationEnabled"
+    assert_includes @feedback, "export function setVibrationEnabled"
+    assert_includes @feedback, "lp-vibration-enabled"
+    assert_match(/export function feelEnabled\(\) \{\s*return vibrationEnabled\(\)/, @feedback)
     assert_includes @feedback, "LifeClimbNative"
     assert_includes @feedback, "nativeHaptic"
     assert_match(/if \(!feelEnabled\(\) \|\| prefersReducedMotion\(\)\) return/, @feedback)

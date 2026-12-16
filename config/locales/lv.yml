@@ -1539,6 +1539,7 @@ lv:
     reminders_open_chrome: "Open in Chrome" # TODO: translate
     reminders_browser_fallback: "your browser" # TODO: translate
     sound_title: "Sound" # TODO: translate
+    vibration_title: "Vibration" # TODO: translate
     sound_updated: "Sound updated." # TODO: translate
     sound_not_saved: "Not saved. Tap to try again." # TODO: translate
     install_offer:

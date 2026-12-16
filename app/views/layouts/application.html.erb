@@ -13,8 +13,10 @@
     <meta name="app-version" content="<%= app_version %>">
     <% if authenticated? %>
       <meta name="lp-sound-enabled" content="<%= current_user.sound_enabled? %>">
+      <meta name="lp-vibration-enabled" content="<%= current_user.vibration_enabled? %>">
     <% else %>
       <meta name="lp-sound-enabled" content="true">
+      <meta name="lp-vibration-enabled" content="true">
     <% end %>
     <%
       lp_sound_urls = {}
