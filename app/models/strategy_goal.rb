@@ -33,6 +33,8 @@ class StrategyGoal < ApplicationRecord
   has_many :practice_tasks, dependent: :destroy
   # Open Today rows are purged below; completed history is nullified (AP already awarded).
   has_many :daily_todos, dependent: :nullify
+  # Deleting a battle clears the cheer's goal instead of raising. The cheer stays, with a nil goal.
+  has_many :high_fives, class_name: "HighFive", dependent: :nullify
   has_many :strategy_quantity_logs, dependent: :destroy
   # Quantity logs may point at a day as the battle source without owning the project.
   has_many :sourced_quantity_logs,

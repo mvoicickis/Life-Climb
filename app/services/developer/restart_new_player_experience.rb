@@ -26,6 +26,10 @@ module Developer
       ActiveRecord::Base.transaction do
         # Quantity logs FK to daily_todos — must go first (delete_all skips nullify callbacks).
         @user.strategy_quantity_logs.delete_all
+        # Cheers that point at a battle or todo. delete_all skips dependent: :nullify.
+        # A cheer with no battle already has nil ids and is left alone.
+        HighFive.where(daily_todo_id: @user.daily_todos.select(:id)).update_all(daily_todo_id: nil)
+        HighFive.where(strategy_goal_id: @user.strategy_goals.select(:id)).update_all(strategy_goal_id: nil)
         @user.daily_todos.delete_all
         StrategyGoal.with_holding_destroy { @user.strategy_goals.destroy_all }
         @user.life_journeys.destroy_all

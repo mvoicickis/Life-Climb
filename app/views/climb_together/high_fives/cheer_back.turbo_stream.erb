@@ -1,0 +1,5 @@
+<%= turbo_stream.update "today-cheer-back" do %>
+  <% if @cheer_back_message.present? %>
+    <p class="lp-cheer-back-status" role="status"><%= @cheer_back_message %></p>
+  <% end %>
+<% end %>

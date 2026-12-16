@@ -7,6 +7,7 @@ class DailyTodo < ApplicationRecord
   belongs_to :strategy_goal, optional: true
   has_one :strategy_quantity_log, dependent: :nullify
   has_many :life_point_ledgers, as: :source, dependent: :nullify
+  has_many :high_fives, class_name: "HighFive", dependent: :nullify
 
   validates :title, presence: true, length: { maximum: TITLE_MAX }
   validates :aspect_key, presence: true, inclusion: { in: LifeArea::HOME_ASPECT_KEYS }

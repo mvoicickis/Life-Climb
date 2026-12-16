@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   post "/climb/:token/accept", to: "climb_together/invites#accept", as: :accept_climb_invite
   get "/climb_together", to: "climb_together/pages#show", as: :climb_together
   post "/climb_together/high_five", to: "climb_together/high_fives#create", as: :climb_together_high_five
+  post "/climb_together/high_five_back", to: "climb_together/high_fives#cheer_back", as: :climb_together_high_five_back
   resource :dashboard, only: :show, controller: "dashboard" do
     resource :quick_battles, only: :create, controller: "dashboard/quick_battles"
   end

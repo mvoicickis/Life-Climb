@@ -53,6 +53,7 @@
 
       <div class="lp-today-scroll__pad">
         <%= render "dashboard/today_top_bar" %>
+        <%= render "dashboard/cheer_back" %>
 
         <div id="today-battlefield-header">
           <%= render "dashboard/dash_battlefield_header" %>
@@ -92,6 +93,8 @@
           life_points: @life_points,
           commitment: @commitment,
           journey: @journey %>
+
+    <%= render "dashboard/cheer_back" %>
 
     <% if @notice_stack.include?(:next_action) %>
       <div id="next-action-slot">
