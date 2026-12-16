@@ -7,6 +7,19 @@ module ApplicationHelper
     "--lp-native-safe-top: 24px;"
   end
 
+  # Development-only Today card (?preview=camp_done or camp_summit). Ignored otherwise.
+  def today_camp_done_preview
+    return unless Rails.env.development?
+
+    key = params[:preview].to_s
+    %w[camp_done camp_summit].include?(key) ? key : nil
+  end
+
+  def today_camp_done_preview_camp_name
+    name = @goal_card_camp&.dig(:camp_title).to_s.strip
+    name.presence || t("dash.camp_done_preview.fallback_camp")
+  end
+
   # Global habits UI (settings, commitment copy, legacy Today surface).
   # Developers always see habits; everyone else follows GameRules.
   def habits_enabled?

@@ -155,6 +155,15 @@ en:
       share_recap: "Share recap"
       next_day: "Next day →"
       share_toast: "Recap ready — share sheet would open here."
+    camp_done_preview:
+      done_title: "Camp done? 🎉"
+      fallback_camp: "Quality time"
+      finish: "Finish camp"
+      add_next: "Add next battle"
+      summit_title: "You reached the top 🏔"
+      choose_next: "Choose your next goal"
+      done_aria: "Camp done"
+      summit_aria: "You reached the top"
     finale:
       aria: "All battles won"
       title: "ALL BATTLES WON!"

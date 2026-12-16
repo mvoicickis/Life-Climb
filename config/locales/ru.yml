@@ -708,6 +708,15 @@ ru:
           kicker: "Next up"  # TODO: translate
           headline: "“%{title}” is scheduled"  # TODO: translate
           sub: "Coming %{date} — keep the climb alive until then."  # TODO: translate
+    camp_done_preview: # TODO: translate
+      done_title: "Camp done? 🎉" # TODO: translate
+      fallback_camp: "Quality time" # TODO: translate
+      finish: "Finish camp" # TODO: translate
+      add_next: "Add next battle" # TODO: translate
+      summit_title: "You reached the top 🏔" # TODO: translate
+      choose_next: "Choose your next goal" # TODO: translate
+      done_aria: "Camp done" # TODO: translate
+      summit_aria: "You reached the top" # TODO: translate
     finale: # TODO: translate
       aria: "All battles won"
       title: "ALL BATTLES WON!"
