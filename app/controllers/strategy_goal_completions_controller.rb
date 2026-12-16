@@ -20,10 +20,7 @@ class StrategyGoalCompletionsController < ApplicationController
     Strategy::SyncCompletion.resync!(node: @goal)
     assign_completion_stream_context!
     prepare_trail_mountain_summit_swap!(plan: @plan, journey: @journey, goal: @goal) if @plan.present?
-    respond_to do |format|
-      format.turbo_stream { render :create, status: :ok }
-      format.html { redirect_to mountain_return_path, status: :see_other }
-    end
+    respond_completion(:create)
   rescue ActiveRecord::RecordInvalid
     respond_failure
   end
@@ -39,10 +36,7 @@ class StrategyGoalCompletionsController < ApplicationController
     Strategy::SyncCompletion.resync!(node: @goal)
     assign_completion_stream_context!
     prepare_trail_mountain_summit_swap!(plan: @plan, journey: @journey, goal: @goal) if @plan.present?
-    respond_to do |format|
-      format.turbo_stream { render :destroy, status: :ok }
-      format.html { redirect_to mountain_return_path, status: :see_other }
-    end
+    respond_completion(:destroy)
   rescue ActiveRecord::RecordInvalid
     respond_failure
   end
@@ -97,6 +91,17 @@ class StrategyGoalCompletionsController < ApplicationController
     respond_to do |format|
       format.html { redirect_to fallback_path, alert: t("strategy.rpg.manual_complete_invalid"), status: :see_other }
       format.turbo_stream { head :unprocessable_entity }
+    end
+  end
+
+  def today_finish?
+    params[:from].to_s == "today"
+  end
+
+  def respond_completion(action)
+    respond_to do |format|
+      format.turbo_stream { render(today_finish? ? :"today_#{action}" : action, status: :ok) }
+      format.html { redirect_to(today_finish? ? dashboard_path : mountain_return_path, status: :see_other) }
     end
   end
 
