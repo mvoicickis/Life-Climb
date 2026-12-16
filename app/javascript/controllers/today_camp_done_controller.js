@@ -1,17 +1,46 @@
 import { Controller } from "@hotwired/stimulus"
+import { requestReview } from "lib/lp_feedback"
 
 const UNDO_MS = 4000
 const SLIDE_MS = 480
+const REVIEW_MS = 5000
 
 // Reveals the camp-done card after the battle undo window, and only once the finale is gone.
 export default class extends Controller {
+  static values = {
+    notSaved: { type: String, default: "" },
+    review: { type: Boolean, default: false },
+    reopenLabel: { type: String, default: "" }
+  }
+
   connect() {
+    if (this.reviewValue) {
+      this.armReview()
+      return
+    }
     this.revealTimer = window.setTimeout(() => this.revealWhenQuiet(), UNDO_MS + SLIDE_MS)
   }
 
   disconnect() {
     window.clearTimeout(this.revealTimer)
+    window.clearTimeout(this.reviewTimer)
     this.observer?.disconnect()
+  }
+
+  armReview() {
+    window.clearTimeout(this.reviewTimer)
+    this.reviewTimer = window.setTimeout(() => {
+      this.reviewTimer = null
+      if (!this.element.isConnected) return
+      const button = this.element.querySelector("button.lp-today-camp-done__quiet")
+      if (button && this.reopenLabelValue) button.textContent = this.reopenLabelValue
+      requestReview()
+    }, REVIEW_MS)
+  }
+
+  cancelReview() {
+    window.clearTimeout(this.reviewTimer)
+    this.reviewTimer = null
   }
 
   revealWhenQuiet() {
@@ -58,7 +87,39 @@ export default class extends Controller {
     controller?.expand()
   }
 
-  finish(event) {
-    event?.preventDefault()
+  lockSubmit(event) {
+    const button = event.target?.querySelector?.("button")
+    if (!button || button.disabled) return
+    button.disabled = true
+    this.clearNotice()
+  }
+
+  undoStart(event) {
+    this.lockSubmit(event)
+    this.cancelReview()
+  }
+
+  saveEnded(event) {
+    if (event.detail?.success !== false) return
+    const button = event.target?.querySelector?.("button")
+    if (button) button.disabled = false
+    this.showNotSaved()
+    if (this.reviewValue) this.armReview()
+  }
+
+  showNotSaved() {
+    const notice = this.element.querySelector(".lp-today-camp-done__notice")
+    if (!notice) return
+    notice.textContent = this.notSavedValue
+    notice.hidden = false
+    notice.removeAttribute("hidden")
+  }
+
+  clearNotice() {
+    const notice = this.element.querySelector(".lp-today-camp-done__notice")
+    if (!notice) return
+    notice.textContent = ""
+    notice.hidden = true
+    notice.setAttribute("hidden", "")
   }
 }

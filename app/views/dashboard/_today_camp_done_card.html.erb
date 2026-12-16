@@ -1,19 +1,63 @@
-<%# locals: camp — live Today card. Finish is unwired until the next change. %>
+<%# locals: camp, state (:prompt, :undo), summit, hidden %>
+<% state = local_assigns.fetch(:state, :prompt).to_sym %>
+<% summit = local_assigns.fetch(:summit, false) %>
+<% hidden = local_assigns.fetch(:hidden) { state == :prompt } %>
 <section class="lp-today-camp-done"
          id="today-camp-done-card"
-         hidden
+         <%= "hidden" if hidden %>
          data-controller="today-camp-done"
-         aria-label="<%= t("dash.camp_done_preview.done_aria") %>">
-  <p class="lp-today-camp-done__camp"><%= camp.title %></p>
-  <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.done_title") %></p>
-  <button type="button"
-          class="lp-today-camp-done__finish"
-          data-action="today-camp-done#addMore">
-    <%= t("dash.camp_done_preview.add_next") %>
-  </button>
-  <button type="button"
-          class="lp-today-camp-done__quiet"
-          data-action="today-camp-done#finish">
-    <%= t("dash.camp_done_preview.finish") %>
-  </button>
+         data-today-camp-done-not-saved-value="<%= t("dash.battlefield.win_not_saved") %>"
+         <% if state == :undo %>
+         data-today-camp-done-review-value="true"
+         data-today-camp-done-reopen-label-value="<%= t("strategy.rpg.trail.finish_camp_card.reopen_camp") %>"
+         <% end %>
+         aria-label="<%= summit ? t("dash.camp_done_preview.summit_aria") : t("dash.camp_done_preview.done_aria") %>">
+  <% if state == :undo && summit %>
+    <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.summit_title") %></p>
+    <%= link_to t("dash.camp_done_preview.choose_next"),
+          summit_next_goal_path,
+          class: "lp-today-camp-done__finish" %>
+    <%= button_to t("dash.battlefield.undo"),
+          strategy_goal_manual_completion_path(camp, from: "today"),
+          method: :delete,
+          class: "lp-today-camp-done__quiet",
+          form: {
+            class: "lp-today-camp-done__form",
+            data: {
+              action: "turbo:submit-start->today-camp-done#undoStart turbo:submit-end->today-camp-done#saveEnded"
+            }
+          } %>
+  <% elsif state == :undo %>
+    <p class="lp-today-camp-done__camp"><%= camp.title %></p>
+    <p class="lp-today-camp-done__kicker"><%= t("strategy.rpg.trail.finish_camp_card.finished") %></p>
+    <%= button_to t("dash.battlefield.undo"),
+          strategy_goal_manual_completion_path(camp, from: "today"),
+          method: :delete,
+          class: "lp-today-camp-done__quiet",
+          form: {
+            class: "lp-today-camp-done__form",
+            data: {
+              action: "turbo:submit-start->today-camp-done#undoStart turbo:submit-end->today-camp-done#saveEnded"
+            }
+          } %>
+  <% else %>
+    <p class="lp-today-camp-done__camp"><%= camp.title %></p>
+    <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.done_title") %></p>
+    <button type="button"
+            class="lp-today-camp-done__finish"
+            data-action="today-camp-done#addMore">
+      <%= t("dash.camp_done_preview.add_next") %>
+    </button>
+    <%= button_to t("dash.camp_done_preview.finish"),
+          strategy_goal_manual_completion_path(camp, from: "today"),
+          method: :post,
+          class: "lp-today-camp-done__quiet",
+          form: {
+            class: "lp-today-camp-done__form",
+            data: {
+              action: "turbo:submit-start->today-camp-done#lockSubmit turbo:submit-end->today-camp-done#saveEnded"
+            }
+          } %>
+  <% end %>
+  <p class="lp-today-camp-done__notice" role="status" hidden></p>
 </section>
