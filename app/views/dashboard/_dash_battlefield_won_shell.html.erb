@@ -6,7 +6,7 @@
   count = done_todos.size
 %>
 <div id="today-battlefield-won-shell"<%= " hidden" if count.zero? %>>
-  <details class="lp-today-v2-won" id="today-battlefield-won-group">
+  <details class="lp-today-v2-won" id="today-battlefield-won-group"<%= " open" if today_camp_done_preview == "camp_done" %>>
     <summary class="lp-today-v2-won__summary">
       <span id="today-battlefield-won-label"><%= t("dash.battlefield.won_today", count: count) %></span>
       <%= render "shared/chevron", class_name: "lp-chevron lp-today-v2-won__chev" %>

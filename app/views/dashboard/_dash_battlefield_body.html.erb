@@ -29,21 +29,24 @@
     <div id="today-battlefield-all-clear-line"></div>
     <div id="today-battlefield-end-day-host"></div>
   <% else %>
+    <% camp_done_preview = today_camp_done_preview == "camp_done" %>
     <div class="lp-today-v2-rows" id="today-battlefield-rows" data-today-v2-target="rows">
-      <% open_todos.each_with_index do |todo, index| %>
-        <%= render "dashboard/dash_battlefield_row",
-              todo: todo,
-              mission: nil,
-              journey: journey,
-              row_state: :open,
-              show_tap_hint: false %>
+      <% unless camp_done_preview %>
+        <% open_todos.each_with_index do |todo, index| %>
+          <%= render "dashboard/dash_battlefield_row",
+                todo: todo,
+                mission: nil,
+                journey: journey,
+                row_state: :open,
+                show_tap_hint: false %>
+        <% end %>
       <% end %>
     </div>
 
     <div id="today-battlefield-all-clear-line"></div>
 
     <%= render "dashboard/dash_battlefield_won_shell",
-          done_todos: done_todos,
+          done_todos: camp_done_preview ? (open_todos + done_todos) : done_todos,
           journey: journey %>
     <div id="today-battlefield-end-day-host">
       <%= render "dashboard/dash_battlefield_all_clear_actions", health: health %>

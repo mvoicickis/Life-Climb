@@ -51,4 +51,19 @@ class TodayCampDonePreviewTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#today-camp-done-preview", count: 0
   end
+
+  test "camp done preview shows struck battles and hides the add row" do
+    Rails.env = ActiveSupport::EnvironmentInquirer.new("development")
+
+    get dashboard_path, params: { preview: "camp_done" }
+    assert_response :success
+    assert_select "#today-battlefield-rows .lp-today-v2-row", count: 0
+    assert_select ".lp-today-v2-row.is-struck", count: 1, text: /Ship auth/
+    assert_select "#today-battlefield-won-group[open]", count: 1
+    assert_select "#today-battlefield-add-host .lp-today-add-battle", count: 0
+
+    get dashboard_path
+    assert_response :success
+    assert_select "#today-battlefield-add-host .lp-today-add-battle", count: 1
+  end
 end

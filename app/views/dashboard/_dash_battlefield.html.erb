@@ -23,14 +23,19 @@
     <%= render "dashboard/partner_row", day: @partner_day_wins %>
 
     <div id="today-battles-waiting-host">
-      <% if @battles_waiting_count.to_i.positive? && !all_clear %>
+      <% if @battles_waiting_count.to_i.positive? && !all_clear && today_camp_done_preview != "camp_done" %>
         <p class="lp-today-v2-waiting" id="today-battles-waiting" role="status">
           <%= t("dash.battlefield.more_waiting", count: @battles_waiting_count) %>
         </p>
       <% end %>
     </div>
 
-    <%= render "dashboard/dash_battlefield_mountain_link", health: health, journey: journey %>
-    <%= render "dashboard/dash_battlefield_add_battle", health: health, journey: journey %>
+    <% if today_camp_done_preview == "camp_done" %>
+      <div id="today-battlefield-mountain-link"></div>
+      <div id="today-battlefield-add-host"></div>
+    <% else %>
+      <%= render "dashboard/dash_battlefield_mountain_link", health: health, journey: journey %>
+      <%= render "dashboard/dash_battlefield_add_battle", health: health, journey: journey %>
+    <% end %>
   </div>
 </section>
