@@ -22,6 +22,7 @@ class TodayCampDoneContractTest < ActiveSupport::TestCase
     assert_includes @js, "requestReview()"
     assert_includes @js, "const REVIEW_MS = 5000"
     assert_includes @js, "cancelReview()"
+    assert_includes @js, "button.textContent = this.reopenLabelValue"
     refute_includes @js, "finish("
     refute_includes @js, "fetch("
     refute_includes @js, "settleFinished"

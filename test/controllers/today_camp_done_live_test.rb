@@ -139,9 +139,27 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=today-camp-done-card]" do
       assert_select ".lp-today-camp-done__kicker", text: I18n.t("dash.camp_done_preview.summit_title")
       assert_select "a[href=?]", summit_next_goal_path, text: I18n.t("dash.camp_done_preview.choose_next")
-      assert_select "[data-today-camp-done-review-value]", count: 0
+      assert_select "[data-today-camp-done-review-value=true]", count: 1
     end
     refute_match "trail-camp-finish-", response.body
+  end
+
+  test "last camp finish keeps the summit lines and the undo button" do
+    post strategy_goal_manual_completion_path(@camp, from: "today"), as: :turbo_stream
+
+    assert_response :ok
+    assert @camp.reload.manually_completed?
+    assert_select "turbo-stream[action=replace][target=today-camp-done-card]" do
+      assert_select "#today-camp-done-card[data-today-camp-done-review-value=true]" do
+        assert_select ".lp-today-camp-done__kicker", text: I18n.t("dash.camp_done_preview.summit_title")
+        assert_select "a[href=?]", summit_next_goal_path, text: I18n.t("dash.camp_done_preview.choose_next")
+        assert_select "form[action=?]", strategy_goal_manual_completion_path(@camp, from: "today") do
+          assert_select "input[name=_method][value=delete]"
+          assert_select "button.lp-today-camp-done__quiet", text: "Undo"
+        end
+        assert_select ".lp-today-camp-done__kicker", text: I18n.t("strategy.rpg.trail.finish_camp_card.finished"), count: 0
+      end
+    end
   end
 
   test "uncomplete empties the camp done host" do

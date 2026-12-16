@@ -9,7 +9,8 @@ const REVIEW_MS = 5000
 export default class extends Controller {
   static values = {
     notSaved: { type: String, default: "" },
-    review: { type: Boolean, default: false }
+    review: { type: Boolean, default: false },
+    reopenLabel: { type: String, default: "" }
   }
 
   connect() {
@@ -31,6 +32,8 @@ export default class extends Controller {
     this.reviewTimer = window.setTimeout(() => {
       this.reviewTimer = null
       if (!this.element.isConnected) return
+      const button = this.element.querySelector("button.lp-today-camp-done__quiet")
+      if (button && this.reopenLabelValue) button.textContent = this.reopenLabelValue
       requestReview()
     }, REVIEW_MS)
   }

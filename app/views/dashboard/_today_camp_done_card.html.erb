@@ -1,20 +1,32 @@
-<%# locals: camp, state (:prompt, :undo, :summit), hidden %>
+<%# locals: camp, state (:prompt, :undo), summit, hidden %>
 <% state = local_assigns.fetch(:state, :prompt).to_sym %>
+<% summit = local_assigns.fetch(:summit, false) %>
 <% hidden = local_assigns.fetch(:hidden) { state == :prompt } %>
 <section class="lp-today-camp-done"
          id="today-camp-done-card"
          <%= "hidden" if hidden %>
-         <% if state != :summit %>
          data-controller="today-camp-done"
          data-today-camp-done-not-saved-value="<%= t("dash.battlefield.win_not_saved") %>"
-         <% if state == :undo %>data-today-camp-done-review-value="true"<% end %>
+         <% if state == :undo %>
+         data-today-camp-done-review-value="true"
+         data-today-camp-done-reopen-label-value="<%= t("strategy.rpg.trail.finish_camp_card.reopen_camp") %>"
          <% end %>
-         aria-label="<%= state == :summit ? t("dash.camp_done_preview.summit_aria") : t("dash.camp_done_preview.done_aria") %>">
-  <% if state == :summit %>
+         aria-label="<%= summit ? t("dash.camp_done_preview.summit_aria") : t("dash.camp_done_preview.done_aria") %>">
+  <% if state == :undo && summit %>
     <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.summit_title") %></p>
     <%= link_to t("dash.camp_done_preview.choose_next"),
           summit_next_goal_path,
           class: "lp-today-camp-done__finish" %>
+    <%= button_to t("dash.battlefield.undo"),
+          strategy_goal_manual_completion_path(camp, from: "today"),
+          method: :delete,
+          class: "lp-today-camp-done__quiet",
+          form: {
+            class: "lp-today-camp-done__form",
+            data: {
+              action: "turbo:submit-start->today-camp-done#undoStart turbo:submit-end->today-camp-done#saveEnded"
+            }
+          } %>
   <% elsif state == :undo %>
     <p class="lp-today-camp-done__camp"><%= camp.title %></p>
     <p class="lp-today-camp-done__kicker"><%= t("strategy.rpg.trail.finish_camp_card.finished") %></p>
@@ -47,7 +59,5 @@
             }
           } %>
   <% end %>
-  <% if state != :summit %>
-    <p class="lp-today-camp-done__notice" role="status" hidden></p>
-  <% end %>
+  <p class="lp-today-camp-done__notice" role="status" hidden></p>
 </section>

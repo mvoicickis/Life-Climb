@@ -1,8 +1,8 @@
 <% if @project.present? %>
-  <% summit = MountainTrailHelper.summit_reached_plan?(@plan) %>
   <%= turbo_stream.replace "today-camp-done-card" do %>
     <%= render "dashboard/today_camp_done_card",
           camp: @project,
-          state: (summit ? :summit : :undo) %>
+          state: :undo,
+          summit: MountainTrailHelper.summit_reached_plan?(@plan) %>
   <% end %>
 <% end %>
