@@ -3333,6 +3333,10 @@ en:
       high_five_aria: "High-five %{name}"
       open_side_aria: "Open side by side with %{name}"
       not_saved: "Not saved"
+    cheer_back:
+      sent: "High-five sent 🙌"
+      already: "Already sent today 🙌"
+      not_saved: "Not saved. Tap to try again."
     you:
       row_title: "Climb with someone"
       row_hint: "Invite a friend. See each other’s wins."

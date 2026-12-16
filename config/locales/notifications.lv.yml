@@ -142,6 +142,9 @@ lv:
     high_five_push: # TODO: translate
       title: "%{name} 🙌"
       body: "%{name} high-fived your battle: %{title}"
+    high_five_back_push: # TODO: translate
+      title: "%{name} 🙌"
+      body: "High-fived you back."
     admin_beta_signup_push: # TODO: translate
       title: "New beta tester 🎉"
       android_suffix: " · Android"

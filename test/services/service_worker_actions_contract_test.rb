@@ -57,7 +57,7 @@ class ServiceWorkerActionsContractTest < ActiveSupport::TestCase
   end
 
   test "cache version bumped for high_five push visibility" do
-    assert_includes @source, 'CACHE_VERSION = "v15"'
+    assert_includes @source, 'CACHE_VERSION = "v16"'
     assert_includes @source, "PAGE_CACHE_NAME"
     assert_includes @source, "-pages"
   end
@@ -108,6 +108,19 @@ class ServiceWorkerActionsContractTest < ActiveSupport::TestCase
     assert_includes @source, "application/xhtml+xml"
     assert_includes @source, "text/vnd.turbo-stream.html"
     assert_includes @source, "!isHtmlContentType(response)"
+  end
+
+  test "cheer_back navigations are not page-cached and a cached dashboard still receives the param" do
+    assert_includes @source, "isOneShotCheerBackRequest"
+    assert_includes @source, 'url.searchParams.get("cheer_back") === "1"'
+    assert_includes @source, "injectCheerBackController"
+    assert_includes @source, 'id="today-cheer-back"'
+    assert_includes @source, 'data-controller="cheer-back"'
+
+    network_fn = @source[/async function networkFirstOfflinePage[\s\S]*?(?=async function putPageCache)/]
+    assert network_fn.present?, "expected networkFirstOfflinePage in the service worker"
+    assert_includes network_fn, "!isOneShotCheerBackRequest(url)"
+    assert_includes network_fn, "matchPageCache(pageCacheLookupPath(url.pathname), url)"
   end
 
   test "clear page cache message handler" do

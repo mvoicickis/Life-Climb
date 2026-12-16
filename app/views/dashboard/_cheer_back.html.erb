@@ -1,0 +1,17 @@
+<%# One-shot high-five back. The controller connects only for ?cheer_back=1.
+    The hook stays on every Today page so a cached dashboard can still receive the param. %>
+<% cheer_back = params[:cheer_back] == "1" %>
+<div id="today-cheer-back"
+     class="lp-cheer-back"
+     <% if cheer_back %>data-controller="cheer-back"<% end %>
+     data-cheer-back-url-value="<%= climb_together_high_five_back_path %>"
+     data-cheer-back-sent-value="<%= t("climb_together.cheer_back.sent") %>"
+     data-cheer-back-already-value="<%= t("climb_together.cheer_back.already") %>"
+     data-cheer-back-not-saved-value="<%= t("climb_together.cheer_back.not_saved") %>"
+     hidden>
+  <p class="lp-cheer-back-status"
+     data-cheer-back-target="status"
+     data-action="click->cheer-back#retry"
+     role="status"
+     hidden></p>
+</div>

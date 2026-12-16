@@ -3,14 +3,17 @@
 class HighFive < ApplicationRecord
   belongs_to :from_user, class_name: "User"
   belongs_to :to_user, class_name: "User"
-  belongs_to :strategy_goal
+  belongs_to :strategy_goal, optional: true
   belongs_to :daily_todo, optional: true
 
-  validates :from_user, :to_user, :strategy_goal, presence: true
+  validates :from_user, :to_user, presence: true
   validate :unique_for_local_day
 
   # Existing cheer from +from_user+ for this battle (+ optional todo) on +on+ in +time_zone+.
+  # A cheer with no battle (strategy_goal nil) is not a per-battle cheer.
   def self.exists_for_local_day?(from_user:, strategy_goal:, daily_todo:, on:, time_zone:, excluding_id: nil)
+    return false if from_user.blank? || strategy_goal.blank?
+
     zone = Time.find_zone!(time_zone)
     range = zone.local(on.year, on.month, on.day).all_day
 
@@ -26,6 +29,8 @@ class HighFive < ApplicationRecord
 
   # Any cheer from +from_user+ to +to_user+ on +to_user+'s local day.
   def self.exists_for_partner_day?(from_user:, to_user:, on:, time_zone:)
+    return false if from_user.blank? || to_user.blank?
+
     zone = Time.find_zone!(time_zone)
     range = zone.local(on.year, on.month, on.day).all_day
 
@@ -54,13 +59,27 @@ class HighFive < ApplicationRecord
   private
 
   def unique_for_local_day
-    return if from_user.blank? || to_user.blank? || strategy_goal.blank?
+    return if from_user.blank? || to_user.blank?
 
     zone = Battles::WinsOnLocalDate.time_zone_for(to_user)
     on = if created_at
       created_at.in_time_zone(Time.find_zone!(zone)).to_date
     else
       Battles::WinsOnLocalDate.local_today_for(to_user)
+    end
+
+    if strategy_goal.blank?
+      # Only on create. mark_seen! updates the same row and must not trip this.
+      return unless new_record?
+      return unless self.class.exists_for_partner_day?(
+        from_user: from_user,
+        to_user: to_user,
+        on: on,
+        time_zone: zone
+      )
+
+      errors.add(:base, "already high-fived today")
+      return
     end
 
     return unless self.class.exists_for_local_day?(

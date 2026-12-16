@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v15"
+const CACHE_VERSION = "v16"
 const CACHE_NAME = `lifepoints-${CACHE_VERSION}`
 const PAGE_CACHE_NAME = `${CACHE_NAME}-pages`
 const OFFLINE_URL = "/offline.html"
@@ -417,6 +417,7 @@ async function networkFirstOfflinePage(request) {
       !response.redirected &&
       response.type === "basic" &&
       response.headers.get("X-LP-No-Page-Cache") !== "1" &&
+      !isOneShotCheerBackRequest(url) &&
       isCacheableHtmlDocument(response) &&
       isAllowedPageCachePath(finalUrl.pathname)
     ) {
@@ -424,10 +425,14 @@ async function networkFirstOfflinePage(request) {
     }
     return response
   } catch (_error) {
-    const cached = await matchPageCache(pageCacheLookupPath(url.pathname))
+    const cached = await matchPageCache(pageCacheLookupPath(url.pathname), url)
     if (cached) return cached
     return offlineDocumentFallback()
   }
+}
+
+function isOneShotCheerBackRequest(url) {
+  return url.searchParams.get("cheer_back") === "1"
 }
 
 async function putPageCache(pathname, response) {
@@ -445,7 +450,7 @@ async function putPageCache(pathname, response) {
   await cache.put(pageCacheRequestForPath(pathname), stored)
 }
 
-async function matchPageCache(pathname) {
+async function matchPageCache(pathname, requestUrl) {
   const cache = await caches.open(PAGE_CACHE_NAME)
   const cached = await cache.match(pageCacheRequestForPath(pathname))
   if (!cached) return null
@@ -453,13 +458,24 @@ async function matchPageCache(pathname) {
   const cachedAt = cached.headers.get("X-LP-Page-Cached-At") || new Date().toISOString()
   const html = await cached.text()
   const meta = `<meta name="lp-offline-snapshot-at" content="${cachedAt.replace(/"/g, "&quot;")}">`
-  const injected = html.includes("<head>")
+  let injected = html.includes("<head>")
     ? html.replace("<head>", `<head>${meta}`)
     : `${meta}${html}`
+
+  if (requestUrl && isOneShotCheerBackRequest(requestUrl)) {
+    injected = injectCheerBackController(injected)
+  }
 
   return new Response(injected, {
     headers: { "Content-Type": "text/html; charset=utf-8" }
   })
+}
+
+function injectCheerBackController(html) {
+  if (html.includes('data-controller="cheer-back"')) return html
+  const marker = 'id="today-cheer-back"'
+  if (!html.includes(marker)) return html
+  return html.replace(marker, `${marker} data-controller="cheer-back"`)
 }
 
 async function networkOnlyNoStore(request) {
