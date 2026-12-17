@@ -1,0 +1,31 @@
+<% animal = params[:animal].to_s.presence_in(User::AVATAR_KEYS) || "fox" %>
+<div class="lp-ob lp-ob--pick-name lp-ob--screen">
+  <div class="lp-ob__mountain-bg" aria-hidden="true">
+    <%= image_tag MountainTrailHelper::BUILTIN_DAY_PHOTO, class: "lp-ob__mountain-photo", alt: "", decoding: "async" %>
+  </div>
+
+  <div class="lp-ob__body">
+    <div class="lp-ob-name__stage">
+      <%= image_tag "avatars/#{animal}.webp",
+            class: "lp-ob-name__animal",
+            alt: t("climb_together.avatar.animals.#{animal}"),
+            decoding: "async" %>
+
+      <p class="lp-ob-name__bubble"><%= t("v2_onboarding.pick_name_bubble") %></p>
+
+      <label class="sr-only" for="onboarding_call_name"><%= t("v2_onboarding.pick_name_bubble") %></label>
+      <%= text_field_tag :onboarding_call_name,
+            current_user.name,
+            id: "onboarding_call_name",
+            maxlength: 80,
+            autocomplete: "name",
+            class: "lp-input lp-ob-name__field" %>
+    </div>
+  </div>
+
+  <footer class="lp-ob__cta-dock">
+    <%= link_to t("v2_onboarding.pick_name_continue"),
+          v2_onboarding_path(preview: "pick_animal"),
+          class: "lp-cta w-full" %>
+  </footer>
+</div>

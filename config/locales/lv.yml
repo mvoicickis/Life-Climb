@@ -1899,6 +1899,10 @@ lv:
       html: 'Tap to pick your <strong>animal</strong>'
   v2_onboarding:
     title: "Sāc savu piedzīvojumu"
+    pick_animal_title: "Pick who climbs with you" # TODO: translate
+    pick_animal_lead: "Your animal climbs every mountain with you." # TODO: translate
+    pick_name_bubble: "Hi! How should I call you?" # TODO: translate
+    pick_name_continue: "Continue" # TODO: translate
     welcome_title: "Laipni lūgts LifePoints"
     welcome_lead: "Lielākā daļa mērķu nomirst piezīmju lietotnē.\nNe tāpēc, ka trūkst ambīciju — tāpēc, ka trūkst nākamā soļa, kas patiešām jūtas kā progress.\nViens mērķis. Viens kāpiens. Viena uzvara šodien."
     welcome_beat_mountain: "Viens mērķis kļūst par tavu kalnu."

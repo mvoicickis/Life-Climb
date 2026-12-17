@@ -30308,6 +30308,133 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   background: var(--lp-ob-green);
 }
 
+/* Dev preview: pick an animal, then a name. */
+.lp-ob--pick-animal .lp-ob__body,
+.lp-ob--pick-name .lp-ob__body {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding-bottom: calc(var(--lp-space-4) + var(--lp-safe-bottom));
+}
+
+.lp-ob--pick-name .lp-ob__body {
+  justify-content: center;
+  padding-bottom: var(--lp-ob-dock-clearance);
+}
+
+.lp-ob-animal__copy,
+.lp-ob-name__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lp-space-3);
+  min-width: 0;
+  align-self: stretch;
+}
+
+.lp-ob-animal__copy {
+  margin-bottom: var(--lp-space-4);
+}
+
+.lp-ob-animal__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--lp-space-4);
+  min-width: 0;
+  align-self: stretch;
+}
+
+.lp-ob-animal__card {
+  min-width: 0;
+  min-height: var(--lp-tap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lp-space-2);
+  padding: var(--lp-space-2);
+  border-radius: var(--lp-radius-card);
+  text-decoration: none;
+  color: var(--lp-ink);
+  font-family: var(--lp-font-ui);
+  font-size: var(--lp-type-ui-lg);
+  font-weight: var(--lp-weight-800);
+}
+
+.lp-ob-animal__photo,
+.lp-ob-name__animal {
+  display: block;
+  border-radius: var(--lp-radius-pill);
+  object-fit: cover;
+  background: var(--lp-paper);
+  border: 3px solid var(--lp-surface);
+  box-shadow: var(--lp-shadow-card);
+}
+
+.lp-ob-animal__photo {
+  width: 7.25rem;
+  height: 7.25rem;
+  max-width: 100%;
+  transition: box-shadow var(--lp-motion-base) var(--lp-ease-out);
+}
+
+.lp-ob-animal__card.is-picked .lp-ob-animal__photo,
+.lp-ob-animal__card:focus-visible .lp-ob-animal__photo {
+  box-shadow: 0 0 0 3px var(--lp-green);
+}
+
+.lp-ob-animal__label {
+  min-width: 0;
+  align-self: stretch;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.lp-ob-name__animal {
+  width: 9.5rem;
+  height: 9.5rem;
+  max-width: 100%;
+}
+
+.lp-ob-name__bubble {
+  position: relative;
+  margin: var(--lp-space-2) 0 0;
+  max-width: 18.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--lp-radius-card);
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  border: 1px solid var(--lp-border);
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--lp-ink) 6%, transparent),
+    0 12px 28px color-mix(in srgb, var(--lp-ink) 10%, transparent);
+  font-family: var(--lp-font-ui);
+  font-size: var(--lp-type-ui-lg);
+  font-weight: var(--lp-weight-700);
+  line-height: 1.35;
+}
+
+.lp-ob-name__bubble::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-bottom-color: var(--lp-surface);
+  transform: translateX(-50%);
+}
+
+.lp-ob-name__field {
+  align-self: stretch;
+  min-width: 0;
+  min-height: var(--lp-tap);
+  font-family: var(--lp-font-ui);
+  font-size: 1rem;
+  text-align: center;
+}
+
 .lp-ob-intro__trail {
   position: absolute;
   inset: 0;

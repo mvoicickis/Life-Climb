@@ -12,6 +12,12 @@ class V2OnboardingsController < ApplicationController
   RETIRED_STEPS = %w[character camp basic].freeze
 
   def show
+    preview = helpers.onboarding_animal_preview
+    if preview
+      @onboarding_preview = preview
+      return
+    end
+
     return redirect_completed_user! if current_user.onboarding_completed? && current_user.planning_v2?
 
     @draft = normalized_draft
