@@ -1,16 +1,19 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Dev preview only: show a green ring, then open the name screen.
+// Flash a green ring, then save the tapped animal.
 export default class extends Controller {
   pick(event) {
     event.preventDefault()
     if (this.leaving) return
 
+    const button = event.currentTarget
+    const form = button.closest("form")
+    if (!form) return
+
     this.leaving = true
-    event.currentTarget.classList.add("is-picked")
-    const href = event.currentTarget.href
+    button.classList.add("is-picked")
     window.setTimeout(() => {
-      window.location.assign(href)
+      form.requestSubmit()
     }, 420)
   }
 }

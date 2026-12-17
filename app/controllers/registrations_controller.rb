@@ -11,14 +11,11 @@ class RegistrationsController < ApplicationController
   def create
     @user = User.new(user_params)
 
-    @user.character = "fox"
-
     if @user.save
       Referrals.attach_from_cookie!(user: @user, cookies: cookies)
-      @user.mark_companion_pick_done!
       capture_signup_time_zone!
       start_new_session_for @user
-      redirect_to v2_onboarding_path(step: "intro_big_goals"), notice: t("v2_onboarding.signed_up")
+      redirect_to v2_onboarding_path(step: "pick_animal"), notice: t("v2_onboarding.signed_up")
     else
       render :new, status: :unprocessable_entity
     end
@@ -27,7 +24,7 @@ class RegistrationsController < ApplicationController
   private
 
   def user_params
-    params.require(:user).permit(:name, :email_address, :password)
+    params.require(:user).permit(:email_address, :password)
   end
 
   def capture_signup_time_zone!

@@ -5,19 +5,19 @@ class V2OnboardingsController < ApplicationController
 
   INTRO_STEPS = %w[intro_big_goals intro_battles].freeze
   POST_SETUP_STEPS = %w[climb battles celebrate].freeze
-  STEPS = (INTRO_STEPS + %w[goal camps] + POST_SETUP_STEPS).freeze
+  STEPS = (%w[pick_animal pick_name] + INTRO_STEPS + %w[goal camps] + POST_SETUP_STEPS).freeze
+  ANIMAL_CHARACTERS = {
+    "bird" => "birdie",
+    "bear" => "bear",
+    "fox" => "fox",
+    "wolf" => "raven"
+  }.freeze
   SETUP_STEPS = %w[goal camps battles].freeze
   SETUP_STEP_DISPLAY_TOTAL = 3
   LEGACY_STEPS = %w[welcome category mountain commitment deadline forge how].freeze
   RETIRED_STEPS = %w[character camp basic].freeze
 
   def show
-    preview = helpers.onboarding_animal_preview
-    if preview
-      @onboarding_preview = preview
-      return
-    end
-
     return redirect_completed_user! if current_user.onboarding_completed? && current_user.planning_v2?
 
     @draft = normalized_draft
@@ -94,6 +94,33 @@ class V2OnboardingsController < ApplicationController
     end
 
     case step
+    when "pick_animal"
+      key = params.dig(:onboarding, :avatar_key).to_s
+      unless User::AVATAR_KEYS.include?(key)
+        @step = "pick_animal"
+        render :show, status: :unprocessable_entity and return
+      end
+
+      current_user.update!(avatar_key: key, character: ANIMAL_CHARACTERS.fetch(key))
+      current_user.mark_companion_pick_done!
+      track_onboarding_event!("onboarding_step_completed", step)
+      redirect_to v2_onboarding_path(step: "pick_name")
+    when "pick_name"
+      name = params.dig(:onboarding, :name).to_s.strip.squeeze(" ")
+      if name.blank?
+        @step = "pick_name"
+        @name_error = t("v2_onboarding.need_name")
+        render :show, status: :unprocessable_entity and return
+      end
+
+      unless current_user.update(name: name)
+        @step = "pick_name"
+        @name_error = current_user.errors.full_messages_for(:name).to_sentence
+        render :show, status: :unprocessable_entity and return
+      end
+
+      track_onboarding_event!("onboarding_step_completed", step)
+      redirect_to v2_onboarding_path(step: "intro_big_goals")
     when *INTRO_STEPS
       skipped = intro_skip_requested?
       track_onboarding_event!("onboarding_step_completed", step, skipped: skipped)
@@ -202,6 +229,8 @@ class V2OnboardingsController < ApplicationController
   end
 
   def entry_step
+    return "pick_animal" if current_user.avatar_key.blank?
+    return "pick_name" if current_user.name.blank?
     return resume_post_camps_step if pending_v3_spine_step?
 
     draft_goal_present? ? missing_step : "intro_big_goals"
@@ -252,7 +281,7 @@ class V2OnboardingsController < ApplicationController
   end
 
   def onboarding_params
-    params.fetch(:onboarding, {}).permit(:goal, :title, :skip, camp_titles: [], battle_titles: [])
+    params.fetch(:onboarding, {}).permit(:goal, :title, :skip, :name, :avatar_key, camp_titles: [], battle_titles: [])
   end
 
   def camp_titles_from_params
@@ -335,7 +364,7 @@ class V2OnboardingsController < ApplicationController
   def legacy_or_retired_redirect_step(legacy_step)
     draft = normalized_draft
     return resume_post_camps_step if pending_v3_spine_step?
-    return "intro_big_goals" if draft["goal"].blank?
+    return entry_step if draft["goal"].blank?
     return "camps" if legacy_step == "mountain" || session[:v2_onboarding_from_legacy_mountain]
     return "camps" if draft_goal_present?
 

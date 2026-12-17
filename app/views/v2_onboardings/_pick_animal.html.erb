@@ -13,9 +13,12 @@
          role="list"
          data-controller="onboarding-animal-preview">
       <% User::AVATAR_KEYS.each do |key| %>
-        <%= link_to v2_onboarding_path(preview: "pick_name", animal: key),
+        <%= button_to v2_onboarding_path(step: "pick_animal"),
+              method: :patch,
+              params: { onboarding: { avatar_key: key } },
               class: "lp-ob-animal__card",
               role: "listitem",
+              form: { data: { turbo: false } },
               data: { action: "click->onboarding-animal-preview#pick" } do %>
           <%= image_tag "avatars/#{key}.webp",
                 class: "lp-ob-animal__photo",

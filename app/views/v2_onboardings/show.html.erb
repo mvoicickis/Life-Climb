@@ -2,10 +2,10 @@
 <% content_for :lp_game, true %>
 <% content_for :lp_hide_top_nav, true %>
 
-<% if @onboarding_preview == "pick_animal" %>
+<% if @step == "pick_animal" %>
   <%= render "v2_onboardings/pick_animal" %>
 
-<% elsif @onboarding_preview == "pick_name" %>
+<% elsif @step == "pick_name" %>
   <%= render "v2_onboardings/pick_name" %>
 
 <% elsif @step == "intro_big_goals" %>

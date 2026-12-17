@@ -1680,6 +1680,7 @@ ru:
     pick_animal_lead: "Your animal climbs every mountain with you." # TODO: translate
     pick_name_bubble: "Hi! How should I call you?" # TODO: translate
     pick_name_continue: "Continue" # TODO: translate
+    need_name: "Type a name to continue." # TODO: translate
     welcome_title: "Добро пожаловать в LifePoints"
     welcome_lead: "Большинство целей умирают в приложении заметок.\nНе из‑за нехватки амбиций — из‑за нехватки следующего шага, который ощущается как прогресс.\nОдна цель. Один подъём. Одна победа сегодня."
     welcome_beat_mountain: "Одна цель становится твоей горой."

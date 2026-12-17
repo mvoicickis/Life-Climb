@@ -30344,7 +30344,17 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   align-self: stretch;
 }
 
+.lp-ob-animal__grid .button_to {
+  display: flex;
+  min-width: 0;
+}
+
 .lp-ob-animal__card {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  flex: 1 1 auto;
   min-width: 0;
   min-height: var(--lp-tap);
   display: flex;
@@ -30358,6 +30368,23 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   color: var(--lp-ink);
   font-family: var(--lp-font-ui);
   font-size: var(--lp-type-ui-lg);
+  font-weight: var(--lp-weight-800);
+}
+
+.lp-ob-name__form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lp-ob-name__error {
+  margin: 0;
+  align-self: stretch;
+  color: var(--lp-rose);
+  font-family: var(--lp-font-ui);
+  font-size: var(--lp-type-ui-md);
   font-weight: var(--lp-weight-800);
 }
 

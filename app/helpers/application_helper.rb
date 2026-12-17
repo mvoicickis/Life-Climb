@@ -7,15 +7,6 @@ module ApplicationHelper
     "--lp-native-safe-top: 24px;"
   end
 
-  # Development-only animal onboarding screens (?preview=pick_animal or pick_name).
-  # Test and production ignore it.
-  def onboarding_animal_preview
-    return unless Rails.env.development?
-
-    key = params[:preview].to_s
-    key if %w[pick_animal pick_name].include?(key)
-  end
-
   # Global habits UI (settings, commitment copy, legacy Today surface).
   # Developers always see habits; everyone else follows GameRules.
   def habits_enabled?
