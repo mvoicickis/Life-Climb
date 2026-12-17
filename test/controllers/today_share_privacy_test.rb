@@ -76,6 +76,8 @@ class TodaySharePrivacyTest < ActionDispatch::IntegrationTest
       share_attr = node["data-today-finale-share-text-value"].to_s
       expected = I18n.t("dash.finale.share_text", url: ReferralShareUrl.for(@user))
       assert_equal expected, share_attr
+      assert_includes share_attr, "I won all my battles today on Life Climb"
+      refute_includes share_attr, "reached the summit"
       refute_includes share_attr, @secret_goal
       assert_includes share_attr, "?r=#{@user.referral_code}"
     end

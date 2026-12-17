@@ -9,7 +9,6 @@ export default class extends Controller {
   static targets = [ "battlesCount", "battlesLabel" ]
   static values = {
     shareText: String,
-    shareToast: String,
     battles: Number,
     battlesLabelOne: String,
     battlesLabelOther: String
@@ -17,6 +16,10 @@ export default class extends Controller {
 
   connect() {
     this.element.hidden = true
+    if (typeof navigator.share !== "function") {
+      const shareButton = this.element.querySelector(".lp-today-finale__share")
+      if (shareButton) shareButton.hidden = true
+    }
     this._onBeforeVisit = () => this.clearOverlayOpen()
     document.addEventListener("turbo:before-visit", this._onBeforeVisit)
     enqueue("finale", {
@@ -74,32 +77,10 @@ export default class extends Controller {
   share(event) {
     event?.preventDefault?.()
     const text = this.shareTextValue
-    if (navigator.share && text) {
-      navigator.share({ text }).catch(() => this.toast())
-      return
-    }
-    if (text && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).then(() => this.toast()).catch(() => this.toast())
-      return
-    }
-    this.toast()
-  }
-
-  toast() {
-    const message = this.shareToastValue
-    if (!message) return
-    const root = document.getElementById("today-dash-root")
-    const notch = root && this.application.getControllerForElementAndIdentifier(root, "today-notch")
-    if (notch?.showToast) {
-      notch.showToast(message)
-      return
-    }
-    // Fallback toast
-    const node = document.createElement("div")
-    node.className = "lp-today-v2-toast"
-    node.textContent = message
-    document.body.appendChild(node)
-    window.setTimeout(() => node.remove(), 2200)
+    if (typeof navigator.share !== "function" || !text) return
+    navigator.share({ text }).catch((error) => {
+      if (error?.name === "AbortError") return
+    })
   }
 
   countUp(el, to, ms) {

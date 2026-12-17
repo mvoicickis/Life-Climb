@@ -154,7 +154,7 @@ en:
       recap_stats: "%{done}/%{total} battles won"
       share_recap: "Share recap"
       next_day: "Next day →"
-      share_toast: "Recap ready — share sheet would open here."
+      share_toast: "Link copied."
     camp_done_preview:
       done_title: "Is this camp finished, or add more battles?"
       fallback_camp: "Quality time"
@@ -173,7 +173,7 @@ en:
         other: "battles today"
       camp_of: "Camp %{current} of %{total}"
       share: "Share my day"
-      share_text: "I reached the summit of my goal 🏔️ %{url}"
+      share_text: "I won all my battles today on Life Climb 🏔️ %{url}"
       continue: "Continue"
     end_of_day:
       title: "End of day"
