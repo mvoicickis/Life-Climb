@@ -28,6 +28,25 @@ class TodayMomentsContractTest < ActiveSupport::TestCase
     assert_includes @show, 'id="streak-moment-host"'
   end
 
+  test "finale share uses navigator.share only and hides the button without it" do
+    connect = @finale_js[/connect\(\) \{[\s\S]*?\n  \}/]
+    assert connect.present?, "connect missing"
+    assert_includes connect, 'typeof navigator.share !== "function"'
+    assert_includes connect, 'querySelector(".lp-today-finale__share")'
+    assert_includes connect, "shareButton.hidden = true"
+
+    share = @finale_js[/share\(event\) \{[\s\S]*?\n  \}/]
+    assert share.present?, "share missing"
+    assert_includes share, "navigator.share({ text })"
+    assert_includes share, 'error?.name === "AbortError"'
+    refute_includes share, "toast"
+    refute_includes share, "clipboard"
+    refute_includes share, "writeText"
+    refute_includes @finale_js, "toast("
+    refute_includes @finale_js, "clipboard"
+    refute_includes @finale_js, "writeText"
+  end
+
   test "finale streams only on all_clear once per day and plays all_won" do
     stream = Rails.root.join("app/views/daily_todos/complete.turbo_stream.erb").read
     service = Rails.root.join("app/services/today/finale_moment.rb").read

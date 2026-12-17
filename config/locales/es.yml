@@ -706,6 +706,7 @@ es:
           kicker: "Next up"  # TODO: translate
           headline: "“%{title}” is scheduled"  # TODO: translate
           sub: "Coming %{date} — keep the climb alive until then."  # TODO: translate
+      share_toast: "Link copied." # TODO: translate
     finale: # TODO: translate
       aria: "All battles won"
       title: "ALL BATTLES WON!"
@@ -713,7 +714,7 @@ es:
       battles_today: "Battles today"
       camp_of: "Camp %{current} of %{total}"
       share: "Share my day"
-      share_text: "I reached the summit of my goal 🏔️ lifeclimb.app"
+      share_text: "I won all my battles today on Life Climb 🏔️ %{url}" # TODO: translate
       continue: "Continue"
     # TODO: translate
     end_of_day:

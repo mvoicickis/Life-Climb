@@ -29,6 +29,9 @@ class OverlayHidesNavTest < ApplicationSystemTestCase
     todo = user.daily_todos.for_day(Date.current).find_by!(strategy_goal_id: battle.id)
 
     sign_in_ui!(user)
+    # Headless Chrome on Linux has no navigator.share, so the finale hides
+    # Share my day. Install the stub before this visit so the button stays up.
+    stub_navigator_share!
     visit dashboard_path
     assert_today_v2_shell!
     assert_selector ".lp-dash-nav", wait: 8
@@ -122,6 +125,20 @@ class OverlayHidesNavTest < ApplicationSystemTestCase
       })().then(() => done(true)).catch((error) => done(String(error)));
     JS
     assert_equal true, cleared
+  end
+
+  def stub_navigator_share!
+    page.driver.browser.execute_cdp(
+      "Page.addScriptToEvaluateOnNewDocument",
+      source: <<~JS
+        if (typeof navigator.share !== "function") {
+          Object.defineProperty(navigator, "share", {
+            configurable: true,
+            value: function () { return Promise.resolve(); }
+          });
+        }
+      JS
+    )
   end
 
   def assert_nav_hidden!
