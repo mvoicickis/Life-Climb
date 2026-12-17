@@ -201,14 +201,17 @@ class DailyTodosController < ApplicationController
         camp: @goal_card_camp
       )
       @camp_done_card = camp_done_card_for(@todo)
-
-      assign_first_tip!(
-        page: :today,
-        open_battle_count: @battle_open_count.to_i,
-        streak_moment: false,
-        climb_reward: false,
-        plan_route: @show_plan_route == true
-      )
+      if @camp_done_card
+        @first_tip = nil
+      else
+        assign_first_tip!(
+          page: :today,
+          open_battle_count: @battle_open_count.to_i,
+          streak_moment: false,
+          climb_reward: false,
+          plan_route: @show_plan_route == true
+        )
+      end
     end
   end
 

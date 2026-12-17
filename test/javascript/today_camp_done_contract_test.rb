@@ -12,8 +12,16 @@ class TodayCampDoneContractTest < ActiveSupport::TestCase
     assert_includes @js, "const UNDO_MS = 4000"
     assert_includes @js, "const SLIDE_MS = 480"
     assert_includes @js, "UNDO_MS + SLIDE_MS"
-    assert_includes @js, 'document.getElementById("today-finale-host")'
-    assert_includes @js, "childElementCount"
+    assert_includes @js, "queueIdle()"
+    assert_includes @js, 'document.querySelector(\'[data-controller~="today-finale"]\')'
+    assert_includes @js, 'document.querySelector(\'[data-controller~="streak-moment"]\')'
+    assert_includes @js, "#climb-reward-host dialog[open]"
+    assert_includes @js, "#climb-reward-host dialog[hidden]"
+    assert_includes @js, "lp-overlay-idle"
+    assert_includes @js, "document.body"
+    assert_includes @js, "childList: true"
+    assert_includes @js, "subtree: true"
+    refute_includes @js, "childElementCount"
     assert_includes @js, "#today-battlefield-add-host [data-controller~='today-add-battle']"
     assert_includes @js, "expand()"
     assert_includes @card, 'strategy_goal_manual_completion_path(camp, from: "today")'

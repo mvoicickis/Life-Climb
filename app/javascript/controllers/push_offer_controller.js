@@ -80,17 +80,28 @@ export default class extends Controller {
     document.removeEventListener("lifeclimb:notification-permission", this._permissionHandler)
     this.clearDoneTimer()
     this.setPushOfferOpen(false)
-    if (this.offerSource() !== "streak") release("push_offer")
+    if (this.offerSource() !== "streak") this.releaseOfferTurn()
   }
 
   onCelebrate({ celebrate = false, apGained = 0, pushOfferEligible = false } = {}) {
     if (!pushOfferEligible) return
     if (!celebrate && !(Number(apGained) > 0)) return
 
+    // Compact Today row sits in the page. It must not take a queue turn.
+    if (this.compactValue) {
+      this.prepareOffer()
+      return
+    }
+
     enqueue("push_offer", {
       open: () => this.prepareOffer(),
-      onFail: () => release("push_offer")
+      onFail: () => this.releaseOfferTurn()
     })
+  }
+
+  releaseOfferTurn() {
+    if (this.compactValue) return
+    release("push_offer")
   }
 
   async syncPushEndpointFields() {
@@ -128,12 +139,12 @@ export default class extends Controller {
 
     if (state.subscribed) {
       if (this.offerSource() === "streak") this.closeStreakOverlay()
-      else release("push_offer")
+      else this.releaseOfferTurn()
       return
     }
     if (state.permission === "denied") {
       if (this.offerSource() === "streak") this.closeStreakOverlay()
-      else release("push_offer")
+      else this.releaseOfferTurn()
       return
     }
 
@@ -142,15 +153,15 @@ export default class extends Controller {
     if (this.campSheetValue) {
       const mode = this.cardMode()
       if (mode === "ios_install") {
-        release("push_offer")
+        this.releaseOfferTurn()
         return
       }
       if (mode === "unsupported") {
-        release("push_offer")
+        this.releaseOfferTurn()
         return
       }
       if (mode === "remind" && !this._prefetchPublicKey) {
-        release("push_offer")
+        this.releaseOfferTurn()
         return
       }
     }
@@ -706,7 +717,7 @@ export default class extends Controller {
       this.closeStreakOverlay()
       return
     }
-    release("push_offer")
+    this.releaseOfferTurn()
     this.element.hidden = true
     this.element.innerHTML = ""
     this.cardElement = null

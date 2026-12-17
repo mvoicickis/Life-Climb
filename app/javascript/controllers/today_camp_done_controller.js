@@ -1,11 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 import { requestReview } from "lib/lp_feedback"
+import { queueIdle } from "lib/lp_overlay_queue"
 
 const UNDO_MS = 4000
 const SLIDE_MS = 480
 const REVIEW_MS = 5000
 
-// Reveals the camp-done card after the battle undo window, and only once the finale is gone.
+// Reveals the camp-done card after the undo window, once the queue and blocking moments are quiet.
 export default class extends Controller {
   static values = {
     notSaved: { type: String, default: "" },
@@ -24,7 +25,7 @@ export default class extends Controller {
   disconnect() {
     window.clearTimeout(this.revealTimer)
     window.clearTimeout(this.reviewTimer)
-    this.observer?.disconnect()
+    this.stopQuietWatch()
   }
 
   armReview() {
@@ -45,34 +46,47 @@ export default class extends Controller {
 
   revealWhenQuiet() {
     if (!this.element.isConnected) return
-    if (this.finaleShowing()) {
-      this.watchFinale()
+    if (this.blockedByMoment()) {
+      this.watchUntilQuiet()
       return
     }
     this.show()
   }
 
-  finaleShowing() {
-    const finale = document.getElementById("today-finale-host")
-    return Boolean(finale && finale.childElementCount > 0)
+  blockedByMoment() {
+    if (!queueIdle()) return true
+    if (document.querySelector('[data-controller~="today-finale"]')) return true
+    if (document.querySelector('[data-controller~="streak-moment"]')) return true
+    if (document.querySelector("#climb-reward-host dialog[open], #climb-reward-host dialog[hidden]")) return true
+    return false
   }
 
-  watchFinale() {
-    const finale = document.getElementById("today-finale-host")
-    if (!finale) {
-      this.show()
-      return
+  watchUntilQuiet() {
+    if (this._quietWatch) return
+    this._quietWatch = true
+    this._onOverlayIdle = () => this.revealWhenQuiet()
+    document.addEventListener("lp-overlay-idle", this._onOverlayIdle)
+    this.observer = new MutationObserver(() => this.revealWhenQuiet())
+    this.observer.observe(document.body, { childList: true, subtree: true })
+  }
+
+  stopQuietWatch() {
+    this.observer?.disconnect()
+    this.observer = null
+    if (this._onOverlayIdle) {
+      document.removeEventListener("lp-overlay-idle", this._onOverlayIdle)
+      this._onOverlayIdle = null
     }
-    this.observer = new MutationObserver(() => {
-      if (this.finaleShowing()) return
-      this.observer.disconnect()
-      this.show()
-    })
-    this.observer.observe(finale, { childList: true })
+    this._quietWatch = false
   }
 
   show() {
     if (!this.element.isConnected) return
+    if (this.blockedByMoment()) {
+      this.watchUntilQuiet()
+      return
+    }
+    this.stopQuietWatch()
     this.element.hidden = false
     this.element.removeAttribute("hidden")
   }
