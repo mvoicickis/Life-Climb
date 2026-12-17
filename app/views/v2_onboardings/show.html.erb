@@ -2,7 +2,13 @@
 <% content_for :lp_game, true %>
 <% content_for :lp_hide_top_nav, true %>
 
-<% if @step == "intro_big_goals" %>
+<% if @step == "pick_animal" %>
+  <%= render "v2_onboardings/pick_animal" %>
+
+<% elsif @step == "pick_name" %>
+  <%= render "v2_onboardings/pick_name" %>
+
+<% elsif @step == "intro_big_goals" %>
   <%= render "v2_onboardings/intro",
         step: "intro_big_goals",
         photo: "mountain_trail_day.webp",

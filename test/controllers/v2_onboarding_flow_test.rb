@@ -5,7 +5,21 @@ require "test_helper"
 class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
   test "full v3 flow finishes on today with battles and no first camp reveal" do
     post registration_url, params: registration_params("fresh@example.com")
+    assert_redirected_to v2_onboarding_path(step: "pick_animal")
+
+    follow_redirect!
+    patch v2_onboarding_url(step: "pick_animal"), params: { onboarding: { avatar_key: "fox" } }
+    assert_redirected_to v2_onboarding_path(step: "pick_name")
+    user = User.find_by!(email_address: "fresh@example.com")
+    assert_equal "fox", user.avatar_key
+    assert_equal "fox", user.character
+    assert user.character_chosen?
+    assert user.companion_pick_done?
+
+    follow_redirect!
+    patch v2_onboarding_url(step: "pick_name"), params: { onboarding: { name: "Alex" } }
     assert_redirected_to v2_onboarding_path(step: "intro_big_goals")
+    assert_equal "Alex", user.reload.name
 
     follow_redirect!
     advance_through_intros!
@@ -14,10 +28,6 @@ class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
     assert_match(/What is your goal\?/i, response.body)
     assert_match(/Step 1 of 3/i, response.body)
     assert_select "#onboarding_goal[placeholder=?]", I18n.t("v2_onboarding.goal_placeholder")
-
-    user = User.find_by!(email_address: "fresh@example.com")
-    assert_equal "fox", user.character
-    assert user.character_chosen?
 
     patch v2_onboarding_url(step: "goal"), params: { onboarding: { goal: "Become a Ruby Developer" } }
     assert_redirected_to v2_onboarding_path(step: "camps")
@@ -158,7 +168,8 @@ class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
       email_address: "resume-celebrate-#{SecureRandom.hex(4)}@example.com",
       password: "password12345",
       password_confirmation: "password12345",
-      character: "fox"
+      character: "fox",
+      avatar_key: "fox"
     )
     result = Onboarding::Bootstrap.call(
       user: user,
@@ -184,7 +195,8 @@ class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
       email_address: "resume-battles-#{SecureRandom.hex(4)}@example.com",
       password: "password12345",
       password_confirmation: "password12345",
-      character: "fox"
+      character: "fox",
+      avatar_key: "fox"
     )
     Onboarding::Bootstrap.call(
       user: user,
@@ -204,13 +216,17 @@ class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
     user = User.find_by!(email_address: "tracked@example.com")
 
     follow_redirect!
+    patch v2_onboarding_url(step: "pick_animal"), params: { onboarding: { avatar_key: "fox" } }
+    follow_redirect!
+    patch v2_onboarding_url(step: "pick_name"), params: { onboarding: { name: "Alex" } }
+    follow_redirect!
     advance_through_intros!
     follow_redirect!
 
     viewed_steps = user.user_events.named("onboarding_step_viewed")
                        .order(:id)
                        .map { |event| event.properties["step"] }
-    assert_equal %w[intro_big_goals intro_battles goal], viewed_steps
+    assert_equal %w[pick_animal pick_name intro_big_goals intro_battles goal], viewed_steps
 
     patch v2_onboarding_url(step: "goal"), params: { onboarding: { goal: "Ship LifePoints" } }
 
@@ -218,7 +234,7 @@ class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
     viewed_steps = user.user_events.named("onboarding_step_viewed")
                        .order(:id)
                        .map { |event| event.properties["step"] }
-    assert_equal %w[intro_big_goals intro_battles goal camps], viewed_steps
+    assert_equal %w[pick_animal pick_name intro_big_goals intro_battles goal camps], viewed_steps
 
     patch v2_onboarding_url(step: "camps"), params: {
       onboarding: { camp_titles: [ "Launch" ] }
@@ -239,15 +255,15 @@ class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
     completed_steps = user.user_events.named("onboarding_step_completed")
                          .order(:id)
                          .map { |event| event.properties["step"] }
-    assert_equal %w[intro_big_goals intro_battles goal camps climb battles celebrate], completed_steps
+    assert_equal %w[pick_animal pick_name intro_big_goals intro_battles goal camps climb battles celebrate], completed_steps
     refute user.user_events.named("onboarding_step_completed").any? { |e| e.properties["skipped"] }
   end
 
-  test "plain signup lands on intro one" do
+  test "plain signup lands on pick animal" do
     post registration_url, params: registration_params("intro-signup@example.com")
-    assert_redirected_to v2_onboarding_path(step: "intro_big_goals")
+    assert_redirected_to v2_onboarding_path(step: "pick_animal")
     follow_redirect!
-    assert_match(I18n.t("v2_onboarding.intro_big_goals_title"), response.body)
+    assert_match(I18n.t("v2_onboarding.pick_animal_title"), response.body)
   end
 
   test "intro skip tracks skipped and lands on goal" do
@@ -289,14 +305,14 @@ class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
     post registration_url, params: registration_params("legacy-steps@example.com")
 
     get v2_onboarding_path(step: "welcome")
-    assert_redirected_to v2_onboarding_path(step: "intro_big_goals")
+    assert_redirected_to v2_onboarding_path(step: "pick_animal")
 
     get v2_onboarding_path(step: "character")
-    assert_redirected_to v2_onboarding_path(step: "intro_big_goals")
+    assert_redirected_to v2_onboarding_path(step: "pick_animal")
 
     patch v2_onboarding_url(step: "goal"), params: { onboarding: { goal: "Ship it" } }
     get v2_onboarding_path(step: "battles")
-    assert_redirected_to v2_onboarding_path(step: "goal")
+    assert_redirected_to v2_onboarding_path(step: "pick_animal")
   end
 
   # Typed-but-not-added camp submit is covered by V2OnboardingCampsTypedSubmitTest (system).
@@ -366,7 +382,8 @@ class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
       email_address: "resume-climb-#{SecureRandom.hex(4)}@example.com",
       password: "password12345",
       password_confirmation: "password12345",
-      character: "fox"
+      character: "fox",
+      avatar_key: "fox"
     )
     Onboarding::Bootstrap.call(
       user: user,
@@ -382,23 +399,14 @@ class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='onboarding-climb']"
   end
 
-  test "registration assigns fox companion before onboarding" do
+  test "registration does not assign a companion before onboarding" do
     post registration_url, params: registration_params("fox-climber@example.com")
 
     user = User.find_by!(email_address: "fox-climber@example.com")
-    assert_equal "fox", user.character
-    assert user.companion_pick_done?
-
-    finish_onboarding_draft!(goal: "Lead with calm", camps: [ "Build trust", "Grow skills" ])
-
-    journey = user.reload.primary_focused_journey
-    get life_journey_path(journey)
-    assert_response :success
-
-    get settings_path
-    assert_response :success
-    assert_equal "fox", user.reload.character
-    assert_select ".lp-you__avatar-initial", text: "A"
+    assert_nil user.character
+    assert_nil user.avatar_key
+    refute user.companion_pick_done?
+    assert_redirected_to v2_onboarding_path(step: "pick_animal")
   end
 
   private
@@ -420,23 +428,6 @@ class V2OnboardingFlowTest < ActionDispatch::IntegrationTest
     follow_redirect!
     patch v2_onboarding_url(step: "intro_battles")
     assert_redirected_to v2_onboarding_path(step: "goal")
-  end
-
-  def finish_onboarding_draft!(goal:, camps:, battles: [ "Take the first step" ])
-    follow_redirect! if response.redirect?
-    if response.body.include?(I18n.t("v2_onboarding.intro_big_goals_title"))
-      advance_through_intros!
-      follow_redirect!
-    end
-    patch v2_onboarding_url(step: "goal"), params: { onboarding: { goal: goal } }
-    patch v2_onboarding_url(step: "camps"), params: { onboarding: { camp_titles: camps } }
-    complete_v3_post_camps!(battles: battles)
-  end
-
-  def complete_v3_post_camps!(battles:)
-    patch v2_onboarding_url(step: "climb")
-    patch v2_onboarding_url(step: "battles"), params: { onboarding: { battle_titles: battles } }
-    patch v2_onboarding_url(step: "celebrate")
   end
 
   def complete_battles_and_celebrate!

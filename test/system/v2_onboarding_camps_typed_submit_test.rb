@@ -14,10 +14,15 @@ class V2OnboardingCampsTypedSubmitTest < ApplicationSystemTestCase
   test "v2 camps submit flushes typed add field without tapping plus" do
     visit new_registration_path
 
-    fill_in I18n.t("auth.name"), with: "Alex"
     fill_in I18n.t("auth.email"), with: @email
     fill_in I18n.t("auth.password"), with: @password
     click_button I18n.t("auth.register_submit")
+
+    assert_selector "h1", text: I18n.t("v2_onboarding.pick_animal_title"), wait: 8
+    click_button I18n.t("climb_together.avatar.animals.fox")
+    assert_selector ".lp-ob-name__bubble", text: I18n.t("v2_onboarding.pick_name_bubble"), wait: 8
+    fill_in "onboarding_call_name", with: "Alex"
+    click_button I18n.t("v2_onboarding.pick_name_continue")
 
     assert_selector "h1", text: I18n.t("v2_onboarding.intro_big_goals_title"), wait: 8
     click_button I18n.t("v2_onboarding.intro_next")

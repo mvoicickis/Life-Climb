@@ -104,7 +104,7 @@ module ClimbTogether
           password: "password12345"
         }
       }
-      assert_redirected_to v2_onboarding_path(step: "intro_big_goals")
+      assert_redirected_to v2_onboarding_path(step: "pick_animal")
       assert_equal @invite.token, session[ClimbTogether::INVITE_TOKEN_SESSION_KEY]
 
       patch v2_onboarding_url(step: "goal"), params: { onboarding: { goal: "Ship Life Climb" } }
@@ -143,7 +143,7 @@ module ClimbTogether
       )
 
       get "/auth/google_oauth2/callback"
-      assert_redirected_to v2_onboarding_path(step: "intro_big_goals")
+      assert_redirected_to v2_onboarding_path(step: "pick_animal")
       assert_equal @invite.token, session[ClimbTogether::INVITE_TOKEN_SESSION_KEY]
 
       patch v2_onboarding_url(step: "goal"), params: { onboarding: { goal: "Google mountain" } }
@@ -171,7 +171,7 @@ module ClimbTogether
           password: "password12345"
         }
       }
-      assert_redirected_to v2_onboarding_path(step: "intro_big_goals")
+      assert_redirected_to v2_onboarding_path(step: "pick_animal")
       assert_nil session[ClimbTogether::INVITE_TOKEN_SESSION_KEY]
 
       patch v2_onboarding_url(step: "goal"), params: { onboarding: { goal: "Normal mountain" } }

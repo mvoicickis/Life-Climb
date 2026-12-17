@@ -54,7 +54,6 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true,
             length: { maximum: EMAIL_MAX },
             format: { with: URI::MailTo::EMAIL_REGEXP }
-  validates :name, presence: true, length: { maximum: NAME_MAX }, on: :create
   validates :name, length: { maximum: NAME_MAX }, allow_blank: true
   validates :password, length: { minimum: PASSWORD_MIN, maximum: PASSWORD_MAX }, if: -> { password.present? }
   validates :home_stat_count, numericality: {

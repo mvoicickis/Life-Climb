@@ -71,8 +71,9 @@ module Auth
       assert user.persisted?
       assert_equal "New Climber", user.name
       assert_equal email, user.email_address
-      assert_equal "fox", user.character
-      assert user.companion_pick_done?
+      assert_nil user.character
+      assert_nil user.avatar_key
+      refute user.companion_pick_done?
       assert user.password_digest.present?
       assert OauthIdentity.exists?(user: user, provider: "google", email: email)
     end

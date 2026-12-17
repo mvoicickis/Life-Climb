@@ -1,0 +1,39 @@
+<% animal = current_user.avatar_key.presence_in(User::AVATAR_KEYS) || "fox" %>
+<div class="lp-ob lp-ob--pick-name lp-ob--screen">
+  <div class="lp-ob__mountain-bg" aria-hidden="true">
+    <%= image_tag MountainTrailHelper::BUILTIN_DAY_PHOTO, class: "lp-ob__mountain-photo", alt: "", decoding: "async" %>
+  </div>
+
+  <%= form_with url: v2_onboarding_path(step: "pick_name"),
+        method: :patch,
+        class: "lp-ob-name__form",
+        data: { turbo: false } do %>
+    <div class="lp-ob__body">
+      <div class="lp-ob-name__stage">
+        <%= image_tag "avatars/#{animal}.webp",
+              class: "lp-ob-name__animal",
+              alt: t("climb_together.avatar.animals.#{animal}"),
+              decoding: "async" %>
+
+        <p class="lp-ob-name__bubble"><%= t("v2_onboarding.pick_name_bubble") %></p>
+
+        <label class="sr-only" for="onboarding_call_name"><%= t("v2_onboarding.pick_name_bubble") %></label>
+        <%= text_field_tag "onboarding[name]",
+              current_user.name,
+              id: "onboarding_call_name",
+              maxlength: User::NAME_MAX,
+              autocomplete: "name",
+              required: true,
+              aria: { invalid: @name_error.present? },
+              class: "lp-input lp-ob-name__field" %>
+        <% if @name_error.present? %>
+          <p class="lp-ob-name__error" role="alert"><%= @name_error %></p>
+        <% end %>
+      </div>
+    </div>
+
+    <footer class="lp-ob__cta-dock">
+      <%= submit_tag t("v2_onboarding.pick_name_continue"), class: "lp-cta w-full" %>
+    </footer>
+  <% end %>
+</div>

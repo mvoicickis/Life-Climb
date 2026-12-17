@@ -90,10 +90,8 @@ module Auth
         user = User.create!(
           name: google_name,
           email_address: normalized_email,
-          password: SecureRandom.hex(32),
-          character: "fox"
+          password: SecureRandom.hex(32)
         )
-        user.mark_companion_pick_done!
         Referrals.attach!(user: user, referrer: @referrer)
         OauthIdentity.create!(
           user: user,

@@ -1,12 +1,12 @@
 require "test_helper"
 
 class RegistrationsControllerTest < ActionDispatch::IntegrationTest
-  test "registration requires name and greets with it on dashboard after onboarding shortcut" do
+  test "registration has no name field and signup without a name lands on pick animal" do
     assert_difference -> { UserEvent.named("signup_started").count }, 1 do
       get new_registration_url
     end
     assert_response :success
-    assert_select "input[name='user[name]']"
+    assert_select "input[name='user[name]']", count: 0
     assert_select "input[name='user[password_confirmation]']", count: 0
     assert_select "a.lp-legal-footer-links__link[href=?]", privacy_path
     assert_select "a.lp-legal-footer-links__link[href=?]", terms_path
@@ -16,7 +16,6 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_difference("User.count", 1) do
       post registration_url, params: {
         user: {
-          name: "Mareks",
           email_address: "mareks-new@example.com",
           password: "password12345"
         }
@@ -24,9 +23,11 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
 
     user = User.find_by!(email_address: "mareks-new@example.com")
-    assert_equal "Mareks", user.name
-    assert_equal "Mareks", user.display_name
-    assert_redirected_to v2_onboarding_path(step: "intro_big_goals")
+    assert_nil user.name
+    assert_nil user.character
+    refute user.companion_pick_done?
+    assert_equal "Mareks New", user.display_name
+    assert_redirected_to v2_onboarding_path(step: "pick_animal")
   end
 
   test "registration succeeds with password only" do
@@ -41,7 +42,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert User.find_by(email_address: "solo-password@example.com").authenticate("password12345")
-    assert_redirected_to v2_onboarding_path(step: "intro_big_goals")
+    assert_redirected_to v2_onboarding_path(step: "pick_animal")
   end
 
   test "registration captures browser time zone into notification preference" do
@@ -77,8 +78,8 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "registration without name fails" do
-    assert_no_difference("User.count") do
+  test "registration without a name works and lands on pick animal" do
+    assert_difference("User.count", 1) do
       post registration_url, params: {
         user: {
           email_address: "noname@example.com",
@@ -86,6 +87,9 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
         }
       }
     end
-    assert_response :unprocessable_entity
+
+    user = User.find_by!(email_address: "noname@example.com")
+    assert_nil user.name
+    assert_redirected_to v2_onboarding_path(step: "pick_animal")
   end
 end
