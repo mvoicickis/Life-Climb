@@ -25,6 +25,23 @@ class LpOverlayQueueTest < ActiveSupport::TestCase
     assert_includes @source, "notifyOverlayIdleIfNeeded"
   end
 
+  test "compact push offer shows inline and does not enqueue" do
+    celebrate = @push[/onCelebrate\(\{[\s\S]*?\n  \}/]
+    assert celebrate.present?, "onCelebrate missing"
+    compact = celebrate[/if \(this\.compactValue\) \{[\s\S]*?\n    \}/]
+    assert compact.present?, "compact branch missing"
+    assert_includes compact, "this.prepareOffer()"
+    refute_includes compact, "enqueue("
+    assert_includes celebrate, 'enqueue("push_offer"'
+    assert compact.index("return") < celebrate.index('enqueue("push_offer"')
+
+    release = @push[/releaseOfferTurn\(\) \{[\s\S]*?\n  \}/]
+    assert release.present?, "releaseOfferTurn missing"
+    assert_includes release, "if (this.compactValue) return"
+    assert release.index("compactValue") < release.index('release("push_offer")')
+    assert_equal 1, @push.scan('release("push_offer")').size
+  end
+
   test "finale streak climb and push wait on the queue" do
     assert_includes @finale, 'enqueue("finale"'
     assert_includes @finale, 'release("finale")'

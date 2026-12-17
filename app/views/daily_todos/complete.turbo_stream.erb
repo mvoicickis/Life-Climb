@@ -109,7 +109,7 @@
     <% end %>
   <% end %>
 
-  <% if @first_tip.present? %>
+  <% if @first_tip.present? && @camp_done_card.blank? %>
     <%= turbo_stream.replace "first-tip-host" do %>
       <div id="first-tip-host">
         <%= render "shared/first_tip_layer", page: :today %>
