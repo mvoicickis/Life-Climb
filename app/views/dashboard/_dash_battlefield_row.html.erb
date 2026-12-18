@@ -25,6 +25,7 @@
     strategy_battle = todo.strategy_goal
     win_form = row_state == :open
   end
+  undo_locked = todo.present? && row_state.in?(%i[pending_won won]) && todo.camp_win_locked?
   camp_style = battlefield_camp_style(project)
   row_classes = [ "lp-today-v2-row", "lp-pressable" ]
   row_classes << "is-struck" if row_state.in?(%i[pending_won won])
@@ -36,6 +37,7 @@
   controllers << "quantity-complete" if qty_project
   controllers << "inline-title-edit" if strategy_battle
   controllers << "today-battle-pending-win" if row_state == :pending_won
+  row_action = undo_locked ? pressable_action : "#{pressable_action} click->today-battle-row#activate"
 %>
 <article class="<%= row_classes.join(" ") %>"
          id="<%= row_id %>"
@@ -47,7 +49,10 @@
          data-inline-title-edit-todo-id-value="<%= todo.id %>"
          data-inline-title-edit-at-max-template-value="<%= t('title_limit.at_max') %>"
          <% end %>
-         data-action="<%= pressable_action %> click->today-battle-row#activate"
+         <% if undo_locked %>
+         data-undo-locked="1"
+         <% end %>
+         data-action="<%= row_action %>"
          <% if todo %>
          data-todo-id="<%= todo.id %>"
          data-battle-day-target="item"
@@ -99,6 +104,10 @@
       <span class="lp-today-v2-row__tick-slot" aria-hidden="true"><span class="lp-today-v2-row__box"></span></span>
       <%= render "shared/push_endpoint_hidden" %>
     <% end %>
+  <% elsif undo_locked %>
+    <span class="lp-today-v2-row__check lp-today-v2-row__check--display" aria-hidden="true">
+      <span class="lp-today-v2-row__tick-slot"><span class="lp-today-v2-row__box is-won"></span></span>
+    </span>
   <% else %>
     <%= button_to complete_url,
           method: complete_method,
@@ -139,7 +148,7 @@
     <% end %>
   </div>
 
-  <% if row_state == :pending_won %>
+  <% if row_state == :pending_won && !undo_locked %>
     <button type="button"
             class="lp-today-row__undo lp-pressable"
             hidden

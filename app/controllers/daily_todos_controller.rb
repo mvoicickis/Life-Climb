@@ -97,7 +97,9 @@ class DailyTodosController < ApplicationController
     @todo = todo
     @uncompleted = true
 
-    Battles::UncompleteTodo.call(todo: todo, user: current_user) if todo.completed?
+    unless todo.camp_win_locked?
+      Battles::UncompleteTodo.call(todo: todo, user: current_user) if todo.completed?
+    end
     Journeys::SyncClimbFromToday.call(user: current_user)
 
     respond_to_today_complete!
@@ -214,7 +216,7 @@ class DailyTodosController < ApplicationController
         goal_title: goal_title,
         camp: @goal_card_camp
       )
-      @camp_done_card = camp_done_card_for(@todo)
+      @camp_done_card = camp_done_card_for
       if @camp_done_card
         @first_tip = nil
       else
@@ -243,15 +245,8 @@ class DailyTodosController < ApplicationController
     params.require(:daily_todo).permit(:start_time, :end_time)
   end
 
-  def camp_done_card_for(todo)
-    camp = todo.visible_path_project
-    return if camp.blank?
-
-    camp = current_user.strategy_goals.find_by(id: camp.id)
-    return if camp.blank? || camp.pages_mode? || camp.quantified?
-    return unless helpers.mountain_trail_finish_camp_card?(camp, user: current_user)
-
-    camp
+  def camp_done_card_for
+    today_camp_done_prompt_camp
   end
 
   def valid_quantity_amount?(raw)

@@ -75,6 +75,14 @@ class TodayWinQueueContractTest < ActiveSupport::TestCase
     assert_includes @pending, "form.requestSubmit()"
   end
 
+  test "finished-camp won rows lock undo and do not submit" do
+    assert_includes @row, "todo.camp_win_locked?"
+    assert_includes @row, 'data-undo-locked="1"'
+    assert_includes @row, "undo_locked"
+    assert_includes @row_js, "undoLocked()"
+    assert_includes @row_js, 'dataset.undoLocked === "1"'
+  end
+
   test "slideToWon does not prepend when the id is already in the won list" do
     slide = @pending[/slideToWon\(\) \{[\s\S]*?\n  \}/]
     assert slide.present?, "slideToWon missing"

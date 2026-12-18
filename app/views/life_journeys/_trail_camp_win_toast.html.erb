@@ -7,17 +7,19 @@
      data-controller="camp-win-toast"
      data-battle-id="<%= battle.id %>">
   <span><%= t("strategy.rpg.trail.win_toast") %></span>
-  <span aria-hidden="true">·</span>
-  <%= button_to t("strategy.rpg.trail.undo"),
-        battle_reopen_path(battle),
-        method: :post,
-        class: "lp-trail-battles__win-toast-undo",
-        form: {
-          class: "lp-trail-battles__reopen-form",
-          data: {
-            turbo: true,
-            turbo_stream: true,
-            action: "submit->trail-camp-sheet#dismissWinToast turbo:submit-end->trail-battles#battleReopened"
-          }
-        } %>
+  <% unless battle.parent&.completed? %>
+    <span aria-hidden="true">·</span>
+    <%= button_to t("strategy.rpg.trail.undo"),
+          battle_reopen_path(battle),
+          method: :post,
+          class: "lp-trail-battles__win-toast-undo",
+          form: {
+            class: "lp-trail-battles__reopen-form",
+            data: {
+              turbo: true,
+              turbo_stream: true,
+              action: "submit->trail-camp-sheet#dismissWinToast turbo:submit-end->trail-battles#battleReopened"
+            }
+          } %>
+  <% end %>
 </div>

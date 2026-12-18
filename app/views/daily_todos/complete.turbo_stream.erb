@@ -1,3 +1,4 @@
+<% undo_applied = @uncompleted && @todo.present? && !@todo.completed? %>
 <% pending_todo = @uncompleted ? nil : (@done_todos.find { |todo| todo.id == @todo.id } || @todo) %>
 <%= turbo_stream.replace "today-battlefield-body" do %>
   <%= render "dashboard/dash_battlefield_body",
@@ -9,7 +10,7 @@
         journey: @journey %>
 <% end %>
 
-<% if @uncompleted %>
+<% if undo_applied %>
   <%= turbo_stream.update "today-camp-done-host" do %><% end %>
   <%= turbo_stream.update "today-finale-host" do %><% end %>
 <% end %>

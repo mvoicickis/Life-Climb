@@ -25,4 +25,15 @@ class Battles::UncompleteTodoTest < ActiveSupport::TestCase
     assert_equal points, @user.reload.life_points
     assert_nil @todo.reload.completed_at
   end
+
+  test "uncomplete refuses a win whose camp is already finished" do
+    Battles::CompleteTodo.call(todo: @todo, user: @user, session: @session)
+    camp = @todo.strategy_goal.parent
+    camp.manually_complete!
+
+    refute Battles::UncompleteTodo.call(todo: @todo.reload, user: @user)
+    assert @todo.reload.completed?
+    assert @todo.strategy_goal.reload.completed?
+    assert camp.reload.completed?
+  end
 end

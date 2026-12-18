@@ -9,6 +9,8 @@ import {
 // Today V2 — tap anywhere on a battle row to tick (submits the check form).
 export default class extends Controller {
   activate(event) {
+    if (this.undoLocked()) return
+
     const target = event.target
     if (target.closest("button, input, a, dialog, .lp-today-v2-row__title-btn, .lp-today-row__undo")) return
 
@@ -25,6 +27,7 @@ export default class extends Controller {
   queueUndo(event) {
     event.preventDefault()
     const row = this.element
+    if (this.undoLocked()) return
     if (row.dataset.winInFlight === "1") return
 
     const form = event.target
@@ -40,5 +43,9 @@ export default class extends Controller {
       },
       onAbort: () => lockWinSubmit(row, false)
     })
+  }
+
+  undoLocked() {
+    return this.element.dataset.undoLocked === "1"
   }
 }

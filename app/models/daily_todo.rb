@@ -45,6 +45,11 @@ class DailyTodo < ApplicationRecord
     project
   end
 
+  # Finished camps stay finished: wins under them cannot be undone.
+  def camp_win_locked?
+    visible_path_project&.completed? == true
+  end
+
   def window_start_at
     combine_date_and_time(start_time)
   end
