@@ -56,6 +56,26 @@ class FirstTipsTodayTest < ActionDispatch::IntegrationTest
     assert_select "[data-first-tip-key-value=?]", "circle"
   end
 
+  test "habit ack marks first_tip_habit and next Today load skips the habit tip" do
+    @user.update!(onboarding_completed_at: 1.day.ago)
+    %w[circle mountain camp camp_sheet you_tab].each { |key| @user.mark_first_tip_seen!(key) }
+
+    get dashboard_path
+
+    assert_response :success
+    assert_select "[data-first-tip-key-value=?]", "habit"
+
+    post first_tip_ack_path, params: { key: "habit" }, as: :json
+
+    assert_response :no_content
+    assert @user.reload.first_tip_seen?("habit")
+
+    get dashboard_path
+
+    assert_response :success
+    assert_select "[data-first-tip-key-value=?]", "habit", count: 0
+  end
+
   private
 
   def sign_in_as(user)

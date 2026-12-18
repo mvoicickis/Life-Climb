@@ -46,6 +46,16 @@ class FirstTipsMountainVisitTest < ActionDispatch::IntegrationTest
     assert_select "[data-first-tip-key-value=?]", "mountain", count: 0
   end
 
+  test "GET Mountain with open_base assigns no first tip and still marks mountain seen" do
+    refute @user.first_tip_seen?("mountain")
+
+    get life_journey_path(@journey, open_base: 1)
+
+    assert_response :success
+    assert @user.reload.first_tip_seen?("mountain")
+    assert_select "[data-controller='first-tip']", count: 0
+  end
+
   test "impersonated GET Mountain does not mark first_tip_mountain" do
     admin = users(:admin)
     sign_in_as admin
