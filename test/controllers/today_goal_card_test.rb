@@ -143,7 +143,7 @@ class TodayGoalCardTest < ActionDispatch::IntegrationTest
     assert_match(/lp-today-camp-bar__fill[^>]*--lp-fill: 0\.5/, response.body)
     assert first.reload.completed_at.present?
 
-    post complete_daily_todo_path(todo), as: :turbo_stream
+    delete complete_daily_todo_path(todo), as: :turbo_stream
     assert_response :ok
     assert_match %(target="today-battlefield-header"), response.body
     assert_match(/lp-today-camp-bar__fill[^>]*--lp-fill: 0\.0/, response.body)

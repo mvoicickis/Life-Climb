@@ -1,5 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 import { dismissDialogAnimated } from "lib/lp_today_sheet_dismiss"
+import {
+  lockWinSubmit,
+  rollbackTodayWinRow,
+  showWinSaveNotice,
+  winSubmitHostFromForm
+} from "lib/battle_win_feedback"
+import { enqueueTodayWin, snapshotTodayWinForm } from "lib/today_win_queue"
 
 // Intercepts checkbox complete for quantified battles, asks for an amount, then submits.
 export default class extends Controller {
@@ -10,7 +17,13 @@ export default class extends Controller {
   }
 
   intercept(event) {
-    if (this.readyToSubmit) return
+    if (this.readyToSubmit) {
+      if (this.formTarget?.closest(".lp-today-v2-row")) {
+        event.preventDefault()
+        this.queueTodayWin()
+      }
+      return
+    }
 
     event.preventDefault()
     event.stopPropagation()
@@ -68,5 +81,23 @@ export default class extends Controller {
 
   backdropClose(event) {
     if (event.target === this.dialogTarget) this.close()
+  }
+
+  queueTodayWin() {
+    const form = this.formTarget
+    const rowHost = winSubmitHostFromForm(form)
+    const snapshot = snapshotTodayWinForm(form)
+    const message = form.dataset.todayWinNotSaved || ""
+    lockWinSubmit(rowHost, true)
+    enqueueTodayWin({
+      ...snapshot,
+      onSuccess: () => lockWinSubmit(rowHost, false),
+      onFailure: () => {
+        lockWinSubmit(rowHost, false)
+        rollbackTodayWinRow(rowHost)
+        if (message && rowHost) showWinSaveNotice(rowHost, message)
+      },
+      onAbort: () => lockWinSubmit(rowHost, false)
+    })
   }
 }

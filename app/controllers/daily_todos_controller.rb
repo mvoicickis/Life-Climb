@@ -32,8 +32,7 @@ class DailyTodosController < ApplicationController
     @uncompleted = false
 
     if todo.completed?
-      Battles::UncompleteTodo.call(todo: todo, user: current_user)
-      @uncompleted = true
+      assign_idempotent_today_win!
     else
       day = todo.strategy_goal
       if day&.practice_tasks&.incomplete&.exists?
@@ -90,16 +89,18 @@ class DailyTodosController < ApplicationController
     end
     Journeys::SyncClimbFromToday.call(user: current_user)
 
-    respond_to do |format|
-      format.turbo_stream do
-        assign_today_complete_stream!
-        discard_complete_flashes!
-        render :complete, status: :ok
-      end
-      format.html do
-        redirect_to dashboard_path, status: :see_other
-      end
-    end
+    respond_to_today_complete!
+  end
+
+  def uncomplete
+    todo = current_user.daily_todos.find(params[:id])
+    @todo = todo
+    @uncompleted = true
+
+    Battles::UncompleteTodo.call(todo: todo, user: current_user) if todo.completed?
+    Journeys::SyncClimbFromToday.call(user: current_user)
+
+    respond_to_today_complete!
   end
 
   def destroy
@@ -158,6 +159,19 @@ class DailyTodosController < ApplicationController
     respond_to do |format|
       format.turbo_stream { head :unprocessable_entity }
       format.html { redirect_to dashboard_path, alert: alert, status: :see_other }
+    end
+  end
+
+  def respond_to_today_complete!
+    respond_to do |format|
+      format.turbo_stream do
+        assign_today_complete_stream!
+        discard_complete_flashes!
+        render :complete, status: :ok
+      end
+      format.html do
+        redirect_to dashboard_path, status: :see_other
+      end
     end
   end
 

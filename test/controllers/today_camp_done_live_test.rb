@@ -213,7 +213,7 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     post complete_daily_todo_path(@todo), as: :turbo_stream
     assert_response :ok
 
-    post complete_daily_todo_path(@todo), as: :turbo_stream
+    delete complete_daily_todo_path(@todo), as: :turbo_stream
 
     assert_response :ok
     refute @todo.reload.completed?

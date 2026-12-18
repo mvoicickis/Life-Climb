@@ -42,7 +42,7 @@
   <% if todo.completed? %>
     <%= button_to t("dash.timeline.undo"),
           complete_daily_todo_path(todo),
-          method: :post,
+          method: :delete,
           class: "lp-dash-tcard__win is-done",
           aria: { label: "#{t('dash.timeline.undo')} #{todo.title}" } %>
   <% elsif !shell_ready %>

@@ -124,6 +124,7 @@ Rails.application.routes.draw do
   resources :daily_todos, only: %i[ create update destroy ] do
     member do
       post :complete
+      delete :complete, action: :uncomplete
       post :create_step
     end
   end

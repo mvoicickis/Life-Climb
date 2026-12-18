@@ -168,7 +168,7 @@
                     data-open="false"
                     data-lp="<%= todo.lp_reward %>">
                   <%= button_to complete_daily_todo_path(todo),
-                        method: :post,
+                        method: :delete,
                         class: "lp-dash-check is-on",
                         aria: { label: "Undo #{todo.title}" } do %>
                     <span aria-hidden="true"></span>

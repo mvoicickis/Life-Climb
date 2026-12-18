@@ -61,11 +61,23 @@ class DailyTodosCompleteStreamTest < ActionDispatch::IntegrationTest
     assert @todo.reload.completed?
   end
 
+  test "POST complete twice stays completed" do
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+    assert @todo.reload.completed?
+
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+
+    assert_response :ok
+    assert @todo.reload.completed?
+    assert_match "battle-day-stream-bridge", response.body
+  end
+
   test "uncomplete turbo stream does not append celebrate bridge" do
     post complete_daily_todo_path(@todo), as: :turbo_stream
     assert_response :ok
 
-    post complete_daily_todo_path(@todo), as: :turbo_stream
+    delete complete_daily_todo_path(@todo), as: :turbo_stream
 
     assert_response :ok
     assert_no_match "battle-day-stream-bridge", response.body
