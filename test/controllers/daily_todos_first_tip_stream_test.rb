@@ -32,10 +32,28 @@ class DailyTodosFirstTipStreamTest < ActionDispatch::IntegrationTest
     @todo = @user.daily_todos.where(completed_at: nil).order(:id).first
   end
 
-  test "first win turbo stream replaces first-tip-host with mountain key" do
+  test "first win turbo stream does not show mountain tip while a battle is open" do
     post complete_daily_todo_path(@todo), as: :turbo_stream
 
     assert_response :ok
+    assert_no_match 'data-first-tip-key-value="mountain"', response.body
+    assert_no_match %(action="replace" target="first-tip-host"), response.body
+  end
+
+  test "last win that clears the day without a camp done card streams the mountain tip" do
+    make_camp_battles_daily!
+
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+    assert_no_match 'data-first-tip-key-value="mountain"', response.body
+
+    last = @user.daily_todos.where(completed_at: nil).order(:id).first
+    assert last, "expected a second open battle"
+
+    post complete_daily_todo_path(last), as: :turbo_stream
+
+    assert_response :ok
+    assert_no_match "today-camp-done-card", response.body
     assert_match %(action="replace" target="first-tip-host"), response.body
     assert_match 'data-first-tip-key-value="mountain"', response.body
     assert_match 'data-controller="first-tip"', response.body
@@ -59,18 +77,24 @@ class DailyTodosFirstTipStreamTest < ActionDispatch::IntegrationTest
   end
 
   test "win stream with streak moment still replaces first-tip-host with mountain key" do
-    project = @user.strategy_goals.for_kind("project").find_by!(title: "Launch")
-    Strategy::CreateDayBattle.call(user: @user, project: project, title: "Still open")
+    make_camp_battles_daily!
+    extra = @user.daily_todos.where(completed_at: nil).where.not(id: @todo.id).to_a
+    extra_goals = extra.filter_map(&:strategy_goal)
+    extra.each(&:destroy!)
+    extra_goals.each(&:destroy!)
     tz = Time.find_zone!(@zone)
+    day1 = @todo.scheduled_on
+    day2 = day1 + 1
 
-    travel_to tz.local(2026, 8, 5, 12, 0, 0) do
+    travel_to tz.local(day1.year, day1.month, day1.day, 12, 0, 0) do
       post complete_daily_todo_path(@todo), as: :turbo_stream
       assert_response :ok
     end
 
-    travel_to tz.local(2026, 8, 6, 12, 0, 0) do
-      todo2 = @user.daily_todos.where(completed_at: nil).order(:id).first
-      assert todo2, "expected a second open battle"
+    travel_to tz.local(day2.year, day2.month, day2.day, 12, 0, 0) do
+      get dashboard_path
+      todo2 = @user.daily_todos.for_day(day2).where(completed_at: nil).order(:id).first
+      assert todo2, "expected the daily battle to reopen"
 
       post complete_daily_todo_path(todo2), as: :turbo_stream
 
@@ -114,6 +138,12 @@ class DailyTodosFirstTipStreamTest < ActionDispatch::IntegrationTest
   end
 
   test "uncomplete does not replace first-tip-host" do
+    make_camp_battles_daily!
+    extra = @user.daily_todos.where(completed_at: nil).where.not(id: @todo.id).to_a
+    extra_goals = extra.filter_map(&:strategy_goal)
+    extra.each(&:destroy!)
+    extra_goals.each(&:destroy!)
+
     post complete_daily_todo_path(@todo), as: :turbo_stream
     assert_match "first-tip-host", response.body
 
@@ -134,5 +164,11 @@ class DailyTodosFirstTipStreamTest < ActionDispatch::IntegrationTest
       Onboarding::Bootstrap::ONBOARDING_V3_FLAG => "true"
     )
     journey.update_columns(setup_flags: flags, updated_at: Time.current)
+  end
+
+  def make_camp_battles_daily!
+    @user.strategy_goals.for_kind("day").find_each do |battle|
+      battle.update!(repeat: "daily")
+    end
   end
 end

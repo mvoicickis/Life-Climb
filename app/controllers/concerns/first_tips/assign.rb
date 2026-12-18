@@ -12,7 +12,8 @@ module FirstTips
         open_battle_count: @battle_open_count.to_i,
         streak_moment: @streak_moment.present?,
         climb_reward: flash[:climb_reward].present?,
-        plan_route: @show_plan_route == true
+        plan_route: @show_plan_route == true,
+        all_clear: @battlefield_health.all_clear?
       )
     end
 
@@ -30,7 +31,7 @@ module FirstTips
 
     def assign_first_tip!(page:, open_battle_count: 0, streak_moment: false,
                           climb_reward: false, plan_route: false,
-                          first_camp_reveal: false)
+                          first_camp_reveal: false, all_clear: false)
       if read_only_impersonation?
         @first_tip = nil
         return
@@ -43,7 +44,8 @@ module FirstTips
         streak_moment: streak_moment,
         climb_reward: climb_reward,
         plan_route: plan_route,
-        first_camp_reveal: first_camp_reveal
+        first_camp_reveal: first_camp_reveal,
+        all_clear: all_clear
       )
       @first_tip = FirstTips.next_tip_for(user: current_user, page: page, context: context)
     end

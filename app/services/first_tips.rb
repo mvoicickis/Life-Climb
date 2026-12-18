@@ -61,7 +61,8 @@ module FirstTips
       context.open_battles? && !user.battle_won_once?
     end
 
-    def mountain_eligible?(user, _context)
+    def mountain_eligible?(user, context)
+      return false unless context.all_clear?
       return false unless user.battle_won_once?
 
       user.first_tip_seen?("circle") || !circle_still_possible?(user)
