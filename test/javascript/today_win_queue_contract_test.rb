@@ -9,6 +9,8 @@ class TodayWinQueueContractTest < ActiveSupport::TestCase
     @juicy = Rails.root.join("app/javascript/controllers/juicy_feedback_controller.js").read
     @quantity = Rails.root.join("app/javascript/controllers/quantity_complete_controller.js").read
     @row = Rails.root.join("app/views/dashboard/_dash_battlefield_row.html.erb").read
+    @row_js = Rails.root.join("app/javascript/controllers/today_battle_row_controller.js").read
+    @pending = Rails.root.join("app/javascript/controllers/today_battle_pending_win_controller.js").read
   end
 
   test "Today wins queue fetch submits one at a time in tap order" do
@@ -45,5 +47,27 @@ class TodayWinQueueContractTest < ActiveSupport::TestCase
   test "Today undo uses DELETE complete" do
     assert_includes @row, "complete_method = row_state == :open ? :post : :delete"
     assert_includes @row, "method: complete_method"
+  end
+
+  test "Today undo goes through today_win_queue" do
+    assert_includes @row, "submit->today-battle-row#queueUndo"
+    assert_includes @row_js, "enqueueTodayWin"
+    assert_includes @row_js, "queueUndo"
+    assert_includes @row_js, 'winInFlight === "1"'
+    assert_includes @queue, "method: job.method || \"POST\""
+    assert_includes @queue, 'body.get("_method")'
+    assert_includes @pending, "form.requestSubmit()"
+  end
+
+  test "slideToWon does not prepend when the id is already in the won list" do
+    slide = @pending[/slideToWon\(\) \{[\s\S]*?\n  \}/]
+    assert slide.present?, "slideToWon missing"
+    assert_includes slide, "wonListHasRow"
+    assert_includes slide, "row.remove()"
+    assert_includes @pending, "list.querySelector"
+    assert_includes @pending, "list.prepend(row)"
+    refute_includes slide, "translateY"
+    assert_includes @pending, "window.clearTimeout(this.slideTimer)"
+    assert_includes @pending, "window.clearTimeout(this.fadeTimer)"
   end
 end

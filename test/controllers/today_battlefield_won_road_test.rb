@@ -37,13 +37,13 @@ class TodayBattlefieldWonRoadTest < ActionDispatch::IntegrationTest
     @todo = @user.daily_todos.for_day.find_by!(strategy_goal_id: battle.id)
   end
 
-  test "last battle win keeps won shell and inline ack without replacing battlefield body" do
+  test "last battle win keeps won shell and inline ack and replaces battlefield body" do
     post complete_daily_todo_path(@todo), as: :turbo_stream
 
     assert_response :ok
     assert_no_match %(turbo-stream action="remove" target="#{dom_id(@todo, :battlefield_row)}"), response.body
-    assert_match %(turbo-stream action="replace" target="#{dom_id(@todo, :battlefield_row)}"), response.body
-    assert_no_match %(turbo-stream action="replace" target="today-battlefield-body"), response.body
+    assert_no_match %(turbo-stream action="replace" target="#{dom_id(@todo, :battlefield_row)}"), response.body
+    assert_match %(turbo-stream action="replace" target="today-battlefield-body"), response.body
     assert_match "today-battlefield-won-shell", response.body
     assert_no_match "today-eod-ack-host", response.body
     assert_match "battle-day-stream-bridge", response.body
@@ -60,7 +60,8 @@ class TodayBattlefieldWonRoadTest < ActionDispatch::IntegrationTest
     assert_response :ok
     refute @todo.reload.completed?
     assert_no_match "battle-day-stream-bridge", response.body
-    assert_match %(turbo-stream action="append" target="today-battlefield-rows"), response.body
+    assert_match %(turbo-stream action="replace" target="today-battlefield-body"), response.body
+    assert_no_match %(turbo-stream action="append" target="today-battlefield-rows"), response.body
 
     get dashboard_path
     assert_response :success

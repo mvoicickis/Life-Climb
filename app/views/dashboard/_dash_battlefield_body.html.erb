@@ -1,9 +1,21 @@
-<%# locals: health, open_todos, done_todos, journey %>
+<%# locals: health, open_todos, done_todos, journey, pending_todo: nil, daily_todos: nil %>
 <%
   health = local_assigns.fetch(:health)
   open_todos = Array(local_assigns.fetch(:open_todos) { @open_todos })
   done_todos = Array(local_assigns.fetch(:done_todos) { @done_todos })
   journey = local_assigns.fetch(:journey) { @journey }
+  pending_todo = local_assigns[:pending_todo]
+  pending_id = pending_todo&.id
+  daily_todos = Array(local_assigns[:daily_todos] || @daily_todos)
+  row_todos = open_todos.reject { |todo| pending_id && todo.id == pending_id }
+  if pending_todo
+    if daily_todos.any?
+      open_ids = row_todos.map(&:id)
+      row_todos = daily_todos.select { |todo| open_ids.include?(todo.id) || todo.id == pending_id }
+    else
+      row_todos << pending_todo
+    end
+  end
   show_inline_add = today_inline_add_battle?(journey: journey)
   all_clear = health.all_clear?
 %>
@@ -29,12 +41,12 @@
     <div id="today-battlefield-end-day-host"></div>
   <% else %>
     <div class="lp-today-v2-rows" id="today-battlefield-rows" data-today-v2-target="rows">
-      <% open_todos.each_with_index do |todo, index| %>
+      <% row_todos.each do |todo| %>
         <%= render "dashboard/dash_battlefield_row",
               todo: todo,
               mission: nil,
               journey: journey,
-              row_state: :open,
+              row_state: (pending_id && todo.id == pending_id) ? :pending_won : :open,
               show_tap_hint: false %>
       <% end %>
     </div>
@@ -43,6 +55,7 @@
 
     <%= render "dashboard/dash_battlefield_won_shell",
           done_todos: done_todos,
+          exclude_todo: pending_todo,
           journey: journey %>
     <div id="today-battlefield-end-day-host">
       <%= render "dashboard/dash_battlefield_all_clear_actions", health: health %>

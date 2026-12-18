@@ -46,13 +46,14 @@ class TodayBattlefieldWinStateTest < ActionDispatch::IntegrationTest
     post complete_daily_todo_path(@todo), as: :turbo_stream
 
     assert_response :ok
-    assert_match %(target="#{dom_id(@todo, :battlefield_row)}"), response.body
+    assert_match %(target="today-battlefield-body"), response.body
+    assert_match %(id="#{dom_id(@todo, :battlefield_row)}"), response.body
     assert_match "is-pending-won", response.body
     assert_match "today-battlefield-won-shell", response.body
     assert_no_match "today-eod-ack-host", response.body
     assert_no_match I18n.t("dash.end_of_day.ack.all_battles_won", count: 1), response.body
     assert_no_match I18n.t("dash.battlefield.mountain_all_clear"), response.body
-    assert_no_match %(turbo-stream action="replace" target="today-battlefield-body"), response.body
+    assert_match %(turbo-stream action="replace" target="today-battlefield-body"), response.body
     assert_no_match "is-clear", response.body
   end
 end

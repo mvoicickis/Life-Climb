@@ -1,21 +1,16 @@
+<% pending_todo = @uncompleted ? nil : (@done_todos.find { |todo| todo.id == @todo.id } || @todo) %>
+<%= turbo_stream.replace "today-battlefield-body" do %>
+  <%= render "dashboard/dash_battlefield_body",
+        health: @battlefield_health,
+        open_todos: @open_todos,
+        done_todos: @done_todos,
+        daily_todos: @daily_todos,
+        pending_todo: pending_todo,
+        journey: @journey %>
+<% end %>
+
 <% if @uncompleted %>
-  <%= turbo_stream.remove dom_id(@todo, :battlefield_row) %>
-  <%= turbo_stream.append "today-battlefield-rows" do %>
-    <%= render "dashboard/dash_battlefield_row",
-          todo: @todo,
-          mission: nil,
-          journey: @journey,
-          row_state: :open %>
-  <% end %>
   <%= turbo_stream.update "today-camp-done-host" do %><% end %>
-<% else %>
-  <%= turbo_stream.replace dom_id(@todo, :battlefield_row) do %>
-    <%= render "dashboard/dash_battlefield_row",
-          todo: @todo,
-          mission: nil,
-          journey: @journey,
-          row_state: :pending_won %>
-  <% end %>
 <% end %>
 
 <%= turbo_stream.replace "today-battlefield-count" do %>

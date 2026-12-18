@@ -2,11 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 import { requestReview } from "lib/lp_feedback"
 import { queueIdle } from "lib/lp_overlay_queue"
 
-const UNDO_MS = 4000
-const SLIDE_MS = 480
+const SETTLE_MS = 300
 const REVIEW_MS = 5000
 
-// Reveals the camp-done card after the undo window, once the queue and blocking moments are quiet.
+// Reveals the camp-done card once streams settle and blocking moments are quiet.
 export default class extends Controller {
   static values = {
     notSaved: { type: String, default: "" },
@@ -19,7 +18,7 @@ export default class extends Controller {
       this.armReview()
       return
     }
-    this.revealTimer = window.setTimeout(() => this.revealWhenQuiet(), UNDO_MS + SLIDE_MS)
+    this.revealTimer = window.setTimeout(() => this.revealWhenQuiet(), SETTLE_MS)
   }
 
   disconnect() {
