@@ -9,9 +9,9 @@ class TodayCampDoneContractTest < ActiveSupport::TestCase
   end
 
   test "card waits out undo and the finale, then opens add battle" do
-    assert_includes @js, "const UNDO_MS = 4000"
-    assert_includes @js, "const SLIDE_MS = 480"
-    assert_includes @js, "UNDO_MS + SLIDE_MS"
+    assert_includes @js, "const SETTLE_MS = 300"
+    assert_includes @js, "revealWhenQuiet(), SETTLE_MS"
+    refute_includes @js, "UNDO_MS + SLIDE_MS"
     assert_includes @js, "queueIdle()"
     assert_includes @js, 'document.querySelector(\'[data-controller~="today-finale"]\')'
     assert_includes @js, 'document.querySelector(\'[data-controller~="streak-moment"]\')'

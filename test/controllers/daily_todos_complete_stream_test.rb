@@ -44,13 +44,14 @@ class DailyTodosCompleteStreamTest < ActionDispatch::IntegrationTest
     @todo = @user.daily_todos.for_day.find_by!(strategy_goal_id: battle.id)
   end
 
-  test "completing a battle as turbo stream replaces row with pending won without redirecting" do
+  test "completing a battle as turbo stream replaces battlefield body with pending won without redirecting" do
     post complete_daily_todo_path(@todo), as: :turbo_stream
 
     assert_response :ok
     assert_includes @response.media_type, "turbo-stream"
+    assert_match %(action="replace" target="today-battlefield-body"), response.body
     assert_no_match %(action="remove" target="#{dom_id(@todo, :battlefield_row)}"), response.body
-    assert_match %(action="replace" target="#{dom_id(@todo, :battlefield_row)}"), response.body
+    assert_no_match %(action="replace" target="#{dom_id(@todo, :battlefield_row)}"), response.body
     assert_match "today-battlefield-won-shell", response.body
     assert_match "today-battlefield-count", response.body
     assert_match "battle-day-stream-bridge", response.body
@@ -59,6 +60,13 @@ class DailyTodosCompleteStreamTest < ActionDispatch::IntegrationTest
     assert_match "lp-today-add-battle", response.body
     assert_no_match %(action="replace" target="today-dash-nav"), response.body
     assert @todo.reload.completed?
+
+    row_id = dom_id(@todo, :battlefield_row)
+    assert_select "turbo-stream[action=replace][target=today-battlefield-body]" do
+      assert_select "#today-battlefield-rows ##{row_id}.is-pending-won", count: 1
+      assert_select "#today-battlefield-won-list ##{row_id}", count: 0
+    end
+    assert_select "##{row_id}", count: 1
   end
 
   test "POST complete twice stays completed" do
@@ -81,9 +89,18 @@ class DailyTodosCompleteStreamTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_no_match "battle-day-stream-bridge", response.body
+    assert_match %(action="replace" target="today-battlefield-body"), response.body
     assert_match %(action="update" target="today-battlefield-end-day-host"), response.body
     assert_match %(action="replace" target="today-battlefield-add-host"), response.body
     refute @todo.reload.completed?
+
+    row_id = dom_id(@todo, :battlefield_row)
+    assert_select "turbo-stream[action=replace][target=today-battlefield-body]" do
+      assert_select "#today-battlefield-rows ##{row_id}", count: 1
+      assert_select "#today-battlefield-rows ##{row_id}.is-pending-won", count: 0
+      assert_select "#today-battlefield-won-list ##{row_id}", count: 0
+    end
+    assert_select "##{row_id}", count: 1
   end
 
   test "Today turbo win still renders celebrate bridge independently of camp sheet wins" do

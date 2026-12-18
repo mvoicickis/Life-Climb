@@ -16,12 +16,15 @@ export default class extends Controller {
 
   disconnect() {
     window.clearTimeout(this.slideTimer)
+    window.clearTimeout(this.fadeTimer)
   }
 
   undo(event) {
     event.preventDefault()
     event.stopPropagation()
+    if (this.element.dataset.winInFlight === "1") return
     window.clearTimeout(this.slideTimer)
+    window.clearTimeout(this.fadeTimer)
     const form = this.element.querySelector("form.lp-today-v2-row__check-form")
     if (typeof form?.requestSubmit === "function") {
       form.requestSubmit()
@@ -36,23 +39,34 @@ export default class extends Controller {
     const shell = document.getElementById("today-battlefield-won-shell")
     if (!list || !shell) return
 
+    if (this.wonListHasRow(list, row)) {
+      row.remove()
+      return
+    }
+
     shell.hidden = false
     if (this.hasUndoTarget) this.undoTarget.hidden = true
 
-    const listRect = list.getBoundingClientRect()
-    const rowRect = row.getBoundingClientRect()
-    const dy = listRect.top - rowRect.top + 6
-
     row.classList.add("is-sliding")
-    row.style.transform = `translateY(${dy}px)`
-    row.style.opacity = "0.5"
+    row.style.opacity = "0"
 
-    window.setTimeout(() => {
+    this.fadeTimer = window.setTimeout(() => {
+      this.fadeTimer = null
+      if (!row.isConnected) return
+      if (this.wonListHasRow(list, row)) {
+        row.remove()
+        return
+      }
       row.classList.remove("is-sliding", "is-pending-won")
       row.classList.add("is-won-row")
-      row.style.transform = ""
       row.style.opacity = ""
       list.prepend(row)
     }, SLIDE_MS)
+  }
+
+  wonListHasRow(list, row) {
+    if (!row.id) return false
+    const existing = list.querySelector(`#${CSS.escape(row.id)}`)
+    return Boolean(existing && existing !== row)
   }
 }

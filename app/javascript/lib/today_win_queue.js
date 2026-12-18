@@ -1,5 +1,5 @@
-// Today battle wins go to the server one at a time, in tap order.
-// Each win uses its own fetch so Turbo Drive cannot abort an earlier win.
+// Today battle wins and undos go to the server one at a time, in tap order.
+// Each request uses its own fetch so Turbo Drive cannot abort an earlier one.
 
 const pending = []
 let pumping = false
@@ -31,7 +31,7 @@ async function runTodayWin(job) {
 
   try {
     const response = await fetch(job.url, {
-      method: "POST",
+      method: job.method || "POST",
       headers: {
         Accept: "text/vnd.turbo-stream.html",
         "X-CSRF-Token": token
@@ -70,8 +70,11 @@ async function runTodayWin(job) {
 }
 
 export function snapshotTodayWinForm(form) {
+  const body = new FormData(form)
+  const spoofed = String(body.get("_method") || "").toUpperCase()
   return {
     url: form.action,
-    body: new FormData(form)
+    method: spoofed || (form.getAttribute("method") || form.method || "POST").toUpperCase(),
+    body
   }
 }

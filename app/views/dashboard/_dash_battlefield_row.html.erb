@@ -105,7 +105,12 @@
           params: complete_params,
           form: {
             class: "lp-today-v2-row__check-form",
-            data: { turbo: true, turbo_stream: true }
+            data: {
+              turbo: true,
+              turbo_stream: true,
+              action: "submit->today-battle-row#queueUndo",
+              today_win_not_saved: t("dash.battlefield.win_not_saved")
+            }
           },
           class: "lp-today-v2-row__check lp-pressable",
           aria: { label: t("dash.battlefield.unwin_battle", title: title) },
