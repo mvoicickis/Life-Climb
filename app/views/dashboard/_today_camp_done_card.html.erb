@@ -1,13 +1,15 @@
-<%# locals: camp, state (:prompt, :undo), summit, hidden %>
+<%# locals: camp, state (:prompt, :undo, :finished_next), summit, hidden, next_title %>
 <% state = local_assigns.fetch(:state, :prompt).to_sym %>
 <% summit = local_assigns.fetch(:summit, false) %>
 <% hidden = local_assigns.fetch(:hidden) { state == :prompt } %>
+<% next_title = local_assigns[:next_title].presence || t("dash.camp_done_preview.next_placeholder") %>
+<% review = state == :undo || state == :finished_next %>
 <section class="lp-today-camp-done"
          id="today-camp-done-card"
          <%= "hidden" if hidden %>
          data-controller="today-camp-done"
          data-today-camp-done-not-saved-value="<%= t("dash.battlefield.win_not_saved") %>"
-         <% if state == :undo %>
+         <% if review %>
          data-today-camp-done-review-value="true"
          data-today-camp-done-reopen-label-value="<%= t("strategy.rpg.trail.finish_camp_card.reopen_camp") %>"
          <% end %>
@@ -27,6 +29,18 @@
               action: "turbo:submit-start->today-camp-done#undoStart turbo:submit-end->today-camp-done#saveEnded"
             }
           } %>
+  <% elsif state == :finished_next %>
+    <p class="lp-today-camp-done__kicker"><%= t("dash.camp_done_preview.finished_kicker", camp: camp.title) %></p>
+    <p class="lp-today-camp-done__camp"><%= t("dash.camp_done_preview.next_line", camp: next_title) %></p>
+    <button type="button"
+            class="lp-today-camp-done__finish"
+            data-action="today-camp-done#addMore">
+      <%= t("dash.camp_done_preview.plan_next", camp: next_title) %>
+    </button>
+    <button type="button"
+            class="lp-today-camp-done__quiet">
+      <%= t("dash.battlefield.undo") %>
+    </button>
   <% elsif state == :undo %>
     <p class="lp-today-camp-done__camp"><%= camp.title %></p>
     <p class="lp-today-camp-done__kicker"><%= t("strategy.rpg.trail.finish_camp_card.finished") %></p>

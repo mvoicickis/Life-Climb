@@ -164,6 +164,10 @@ en:
       choose_next: "Choose your next goal"
       done_aria: "Camp done"
       summit_aria: "You reached the top"
+      finished_kicker: "%{camp} done 🎉"
+      next_line: "Next: %{camp}"
+      plan_next: "Plan %{camp}: add a battle"
+      next_placeholder: "Next camp"
     finale:
       aria: "All battles won"
       title: "ALL BATTLES WON!"

@@ -925,6 +925,11 @@ lv:
       share_recap: "Dalīties"
       next_day: "Nākamā diena"
       share_toast: "Link copied." # TODO: translate
+    camp_done_preview:
+      finished_kicker: "%{camp} done 🎉" # TODO: translate
+      next_line: "Next: %{camp}" # TODO: translate
+      plan_next: "Plan %{camp}: add a battle" # TODO: translate
+      next_placeholder: "Next camp" # TODO: translate
     finale: # TODO: translate
       aria: "All battles won"
       title: "ALL BATTLES WON!"
