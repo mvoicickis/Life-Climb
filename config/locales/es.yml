@@ -1594,6 +1594,7 @@ es:
     name_placeholder: "¿Cómo te llamamos?"
     email: "Correo"
     password: "Contraseña"
+    password_hint: "At least 8 characters" # TODO: translate
     show_password: "Show password" # TODO: translate
     hide_password: "Hide password" # TODO: translate
     password_confirmation: "Repite la contraseña"

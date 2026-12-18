@@ -10,6 +10,7 @@ class V2OnboardingAnimalPreviewTest < ActionDispatch::IntegrationTest
     get v2_onboarding_path
     assert_response :success
     assert_select "h1", text: I18n.t("v2_onboarding.pick_animal_title")
+    refute_select "form[data-turbo=?]", "false"
     assert_select ".lp-ob__progress-label", count: 0
     User::AVATAR_KEYS.each do |key|
       assert_select "input[type='hidden'][name='onboarding[avatar_key]'][value=?]", key
@@ -45,6 +46,7 @@ class V2OnboardingAnimalPreviewTest < ActionDispatch::IntegrationTest
 
     patch v2_onboarding_url(step: "pick_animal"), params: { onboarding: { avatar_key: "dragon" } }
     assert_response :unprocessable_entity
+    refute_select "form[data-turbo=?]", "false"
     assert_select "h1", text: I18n.t("v2_onboarding.pick_animal_title")
     assert_nil user.reload.avatar_key
     assert_nil user.character
