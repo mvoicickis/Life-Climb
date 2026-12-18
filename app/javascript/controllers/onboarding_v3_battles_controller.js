@@ -79,6 +79,7 @@ export default class extends Controller {
     li.querySelector(".lp-ob-battles__label").textContent = title
     li.querySelector("input").value = title
     this.listTarget.appendChild(li)
+    li.scrollIntoView({ block: "nearest" })
     this.addInputTarget.value = ""
     this.addInputTarget.focus()
     this.refresh()

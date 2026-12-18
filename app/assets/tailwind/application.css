@@ -30787,8 +30787,10 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   display: flex;
   flex-direction: column;
   padding-top: calc(0.85rem + var(--lp-safe-top));
-  padding-bottom: 0;
-  overflow: hidden;
+  padding-bottom: calc(0.5rem + var(--lp-ob-dock-clearance) + var(--lp-ob-keyboard-inset, 0px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .lp-ob-battles__head {
@@ -30801,8 +30803,44 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 0.55rem;
+  overflow: visible;
+}
+
+@media (max-height: 640px) {
+  .lp-ob--battles .lp-ob__strip {
+    flex: 0 0 0;
+    min-height: 0;
+    max-height: 0;
+    overflow: hidden;
+  }
+
+  .lp-ob--battles .lp-ob__body--battles {
+    padding-bottom: calc(0.5rem + var(--lp-ob-keyboard-inset, 0px));
+  }
+
+  .lp-ob--battles .lp-ob-battles__form {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  .lp-ob--battles .lp-ob-battles__scroll {
+    padding-bottom: calc(0.25rem + var(--lp-ob-keyboard-inset, 0px));
+  }
+
+  .lp-ob--battles .lp-ob-battles__stack {
+    position: static;
+    z-index: auto;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding: 0.55rem 0 0;
+    padding-bottom: calc(16px + var(--lp-safe-bottom) + var(--lp-ob-keyboard-inset, 0px));
+  }
+}
+
+.lp-ob-battles__add {
+  margin: 0;
 }
 
 .lp-ob-battles__scroll {
@@ -30810,7 +30848,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: calc(0.5rem + var(--lp-ob-dock-offset, 0px));
+  padding-bottom: calc(0.5rem + var(--lp-ob-dock-offset, 0px) + var(--lp-ob-keyboard-inset, 0px));
 }
 
 .lp-ob-battles__stack {
@@ -30827,10 +30865,6 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   display: grid;
   gap: 0.55rem;
   background: transparent;
-}
-
-.lp-ob-battles__stack .lp-ob-battles__add {
-  margin: 0;
 }
 
 .lp-ob-battles__done {

@@ -30,8 +30,16 @@ class V2OnboardingBattlesCopyTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "move Learn baking basics forward"
     assert_includes response.body, I18n.t("v2_onboarding.battles_today_kicker")
     assert_select "#onboarding_battle_add[placeholder=?]", I18n.t("v2_onboarding.battles_add_placeholder")
-    assert_select "details.lp-ob-battles__example summary", text: I18n.t("v2_onboarding.battles_example_toggle")
+    assert_select "details.lp-ob-battles__example:not([open]) summary", text: I18n.t("v2_onboarding.battles_example_toggle")
     assert_select ".lp-ob-steps__add-btn", count: 1
+    form_html = css_select(".lp-ob-battles__form").first.to_html
+    add_at = form_html.index("onboarding_battle_add")
+    list_at = form_html.index("lp-ob-battles__list")
+    assert add_at, "expected add input in the battles form"
+    assert list_at, "expected battles list in the form"
+    assert_operator add_at, :<, list_at, "expected add input to render before the battles list"
+    assert_select ".lp-ob-battles__stack #onboarding_battle_add", count: 0
+    assert_select ".lp-ob-battles__stack .lp-ob-battles__done", count: 1
     refute_includes response.body, "What is one thing you can finish today?"
     refute_includes response.body, "%{goal}"
   end
