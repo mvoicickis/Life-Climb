@@ -244,6 +244,81 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=update][target=today-finale-host]", count: 1
   end
 
+  test "uncomplete is refused for a finished-camp battle and leaves the win" do
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+    @camp.manually_complete!
+
+    delete complete_daily_todo_path(@todo), as: :turbo_stream
+
+    assert_response :ok
+    assert @todo.reload.completed?
+    assert @battle.reload.completed?
+    assert @camp.reload.completed?
+    refute_match "battle-day-stream-bridge", response.body
+    row_id = dom_id(@todo, :battlefield_row)
+    assert_select "turbo-stream[action=replace][target=today-battlefield-body]" do
+      assert_select "#today-battlefield-won-list ##{row_id}[data-undo-locked='1']", count: 1
+      assert_select "#today-battlefield-won-list ##{row_id} form.lp-today-v2-row__check-form", count: 0
+      assert_select ".lp-battle-win-save-notice:not([hidden])", count: 0
+    end
+  end
+
+  test "Today won row for a finished camp has no undo form" do
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    @camp.manually_complete!
+
+    get dashboard_path
+
+    assert_response :success
+    row_id = dom_id(@todo, :battlefield_row)
+    assert_select "#today-battlefield-won-list ##{row_id}.is-won-row[data-undo-locked='1']", count: 1
+    assert_select "#today-battlefield-won-list ##{row_id} form.lp-today-v2-row__check-form", count: 0
+    assert_select "#today-battlefield-won-list ##{row_id} .lp-today-row__undo", count: 0
+    assert_select "#today-battlefield-won-list ##{row_id} .lp-today-v2-row__box.is-won", count: 1
+  end
+
+  test "win of a camp-1 battle streams camp 2 card when camp 2 is all won" do
+    mark_onboarding_v3!
+    camp2, camp2_todo = plant_second_camp!
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    @camp.manually_complete!
+    post complete_daily_todo_path(camp2_todo), as: :turbo_stream
+    assert camp2_todo.reload.completed?
+    refute camp2.reload.completed?
+
+    @todo.update!(completed_at: nil)
+    @battle.reopen!
+
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+
+    assert_response :ok
+    assert @todo.reload.completed?
+    assert_select "turbo-stream[action=update][target=today-camp-done-host]" do
+      assert_select "#today-camp-done-card.lp-today-camp-done", count: 1
+      assert_select ".lp-today-camp-done__camp", text: camp2.title
+    end
+    assert_select "[data-first-tip-key-value=?]", "mountain", count: 0
+    refute_match 'data-first-tip-key-value="mountain"', response.body
+  end
+
+  test "GET Today and the win stream pick the same current camp card" do
+    camp2, camp2_todo = plant_second_camp!
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    @camp.manually_complete!
+    post complete_daily_todo_path(camp2_todo), as: :turbo_stream
+
+    get dashboard_path
+    assert_response :success
+    assert_select "#today-camp-done-host #today-camp-done-card .lp-today-camp-done__camp", text: camp2.title
+
+    post complete_daily_todo_path(camp2_todo), as: :turbo_stream
+    assert_response :ok
+    assert_select "turbo-stream[action=update][target=today-camp-done-host]" do
+      assert_select ".lp-today-camp-done__camp", text: camp2.title
+    end
+  end
+
   private
 
   def mark_onboarding_v3!
@@ -252,6 +327,20 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
       Onboarding::Bootstrap::ONBOARDING_V3_FLAG => "true"
     )
     journey.update_columns(setup_flags: flags, updated_at: Time.current)
+  end
+
+  def plant_second_camp!
+    camp2 = @user.strategy_goals.create!(
+      user: @user, life_area: @camp.life_area, life_journey: @camp.life_journey,
+      parent: @camp.parent, horizon: "project", title: "Ridge", position: 1
+    )
+    battle = camp2.children.create!(
+      user: @user, life_area: @camp.life_area, life_journey: @camp.life_journey,
+      horizon: "day", title: "Ridge fight", scheduled_on: Date.current, position: 0
+    )
+    Strategy::CascadeToDaily.call(user: @user, life_area: @camp.life_area)
+    todo = @user.daily_todos.for_day.find_by!(strategy_goal_id: battle.id)
+    [ camp2, todo ]
   end
 
   def assert_today_finished_next_card(next_camp:)

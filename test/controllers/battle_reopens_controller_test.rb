@@ -59,4 +59,45 @@ class BattleReopensControllerTest < ActionDispatch::IntegrationTest
     assert_match "is-open", response.body
     assert_nil @battle.reload.completed_at
   end
+
+  test "reopen is refused when the camp is already finished" do
+    todo = ensure_battle_won_on_today!
+    @project.manually_complete!
+
+    post battle_reopen_path(@battle), as: :turbo_stream
+
+    assert_response :ok
+    assert @battle.reload.completed?
+    assert todo.reload.completed?
+    assert @project.reload.completed?
+  end
+
+  test "finished camp won row and toast hide the reopen control" do
+    todo = ensure_battle_won_on_today!
+    @project.manually_complete!
+
+    get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id, open_camp: @project.id)
+    assert_response :success
+    assert_select "#trail-battle-#{@battle.id}.is-won"
+    assert_select "#trail-battle-#{@battle.id} form.lp-trail-battles__reopen-form", count: 0
+    assert_select "#trail-battle-#{@battle.id} .lp-trail-battles__won-row-btn"
+
+    @battle.reopen!
+    todo.update!(completed_at: nil)
+    post battle_win_path(@battle), params: { source: "camp_sheet" }, as: :turbo_stream
+    assert_response :ok
+    assert_select "#trail-camp-win-toast-#{@battle.id}"
+    assert_select "#trail-camp-win-toast-#{@battle.id} .lp-trail-battles__win-toast-undo", count: 0
+    assert_select "#trail-camp-win-toast-#{@battle.id} form.lp-trail-battles__reopen-form", count: 0
+  end
+
+  private
+
+  def ensure_battle_won_on_today!
+    @battle.reopen! if @battle.completed?
+    Strategy::CascadeToDaily.call(user: @user, life_area: @area)
+    todo = @user.daily_todos.for_day.find_by!(strategy_goal_id: @battle.id)
+    Battles::CompleteTodo.call(todo: todo, user: @user, session: {}) unless todo.completed?
+    todo
+  end
 end

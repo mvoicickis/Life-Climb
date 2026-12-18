@@ -1,27 +1,38 @@
 <%# One camp-sheet battle row. locals: battle, done:, show_move_up:, show_move_down: %>
 <% battle = local_assigns.fetch(:battle) %>
 <% done = local_assigns.fetch(:done) { mountain_trail_done_today?(battle) } %>
+<% camp_locked = battle.parent&.completed? %>
 <% if done %>
   <li class="lp-trail-battles__row is-won"
       id="trail-battle-<%= battle.id %>"
       data-battle-id="<%= battle.id %>">
-    <%= button_to battle_reopen_path(battle),
-          method: :post,
-          class: "lp-trail-battles__won-row-btn",
-          form: {
-            class: "lp-trail-battles__reopen-form",
-            data: {
-              turbo: true,
-              turbo_stream: true,
-              action: "turbo:submit-end->trail-battles#battleReopened"
-            }
-          } do %>
-      <span class="lp-trail-battles__tick is-done" aria-hidden="true">
-        <span class="lp-trail-battles__box is-won"></span>
-      </span>
-      <span class="lp-trail-battles__name"><%= battle.title %></span>
-      <%= render "life_journeys/trail_battle_repeat_chip", battle: battle %>
-      <span class="sr-only"><%= t("strategy.rpg.trail.undo") %></span>
+    <% if camp_locked %>
+      <div class="lp-trail-battles__won-row-btn">
+        <span class="lp-trail-battles__tick is-done" aria-hidden="true">
+          <span class="lp-trail-battles__box is-won"></span>
+        </span>
+        <span class="lp-trail-battles__name"><%= battle.title %></span>
+        <%= render "life_journeys/trail_battle_repeat_chip", battle: battle %>
+      </div>
+    <% else %>
+      <%= button_to battle_reopen_path(battle),
+            method: :post,
+            class: "lp-trail-battles__won-row-btn",
+            form: {
+              class: "lp-trail-battles__reopen-form",
+              data: {
+                turbo: true,
+                turbo_stream: true,
+                action: "turbo:submit-end->trail-battles#battleReopened"
+              }
+            } do %>
+        <span class="lp-trail-battles__tick is-done" aria-hidden="true">
+          <span class="lp-trail-battles__box is-won"></span>
+        </span>
+        <span class="lp-trail-battles__name"><%= battle.title %></span>
+        <%= render "life_journeys/trail_battle_repeat_chip", battle: battle %>
+        <span class="sr-only"><%= t("strategy.rpg.trail.undo") %></span>
+      <% end %>
     <% end %>
   </li>
 <% else %>

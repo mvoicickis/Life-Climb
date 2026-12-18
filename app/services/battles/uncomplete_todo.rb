@@ -15,6 +15,7 @@ module Battles
 
     def call
       return false unless @todo.completed?
+      return false if @todo.camp_win_locked?
 
       ActiveRecord::Base.transaction do
         day = @todo.strategy_goal

@@ -87,20 +87,26 @@ module Dashboard
       ).includes(includes).ordered.to_a
     end
 
-    # Same finish-prompt rule as DailyTodosController#camp_done_card_for, using
-    # the focused current camp so GET Today can restore the card after a reload.
-    def assign_today_camp_done_prompt!
-      @camp_done_card = nil
-      return if current_user.blank? || @journey.blank?
+    # Finish-prompt camp for GET Today and the win stream: the focused current
+    # open camp, not the camp of the battle just won.
+    def today_camp_done_prompt_camp
+      return if current_user.blank?
 
-      camp = Strategy::PathProject.resolve(user: current_user, journey: @journey)
+      journey = @journey || current_user.primary_focused_journey
+      return if journey.blank?
+
+      camp = Strategy::PathProject.resolve(user: current_user, journey: journey)
       return if camp.blank?
 
       camp = current_user.strategy_goals.find_by(id: camp.id)
       return if camp.blank? || camp.pages_mode? || camp.quantified?
       return unless helpers.mountain_trail_finish_camp_card?(camp, user: current_user)
 
-      @camp_done_card = camp
+      camp
+    end
+
+    def assign_today_camp_done_prompt!
+      @camp_done_card = today_camp_done_prompt_camp
     end
 
     def assign_battlefield_prompt!

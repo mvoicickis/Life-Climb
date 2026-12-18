@@ -12,11 +12,13 @@ class BattleReopensController < ApplicationController
     plan = project&.parent if project&.parent&.plan?
     capture_trail_summit_was_summit!(plan)
 
-    ActiveRecord::Base.transaction do
-      battle.reopen!
-      todo = current_user.daily_todos.find_by(strategy_goal_id: battle.id)
-      todo&.update!(completed_at: nil)
-      Strategy::SyncCompletion.resync!(node: battle.parent) if battle.parent
+    unless battle.parent&.completed?
+      ActiveRecord::Base.transaction do
+        battle.reopen!
+        todo = current_user.daily_todos.find_by(strategy_goal_id: battle.id)
+        todo&.update!(completed_at: nil)
+        Strategy::SyncCompletion.resync!(node: battle.parent) if battle.parent
+      end
     end
 
     respond_to_reopen(journey, battle)
