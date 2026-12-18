@@ -52,3 +52,6 @@ Rails 8, Hotwire/Turbo, Stimulus, importmap, Tailwind (no Node), minitest. SQLit
 ## Copy
 - User words: Goal, Mountain, Camp, Battle, Habit. Never Plan, Project, AP, SP, XP, points, checkpoint, Battle strength, Planning power.
 - Words an 8-year-old knows. Commands, not questions. No abbreviations ("3 days", not "3d").
+- Numbers only count up. No deficit copy; show nothing at zero. Missing a day costs nothing.
+- Never ship copy telling the user to do something that doesn't work.
+- English only for now: new copy keys go in `config/locales/en.yml` only. Don't touch lv/de/es/ru. Never yes/no/on/off as YAML keys.
