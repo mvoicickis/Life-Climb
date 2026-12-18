@@ -68,6 +68,10 @@
                   next_title: preview_card[:next_title],
                   hidden: false,
                   preview: true %>
+          <% elsif @camp_done_card %>
+            <%= render "dashboard/today_camp_done_card",
+                  camp: @camp_done_card,
+                  hidden: false %>
           <% end %>
         </div>
 

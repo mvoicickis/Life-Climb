@@ -21,6 +21,28 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_select "#today-camp-done-host .lp-today-camp-done", count: 0
   end
 
+  test "GET Today renders the prompt card when the camp qualifies and hides the mountain tip" do
+    mark_onboarding_v3!
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+    assert @todo.reload.completed?
+
+    get dashboard_path
+
+    assert_response :success
+    assert_select "#today-camp-done-host #today-camp-done-card.lp-today-camp-done:not([hidden])", count: 1
+    assert_select ".lp-today-camp-done__kicker", text: "Is this camp finished, or add more battles?"
+    assert_select "[data-first-tip-key-value=?]", "mountain", count: 0
+    assert_select "[data-controller=first-tip]", count: 0
+  end
+
+  test "GET Today does not render the prompt card when the camp does not qualify" do
+    get dashboard_path
+
+    assert_response :success
+    assert_select "#today-camp-done-host .lp-today-camp-done", count: 0
+  end
+
   test "won battle on a qualifying camp fills the host with a hidden card" do
     post complete_daily_todo_path(@todo), as: :turbo_stream
 
@@ -219,9 +241,18 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     refute @todo.reload.completed?
     assert_select "turbo-stream[action=update][target=today-camp-done-host]", count: 1
     assert_select ".lp-today-camp-done", count: 0
+    assert_select "turbo-stream[action=update][target=today-finale-host]", count: 1
   end
 
   private
+
+  def mark_onboarding_v3!
+    journey = @user.primary_focused_journey
+    flags = (journey.setup_flags.presence || {}).stringify_keys.merge(
+      Onboarding::Bootstrap::ONBOARDING_V3_FLAG => "true"
+    )
+    journey.update_columns(setup_flags: flags, updated_at: Time.current)
+  end
 
   def assert_today_finished_next_card(next_camp:)
     assert_select "turbo-stream[action=replace][target=today-camp-done-card]" do

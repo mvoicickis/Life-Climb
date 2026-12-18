@@ -70,7 +70,12 @@ class DashboardController < ApplicationController
     @overshoot_bonus = current_user.day_overshoot_bonuses.find_by(on_date: Date.current)
     @push_offer_show_on_visit = push_offer_show_on_today_visit?
     assign_streak_moment!
-    assign_first_tip_for_today!
+    assign_today_camp_done_prompt!
+    if @camp_done_card.present? || helpers.camp_finished_next_preview?
+      @first_tip = nil
+    else
+      assign_first_tip_for_today!
+    end
     render "dashboard/show_v2"
   end
 

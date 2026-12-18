@@ -11,6 +11,7 @@ class TodayWinQueueContractTest < ActiveSupport::TestCase
     @row = Rails.root.join("app/views/dashboard/_dash_battlefield_row.html.erb").read
     @row_js = Rails.root.join("app/javascript/controllers/today_battle_row_controller.js").read
     @pending = Rails.root.join("app/javascript/controllers/today_battle_pending_win_controller.js").read
+    @add = Rails.root.join("app/javascript/controllers/today_add_battle_controller.js").read
   end
 
   test "Today wins queue fetch submits one at a time in tap order" do
@@ -23,6 +24,21 @@ class TodayWinQueueContractTest < ActiveSupport::TestCase
     assert_includes @juicy, "enqueueTodayWin"
     assert_includes @juicy, "queueTodayBattleWin"
     assert_includes @quantity, "enqueueTodayWin"
+    assert_includes @add, "enqueueTodayWin"
+    assert_includes @add, 'kind: "add"'
+    assert_includes @queue, "todayWinUndoQueued"
+    assert_includes @queue, "todayWinUndoFinished"
+    assert_includes @queue, 'job?.kind === "add"'
+  end
+
+  test "add-battle expand after save skips when a win or undo moved since submit" do
+    assert_includes @add, "todayWinUndoQueued()"
+    assert_includes @add, "todayWinUndoFinished()"
+    assert_includes @add, "queuedAtSubmit"
+    assert_includes @add, "finishedAtSubmit"
+    assert_includes @add, "winUndoSinceAdd"
+    assert_includes @add, "requestAnimationFrame"
+    refute_includes @add, "await fetch(this.urlValue"
   end
 
   test "aborted or in-queue Today win does not show win_not_saved" do
