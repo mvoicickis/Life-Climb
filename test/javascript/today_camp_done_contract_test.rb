@@ -11,6 +11,13 @@ class TodayCampDoneContractTest < ActiveSupport::TestCase
   test "card waits out undo and the finale, then opens add battle" do
     assert_includes @js, "const SETTLE_MS = 300"
     assert_includes @js, "revealWhenQuiet(), SETTLE_MS"
+    assert_includes @js, "const SAFETY_MS = 1000"
+    assert_includes @js, "revealIfStillHidden(), SAFETY_MS"
+    assert_includes @js, "watchBlockerLeave()"
+    assert_includes @js, "isRevealBlockerNode"
+    assert_includes @js, '[data-controller~="today-finale"]'
+    assert_includes @js, '[data-controller~="first-tip"]'
+    assert_includes @js, "removedNodes"
     refute_includes @js, "UNDO_MS + SLIDE_MS"
     assert_includes @js, "queueIdle()"
     assert_includes @js, 'document.querySelector(\'[data-controller~="today-finale"]\')'

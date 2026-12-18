@@ -3,6 +3,7 @@ import { requestReview } from "lib/lp_feedback"
 import { queueIdle } from "lib/lp_overlay_queue"
 
 const SETTLE_MS = 300
+const SAFETY_MS = 1000
 const REVIEW_MS = 5000
 
 // Reveals the camp-done card once streams settle and blocking moments are quiet.
@@ -19,11 +20,15 @@ export default class extends Controller {
       return
     }
     this.revealTimer = window.setTimeout(() => this.revealWhenQuiet(), SETTLE_MS)
+    this.safetyTimer = window.setTimeout(() => this.revealIfStillHidden(), SAFETY_MS)
+    this.watchBlockerLeave()
   }
 
   disconnect() {
     window.clearTimeout(this.revealTimer)
+    window.clearTimeout(this.safetyTimer)
     window.clearTimeout(this.reviewTimer)
+    this.stopBlockerLeaveWatch()
     this.stopQuietWatch()
   }
 
@@ -50,6 +55,40 @@ export default class extends Controller {
       return
     }
     this.show()
+  }
+
+  revealIfStillHidden() {
+    if (!this.element.isConnected) return
+    if (!this.element.hidden) return
+    this.revealWhenQuiet()
+  }
+
+  watchBlockerLeave() {
+    if (this._blockerLeaveWatch) return
+    this._blockerLeaveWatch = true
+    this._blockerObserver = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.removedNodes) {
+          if (this.isRevealBlockerNode(node)) {
+            this.revealWhenQuiet()
+            return
+          }
+        }
+      }
+    })
+    this._blockerObserver.observe(document.body, { childList: true, subtree: true })
+  }
+
+  stopBlockerLeaveWatch() {
+    this._blockerObserver?.disconnect()
+    this._blockerObserver = null
+    this._blockerLeaveWatch = false
+  }
+
+  isRevealBlockerNode(node) {
+    if (!(node instanceof Element)) return false
+    if (node.matches('[data-controller~="today-finale"], [data-controller~="first-tip"]')) return true
+    return Boolean(node.querySelector('[data-controller~="today-finale"], [data-controller~="first-tip"]'))
   }
 
   blockedByMoment() {

@@ -1,11 +1,27 @@
-// Today battle wins and undos go to the server one at a time, in tap order.
-// Each request uses its own fetch so Turbo Drive cannot abort an earlier one.
+// Today battle wins, undos, and add-battle posts go to the server one at a
+// time, in tap order. Each request uses its own fetch so Turbo Drive cannot
+// abort an earlier one.
 
 const pending = []
 let pumping = false
+let winUndoQueued = 0
+let winUndoFinished = 0
+
+function isAddJob(job) {
+  return job?.kind === "add"
+}
+
+export function todayWinUndoQueued() {
+  return winUndoQueued
+}
+
+export function todayWinUndoFinished() {
+  return winUndoFinished
+}
 
 export function enqueueTodayWin(job) {
   pending.push(job)
+  if (!isAddJob(job)) winUndoQueued += 1
   pumpTodayWins()
 }
 
@@ -25,7 +41,8 @@ async function pumpTodayWins() {
 async function runTodayWin(job) {
   const token = document.querySelector("meta[name='csrf-token']")?.content || ""
   const body = job.body
-  if (body instanceof FormData && !body.has("authenticity_token") && token) {
+  if (body && typeof body.has === "function" && typeof body.set === "function" &&
+      !body.has("authenticity_token") && token) {
     body.set("authenticity_token", token)
   }
 
@@ -66,6 +83,8 @@ async function runTodayWin(job) {
       return
     }
     job.onFailure?.()
+  } finally {
+    if (!isAddJob(job)) winUndoFinished += 1
   }
 }
 

@@ -1,4 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
+import {
+  enqueueTodayWin,
+  todayWinUndoFinished,
+  todayWinUndoQueued
+} from "lib/today_win_queue"
 
 // Photo Today — inline add row. Collapsed label expands to field + ADD.
 export default class extends Controller {
@@ -125,38 +130,42 @@ export default class extends Controller {
     const body = new URLSearchParams()
     body.set("title", title)
     body.set("authenticity_token", token || "")
+    const queuedAtSubmit = todayWinUndoQueued()
+    const finishedAtSubmit = todayWinUndoFinished()
 
-    try {
-      const response = await fetch(this.urlValue, {
-        method: "POST",
-        headers: {
-          Accept: "text/vnd.turbo-stream.html, text/html",
-          "X-CSRF-Token": token || ""
-        },
-        body,
-        credentials: "same-origin"
-      })
-
-      if (!response.ok) throw new Error("not_ok")
-
-      const contentType = response.headers.get("content-type") || ""
-      const html = await response.text()
-      if (contentType.includes("turbo-stream") && window.Turbo?.renderStreamMessage) {
-        window.Turbo.renderStreamMessage(html)
+    enqueueTodayWin({
+      kind: "add",
+      url: this.urlValue,
+      method: "POST",
+      body,
+      onSuccess: () => {
+        this.saving = false
+        if (this.hasSubmitTarget) this.sync()
+        window.requestAnimationFrame(() => {
+          if (this.winUndoSinceAdd(queuedAtSubmit, finishedAtSubmit)) return
+          const host = document.querySelector("#today-battlefield-add-host [data-controller~='today-add-battle']")
+          const expandBtn = host?.querySelector("[data-today-add-battle-target='expand']")
+          expandBtn?.click()
+        })
+      },
+      onFailure: () => {
+        this.saving = false
+        this.showFail()
+        this.fieldTarget?.focus()
+        if (this.hasSubmitTarget) this.sync()
+      },
+      onAbort: () => {
+        this.saving = false
+        if (this.hasSubmitTarget) this.sync()
       }
+    })
+  }
 
-      window.requestAnimationFrame(() => {
-        const host = document.querySelector("#today-battlefield-add-host [data-controller~='today-add-battle']")
-        const expandBtn = host?.querySelector("[data-today-add-battle-target='expand']")
-        expandBtn?.click()
-      })
-    } catch (_err) {
-      this.showFail()
-      this.fieldTarget.focus()
-    } finally {
-      this.saving = false
-      if (this.hasSubmitTarget) this.sync()
-    }
+  winUndoSinceAdd(queuedAtSubmit, finishedAtSubmit) {
+    if (todayWinUndoQueued() !== queuedAtSubmit) return true
+    // A finish only blocks reopen when a win/undo was also queued after this add.
+    return todayWinUndoFinished() !== finishedAtSubmit &&
+      todayWinUndoQueued() !== queuedAtSubmit
   }
 
   showFail() {

@@ -71,7 +71,10 @@ class DailyTodosFirstTipStreamTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_match 'data-controller="today-finale"', response.body
     assert_match "today-camp-done-card", response.body
-    assert_no_match %(action="replace" target="first-tip-host"), response.body
+    assert_select "turbo-stream[action=replace][target=first-tip-host]" do
+      assert_select "#first-tip-host"
+      assert_select "[data-controller=first-tip]", count: 0
+    end
     assert_no_match 'data-controller="first-tip"', response.body
     refute @user.reload.first_tip_seen?("mountain")
   end
@@ -123,9 +126,30 @@ class DailyTodosFirstTipStreamTest < ActionDispatch::IntegrationTest
       assert_response :ok
       assert_match "data-controller=\"streak-moment\"", response.body
       assert_match "today-camp-done-card", response.body
-      assert_no_match %(action="replace" target="first-tip-host"), response.body
+      assert_select "turbo-stream[action=replace][target=first-tip-host]" do
+        assert_select "#first-tip-host"
+        assert_select "[data-controller=first-tip]", count: 0
+      end
       refute @user.reload.first_tip_seen?("mountain")
     end
+  end
+
+  test "card win replaces first-tip-host with an empty host and streams no tip" do
+    others = @user.daily_todos.where(completed_at: nil).where.not(id: @todo.id).to_a
+    goals = others.filter_map(&:strategy_goal)
+    others.each(&:destroy!)
+    goals.each(&:destroy!)
+
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+
+    assert_response :ok
+    assert_match "today-camp-done-card", response.body
+    assert_select "turbo-stream[action=replace][target=first-tip-host]" do
+      assert_select "#first-tip-host" do
+        assert_select "[data-controller=first-tip]", count: 0
+      end
+    end
+    assert_no_match 'data-first-tip-key-value="mountain"', response.body
   end
 
   test "does not replace first-tip-host when next tip is nil" do

@@ -11,6 +11,7 @@
 
 <% if @uncompleted %>
   <%= turbo_stream.update "today-camp-done-host" do %><% end %>
+  <%= turbo_stream.update "today-finale-host" do %><% end %>
 <% end %>
 
 <%= turbo_stream.replace "today-battlefield-count" do %>
@@ -104,7 +105,11 @@
     <% end %>
   <% end %>
 
-  <% if @first_tip.present? && @camp_done_card.blank? %>
+  <% if @camp_done_card.present? %>
+    <%= turbo_stream.replace "first-tip-host" do %>
+      <div id="first-tip-host"></div>
+    <% end %>
+  <% elsif @first_tip.present? %>
     <%= turbo_stream.replace "first-tip-host" do %>
       <div id="first-tip-host">
         <%= render "shared/first_tip_layer", page: :today %>
