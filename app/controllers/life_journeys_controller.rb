@@ -61,6 +61,7 @@ class LifeJourneysController < ApplicationController
       return
     end
 
+    current_user.mark_first_tip_seen!("mountain") unless read_only_impersonation?
     assign_first_tip_for_mountain!
   end
 

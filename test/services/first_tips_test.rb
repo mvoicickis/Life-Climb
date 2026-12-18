@@ -55,7 +55,7 @@ class FirstTipsTest < ActiveSupport::TestCase
     tip = FirstTips.next_tip_for(
       user: @user,
       page: :today,
-      context: today_ctx(open_battle_count: 0)
+      context: today_ctx(open_battle_count: 0, all_clear: true)
     )
 
     assert_equal "mountain", tip[:key]
@@ -68,10 +68,22 @@ class FirstTipsTest < ActiveSupport::TestCase
     tip = FirstTips.next_tip_for(
       user: @user,
       page: :today,
-      context: today_ctx(open_battle_count: 0)
+      context: today_ctx(open_battle_count: 0, all_clear: true)
     )
 
     assert_equal "mountain", tip[:key]
+  end
+
+  test "mountain is not offered while battles are still open" do
+    win_first_battle!(@user)
+
+    tip = FirstTips.next_tip_for(
+      user: @user,
+      page: :today,
+      context: today_ctx(open_battle_count: 1, all_clear: false)
+    )
+
+    assert_nil tip
   end
 
   test "camp on mountain after mountain seen" do
@@ -154,7 +166,7 @@ class FirstTipsTest < ActiveSupport::TestCase
       tip = FirstTips.next_tip_for(
         user: @user,
         page: FirstTips::PAGE_FOR[key],
-        context: FirstTips::PAGE_FOR[key] == :today ? today_ctx(open_battle_count: 0) : mountain_ctx
+        context: FirstTips::PAGE_FOR[key] == :today ? today_ctx(open_battle_count: 0, all_clear: true) : mountain_ctx
       )
       assert_equal key, tip[:key], "expected #{key} tip"
       @user.mark_first_tip_seen!(key)

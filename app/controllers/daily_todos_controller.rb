@@ -209,7 +209,8 @@ class DailyTodosController < ApplicationController
           open_battle_count: @battle_open_count.to_i,
           streak_moment: false,
           climb_reward: false,
-          plan_route: @show_plan_route == true
+          plan_route: @show_plan_route == true,
+          all_clear: @battlefield_health.all_clear?
         )
       end
     end
