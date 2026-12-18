@@ -1,8 +1,24 @@
 <% if @project.present? %>
+  <% summit = MountainTrailHelper.summit_reached_plan?(@plan) %>
   <%= turbo_stream.replace "today-camp-done-card" do %>
-    <%= render "dashboard/today_camp_done_card",
-          camp: @project,
-          state: :undo,
-          summit: MountainTrailHelper.summit_reached_plan?(@plan) %>
+    <% if !summit && @next_camp.present? %>
+      <%= render "dashboard/today_camp_done_card",
+            camp: @project,
+            state: :finished_next,
+            next_title: @next_camp.title,
+            hidden: false %>
+    <% else %>
+      <%= render "dashboard/today_camp_done_card",
+            camp: @project,
+            state: :undo,
+            summit: summit %>
+    <% end %>
+  <% end %>
+  <% if !summit && @next_camp.present? && @battlefield_health.present? %>
+    <%= turbo_stream.replace "today-battlefield-header" do %>
+      <div id="today-battlefield-header">
+        <%= render "dashboard/dash_battlefield_header" %>
+      </div>
+    <% end %>
   <% end %>
 <% end %>

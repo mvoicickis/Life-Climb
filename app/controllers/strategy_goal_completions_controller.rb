@@ -4,6 +4,7 @@
 class StrategyGoalCompletionsController < ApplicationController
   include MountainSheetRefresh
   include TrailMountainSummitSwap
+  include Dashboard::TodaySurface
 
   before_action :require_planning_v2
   before_action :set_goal
@@ -19,6 +20,7 @@ class StrategyGoalCompletionsController < ApplicationController
     @goal.manually_complete!
     Strategy::SyncCompletion.resync!(node: @goal)
     assign_completion_stream_context!
+    assign_today_camp_finish_stream!
     prepare_trail_mountain_summit_swap!(plan: @plan, journey: @journey, goal: @goal) if @plan.present?
     respond_completion(:create)
   rescue ActiveRecord::RecordInvalid
@@ -35,6 +37,7 @@ class StrategyGoalCompletionsController < ApplicationController
     @goal.manually_reopen!
     Strategy::SyncCompletion.resync!(node: @goal)
     assign_completion_stream_context!
+    assign_today_camp_finish_stream!
     prepare_trail_mountain_summit_swap!(plan: @plan, journey: @journey, goal: @goal) if @plan.present?
     respond_completion(:destroy)
   rescue ActiveRecord::RecordInvalid
@@ -96,6 +99,22 @@ class StrategyGoalCompletionsController < ApplicationController
 
   def today_finish?
     params[:from].to_s == "today"
+  end
+
+  def assign_today_camp_finish_stream!
+    return unless today_finish?
+    return if @project.blank? || @next_camp.blank?
+
+    @journey ||= current_user.primary_focused_journey
+    return if @journey.blank?
+
+    assign_today_battle_surface!(reconcile: false)
+    @battlefield_health = Today::BattlefieldHealth.call(
+      open_count: @battle_open_count,
+      total_count: @battle_total_count,
+      habits: @habits,
+      habits_on: habits_local_day
+    )
   end
 
   def respond_completion(action)
