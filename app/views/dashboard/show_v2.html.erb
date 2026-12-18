@@ -59,7 +59,16 @@
           <%= render "dashboard/dash_battlefield_header" %>
         </div>
 
-        <div id="today-camp-done-host"></div>
+        <div id="today-camp-done-host">
+          <% if (preview_card = camp_finished_next_preview_card) %>
+            <%= render "dashboard/today_camp_done_card",
+                  camp: preview_card[:camp],
+                  state: :finished_next,
+                  next_title: preview_card[:next_title],
+                  hidden: false,
+                  preview: true %>
+          <% end %>
+        </div>
 
         <% if flash[:human_win].present? %>
           <div class="lp-dash-human-win" role="status">

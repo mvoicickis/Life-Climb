@@ -7,6 +7,28 @@ module ApplicationHelper
     "--lp-native-safe-top: 24px;"
   end
 
+  # Development-only Today card preview (?preview=camp_finished_next). Test and production ignore it.
+  def camp_finished_next_preview?
+    return false unless Rails.env.development?
+
+    params[:preview].to_s == "camp_finished_next"
+  end
+
+  # Read-only camp titles for the finished-next preview. No completion writes.
+  def camp_finished_next_preview_card
+    return unless camp_finished_next_preview?
+    return if current_user.blank? || @goal_card_camp.blank?
+
+    camp = current_user.strategy_goals.find_by(id: @goal_card_camp[:camp_id])
+    return if camp.blank?
+
+    open_camps = mountain_trail_open_camps(camp.parent).reject { |row| row.id == camp.id }
+    next_camp = mountain_trail_next_camp(open_camps)
+    next_title = next_camp&.title.presence || t("dash.camp_done_preview.next_placeholder")
+
+    { camp: camp, next_title: next_title }
+  end
+
   # Global habits UI (settings, commitment copy, legacy Today surface).
   # Developers always see habits; everyone else follows GameRules.
   def habits_enabled?

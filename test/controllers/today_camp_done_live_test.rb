@@ -113,7 +113,7 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     post strategy_goal_manual_completion_path(@camp, from: "today"), as: :turbo_stream
     assert_response :ok
     assert @camp.reload.manually_completed?
-    assert_today_undo_card
+    assert_today_finished_next_card(next_camp: sibling)
     refute_match "trail-camp-finish-", response.body
     refute_match I18n.t("dash.camp_done_preview.summit_title"), response.body
 
@@ -126,6 +126,7 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
         assert_select "button.lp-today-camp-done__quiet", text: "Finish camp"
       end
     end
+    refute_match I18n.t("dash.camp_done_preview.plan_next", camp: sibling.title), response.body
     refute_match "trail-camp-finish-", response.body
 
     post strategy_goal_manual_completion_path(@camp), as: :turbo_stream
@@ -144,6 +145,50 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     refute_match "trail-camp-finish-", response.body
   end
 
+  test "finish from today on a non-last camp shows Plan next and refreshes the goal card" do
+    sibling = @user.strategy_goals.create!(
+      user: @user, life_area: @camp.life_area, life_journey: @camp.life_journey,
+      parent: @camp.parent, horizon: "project", title: "Later", position: 1
+    )
+
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+
+    post strategy_goal_manual_completion_path(@camp, from: "today"), as: :turbo_stream
+
+    assert_response :ok
+    assert @camp.reload.manually_completed?
+    assert_today_finished_next_card(next_camp: sibling)
+    assert_select "turbo-stream[action=replace][target=today-battlefield-header]" do
+      assert_select "#today-battlefield-header .lp-today-goal-camp", text: sibling.title
+    end
+    refute_match "today-battlefield-won-shell", response.body
+    refute_match "first-tip-host", response.body
+    refute_match I18n.t("dash.camp_done_preview.summit_title"), response.body
+    assert_select ".lp-today-camp-done__finish", count: 1
+
+    delete strategy_goal_manual_completion_path(@camp, from: "today"), as: :turbo_stream
+
+    assert_response :ok
+    assert_nil @camp.reload.manually_completed_at
+    assert_select "turbo-stream[action=replace][target=today-camp-done-card]" do
+      assert_select "#today-camp-done-card:not([hidden])" do
+        assert_select ".lp-today-camp-done__kicker",
+                      text: I18n.t("dash.camp_done_preview.done_title")
+        assert_select "button.lp-today-camp-done__finish",
+                      text: I18n.t("dash.camp_done_preview.add_next")
+        assert_select "button.lp-today-camp-done__quiet",
+                      text: I18n.t("dash.camp_done_preview.finish")
+      end
+    end
+    refute_match I18n.t("dash.camp_done_preview.plan_next", camp: sibling.title), response.body
+    assert_select "turbo-stream[action=replace][target=today-battlefield-header]" do
+      assert_select "#today-battlefield-header .lp-today-goal-camp", text: @camp.title
+    end
+    refute_match "today-battlefield-won-shell", response.body
+    refute_match "first-tip-host", response.body
+  end
+
   test "last camp finish keeps the summit lines and the undo button" do
     post strategy_goal_manual_completion_path(@camp, from: "today"), as: :turbo_stream
 
@@ -160,6 +205,8 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
         assert_select ".lp-today-camp-done__kicker", text: I18n.t("strategy.rpg.trail.finish_camp_card.finished"), count: 0
       end
     end
+    refute_match "today-battlefield-header", response.body
+    refute_match I18n.t("dash.camp_done_preview.plan_next", camp: I18n.t("dash.camp_done_preview.next_placeholder")), response.body
   end
 
   test "uncomplete empties the camp done host" do
@@ -176,14 +223,21 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
 
   private
 
-  def assert_today_undo_card
+  def assert_today_finished_next_card(next_camp:)
     assert_select "turbo-stream[action=replace][target=today-camp-done-card]" do
       assert_select "#today-camp-done-card[data-today-camp-done-review-value=true]" do
-        assert_select ".lp-today-camp-done__kicker", text: I18n.t("strategy.rpg.trail.finish_camp_card.finished")
+        assert_select ".lp-today-camp-done__kicker",
+                      text: I18n.t("dash.camp_done_preview.finished_kicker", camp: @camp.title)
+        assert_select ".lp-today-camp-done__camp",
+                      text: I18n.t("dash.camp_done_preview.next_line", camp: next_camp.title)
+        assert_select "button.lp-today-camp-done__finish[type=button][data-action='today-camp-done#addMore']",
+                      text: I18n.t("dash.camp_done_preview.plan_next", camp: next_camp.title)
         assert_select "form[action=?]", strategy_goal_manual_completion_path(@camp, from: "today") do
           assert_select "input[name=_method][value=delete]"
-          assert_select "button.lp-today-camp-done__quiet", text: "Undo"
+          assert_select "button.lp-today-camp-done__quiet", text: I18n.t("dash.battlefield.undo")
         end
+        assert_select "[data-today-camp-done-reopen-label-value=?]",
+                      I18n.t("strategy.rpg.trail.finish_camp_card.reopen_camp")
       end
     end
   end
