@@ -11,7 +11,7 @@
 
   <%= form_with model: @user, url: registration_path,
         class: "space-y-4",
-        data: { controller: "browser-timezone", turbo: false } do |form| %>
+        data: { controller: "browser-timezone" } do |form| %>
     <%= hidden_field_tag :time_zone, "", data: { browser_timezone_target: "field" } %>
     <% if @user.errors.any? %>
       <div class="rounded-2xl border-2 border-rose-300 bg-rose-50 px-4 py-3 font-bold text-rose-900">
@@ -35,7 +35,8 @@
          data-password-visibility-hide-label-value="<%= t("auth.hide_password") %>">
       <%= form.label :password, t("auth.password"), class: "lp-auth-label" %>
       <div class="lp-auth-password-row">
-        <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72,
+        <%= form.password_field :password, required: true, autocomplete: "new-password",
+            minlength: TextLimits::PASSWORD_MIN, maxlength: TextLimits::PASSWORD_MAX,
             class: "lp-auth-input",
             data: { password_visibility_target: "input" } %>
         <button type="button"
@@ -48,6 +49,7 @@
           </svg>
         </button>
       </div>
+      <p class="mt-2 text-xs font-semibold text-[var(--lp-muted,#475569)]"><%= t("auth.password_hint") %></p>
     </div>
 
     <%= form.submit t("auth.register_submit"), class: "lp-auth-submit" %>

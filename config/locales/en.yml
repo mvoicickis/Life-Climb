@@ -3524,6 +3524,7 @@ en:
     name_placeholder: "What should we call you?"
     email: "Email"
     password: "Password"
+    password_hint: "At least 8 characters"
     show_password: "Show password"
     hide_password: "Hide password"
     password_confirmation: "Confirm password"

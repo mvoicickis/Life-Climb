@@ -1606,6 +1606,7 @@ ru:
     name_placeholder: "Как тебя называть?"
     email: "Email"
     password: "Пароль"
+    password_hint: "At least 8 characters" # TODO: translate
     show_password: "Show password" # TODO: translate
     hide_password: "Hide password" # TODO: translate
     password_confirmation: "Повтори пароль"

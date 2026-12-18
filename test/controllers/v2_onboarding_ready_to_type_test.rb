@@ -12,6 +12,7 @@ class V2OnboardingReadyToTypeTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     assert_select "form.lp-ob-name__form[data-controller~=?]", "onboarding-autofocus"
+    refute_select "form.lp-ob-name__form[data-turbo=?]", "false"
     assert_select "form.lp-ob-name__form[novalidate]"
     assert_select "#onboarding_call_name[data-onboarding-autofocus-target=?]", "input"
     refute_select "#onboarding_call_name[required]"
@@ -28,6 +29,7 @@ class V2OnboardingReadyToTypeTest < ActionDispatch::IntegrationTest
 
     patch v2_onboarding_url(step: "pick_name"), params: { onboarding: { name: "   " } }
     assert_response :unprocessable_entity
+    refute_select "form.lp-ob-name__form[data-turbo=?]", "false"
     assert_includes response.body, I18n.t("v2_onboarding.need_name")
   end
 
