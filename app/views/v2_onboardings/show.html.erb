@@ -44,18 +44,29 @@
         <h1 id="onboarding-goal-title" class="lp-ob__title"><%= t("v2_onboarding.goal_title") %></h1>
         <p class="lp-ob__lead"><%= t("v2_onboarding.goal_lead") %></p>
 
-        <%= form_with url: v2_onboarding_path(step: "goal"), method: :patch, class: "lp-ob__form lp-ob__form--goal", data: { turbo: false } do %>
+        <%= form_with url: v2_onboarding_path(step: "goal"),
+              method: :patch,
+              class: "lp-ob__form lp-ob__form--goal",
+              html: { novalidate: true },
+              data: {
+                turbo: false,
+                controller: "onboarding-autofocus",
+                action: "input->onboarding-autofocus#setSubmitEnabled"
+              } do %>
           <label class="sr-only" for="onboarding_goal"><%= t("v2_onboarding.goal_title") %></label>
           <%= text_field_tag "onboarding[goal]", @draft["goal"],
                 id: "onboarding_goal",
-                required: true,
                 maxlength: 120,
                 class: "lp-input w-full",
                 autocomplete: "off",
                 autofocus: true,
-                placeholder: t("v2_onboarding.goal_placeholder") %>
+                placeholder: t("v2_onboarding.goal_placeholder"),
+                data: { onboarding_autofocus_target: "input" } %>
           <footer class="lp-ob__cta-dock">
-            <%= submit_tag t("v2_onboarding.create_my_goal"), class: "lp-cta w-full" %>
+            <%= submit_tag t("v2_onboarding.create_my_goal"),
+                  class: "lp-cta w-full",
+                  disabled: @draft["goal"].to_s.strip.blank?,
+                  data: { onboarding_autofocus_target: "submit" } %>
           </footer>
         <% end %>
       </section>
@@ -97,7 +108,7 @@
               onboarding_camps_target: "form",
               action: "submit->onboarding-camps#beforeSubmit"
             } do %>
-        <div class="lp-ob-steps__add">
+        <div class="lp-ob-steps__add" data-controller="onboarding-autofocus">
           <label class="sr-only" for="onboarding_camp_add"><%= t("v2_onboarding.camps_add_label") %></label>
           <input type="text"
                  id="onboarding_camp_add"
@@ -106,6 +117,7 @@
                  maxlength="<%= StrategyGoal::TITLE_MAX %>"
                  enterkeyhint="go"
                  placeholder="<%= t("v2_onboarding.camps_add_placeholder") %>"
+                 data-onboarding-autofocus-target="input"
                  data-onboarding-camps-target="addInput"
                  data-action="input->onboarding-camps#setSubmitEnabled keydown->onboarding-camps#addFromEnter">
           <button type="button"

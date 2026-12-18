@@ -7,7 +7,12 @@
   <%= form_with url: v2_onboarding_path(step: "pick_name"),
         method: :patch,
         class: "lp-ob-name__form",
-        data: { turbo: false } do %>
+        html: { novalidate: true },
+        data: {
+          turbo: false,
+          controller: "onboarding-autofocus",
+          action: "input->onboarding-autofocus#setSubmitEnabled"
+        } do %>
     <div class="lp-ob__body">
       <div class="lp-ob-name__stage">
         <%= image_tag "avatars/#{animal}.webp",
@@ -23,9 +28,9 @@
               id: "onboarding_call_name",
               maxlength: User::NAME_MAX,
               autocomplete: "name",
-              required: true,
               aria: { invalid: @name_error.present? },
-              class: "lp-input lp-ob-name__field" %>
+              class: "lp-input lp-ob-name__field",
+              data: { onboarding_autofocus_target: "input" } %>
         <% if @name_error.present? %>
           <p class="lp-ob-name__error" role="alert"><%= @name_error %></p>
         <% end %>
@@ -33,7 +38,10 @@
     </div>
 
     <footer class="lp-ob__cta-dock">
-      <%= submit_tag t("v2_onboarding.pick_name_continue"), class: "lp-cta w-full" %>
+      <%= submit_tag t("v2_onboarding.pick_name_continue"),
+            class: "lp-cta w-full",
+            disabled: current_user.name.to_s.strip.blank?,
+            data: { onboarding_autofocus_target: "submit" } %>
     </footer>
   <% end %>
 </div>

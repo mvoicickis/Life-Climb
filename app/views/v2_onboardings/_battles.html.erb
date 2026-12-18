@@ -43,7 +43,7 @@
           data: { turbo: false, onboarding_v3_battles_target: "form" } do %>
       <p class="lp-ob-battles__kicker"><%= t("v2_onboarding.battles_today_kicker") %></p>
 
-      <div class="lp-ob-steps__add lp-ob-battles__add">
+      <div class="lp-ob-steps__add lp-ob-battles__add" data-controller="onboarding-autofocus">
         <label class="sr-only" for="onboarding_battle_add"><%= t("v2_onboarding.battles_add_placeholder") %></label>
         <input type="text"
                id="onboarding_battle_add"
@@ -52,6 +52,7 @@
                maxlength="<%= StrategyGoal::TITLE_MAX %>"
                enterkeyhint="done"
                placeholder="<%= t("v2_onboarding.battles_add_placeholder") %>"
+               data-onboarding-autofocus-target="input"
                data-onboarding-v3-battles-target="addInput"
                data-action="keydown->onboarding-v3-battles#addFromEnter">
         <button type="button"
