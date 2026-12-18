@@ -30787,8 +30787,10 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   display: flex;
   flex-direction: column;
   padding-top: calc(0.85rem + var(--lp-safe-top));
-  padding-bottom: 0;
-  overflow: hidden;
+  padding-bottom: calc(0.5rem + var(--lp-ob-dock-clearance) + var(--lp-ob-keyboard-inset, 0px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .lp-ob-battles__head {
@@ -30803,7 +30805,16 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: 0.55rem;
-  overflow: hidden;
+  overflow: visible;
+}
+
+@media (max-height: 640px) {
+  .lp-ob--battles .lp-ob__strip {
+    flex: 0 0 0;
+    min-height: 0;
+    max-height: 0;
+    overflow: hidden;
+  }
 }
 
 .lp-ob-battles__add {
