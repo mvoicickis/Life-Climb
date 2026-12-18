@@ -4,47 +4,51 @@ alwaysApply: true
 ---
 # Life Climb
 
-Rails 8, Hotwire/Turbo, Stimulus, importmap, Tailwind (no Node), minitest. SQLite local, Postgres on Render. Auto-deploy on merge to main.
+Rails 8, Hotwire/Turbo, Stimulus, importmap, Tailwind (no Node), minitest. SQLite local, Postgres on Render. Auto-deploy on merge to main. Android app = Hotwire Native (repo ~/code/lifeclimb-native).
 
-## Git and PRs
-- Every new PR: `git fetch`, new branch `cursor/<name>` off `origin/main`. Never reuse a merged branch. Say the branch name before any push.
-- One concern per PR. More than ~5 files, or a fix mixed with a refactor: split it and say why.
-- Base main, not Draft. `gh pr create` fails here: push, then give me `https://github.com/mvoicickis/Life-Climb/compare/main...<branch>`.
-- Merge with `gh pr merge <n> --merge` only. Never `--admin`. If a check fails, stop and report.
+## Git and PRs (Mareks does these in his terminal)
+- Never commit, push, create PRs or merge. Never switch branches. Mareks creates the branch before the Agent prompt and does commit → PR → checks → squash merge himself.
+- Never delete files, even if they look unused (fonts, images, tests). If something seems unused, say so and stop.
+- One concern per change. More than ~5 files, or a fix mixed with a refactor: say so and why.
 - Mockups in `docs/mockups/` are never committed unless we build them.
 
 ## Running things
-- Auto-run `bundle install` only. Never run tests, migrations, deploys, a web server, headless Chrome, or screenshots. Write the file, report the path, I check it myself.
-- CI is the test run. `test` blocks; system-test, lint and scans don't, but every failure is real. Never rerun CI to clear a failure: read `gh run view <id> --log-failed` first.
-- Cursor's cloud workspace has its own database, separate from local.
+- Auto-run `bundle install` only. Never run tests, rubocop, migrations, deploys, a web server, headless Chrome, or screenshots. Mareks runs tests in his terminal.
+- End every build with: files changed (one line each) + one `bin/rails test …` command for the related test files.
+- CI is the final check. Never suggest rerunning CI to clear a failure: read the failure first.
+
+## Asks (read-only investigations)
+- Don't change, create or delete files. Give file + line and a verdict for each point: proven / unproven. Guessing is not allowed; "unproven" is fine.
+- End with a short table: problem · cause · file:line · proven/unproven · smallest fix.
 
 ## Reporting
-- "Merged" means `gh pr view` says MERGED.
-- Green tests don't mean fixed. Say what you changed; I check it live on the phone.
-- For any 500, get the real exception from Render logs before theorising. When a fix doesn't hold, check deploy state, cache, and a stale local repo first.
+- Green tests don't mean fixed. Say what you changed; Mareks checks it live on the phone.
+- For any 500 or 422, the real line from the Render log comes before any theory. When a fix doesn't hold, check deploy state, cache, and a stale local repo first.
 
 ## Code traps
 - Scope every Journey/Goal/Plan/Project lookup through `current_user`. Never `Model.find(params[:id])`.
-- Don't change `Strategy::Progress` or `SyncCompletion`. Mountain % is camp-gated; changing it makes camps auto-complete and reopen.
+- Don't change `Strategy::Progress` or `SyncCompletion`. Mountain % is camp-gated.
 - "Camp done" counts one-shot battles only. `mountain_trail_done_today?` counts daily battles every day.
 - Battles are won from Today and Mountain through one shared completion path.
+- A win is sacred: Today wins and undos go through `app/javascript/lib/today_win_queue.js`; each response redraws `#today-battlefield-body`. Wins from a finished camp have no Undo and the server refuses quietly.
+- Forms a user meets: never `data-turbo="false"` together with a 4xx response (the Android app shows a dead "Error loading page"). Submit through Turbo (422 re-renders inline) or redirect with a flash.
+- Never rely on browser validation (`required` popups). Disable the button until there's text, and let the server answer with our own message.
 - Removing a section: find what else reads its data. Changing a shared function: check every caller.
-- Service worker: bump the version on any change and keep `service_worker_actions_contract_test` in step.
+- Service worker: bump `CACHE_VERSION` on any JS/CSS change and keep `service_worker_actions_contract_test` and `service_worker_intensity_contract_test` in step.
 - Stripe: subscription writes only through webhooks (`Billing::SyncSubscription`).
-- Tests: assert state, not matching timestamps. Passing on SQLite can still fail on Postgres.
+- Tests: assert state, not matching timestamps. Passing on SQLite can still fail on Postgres. Assert what the user sees, not text that is always in hidden markup.
 
 ## UI
 - Every screen works at 360px with a long name. Nothing cut off on the right edge.
 - CSS: never `width: 100%` on a flex child inside `overflow: hidden`. Use `flex: 1; min-width: 0`.
 - Colors only from `:root` tokens in `app/assets/tailwind/application.css`. No hex. Light mode only, no dark surfaces.
-- Inputs 16px or bigger. Call `focus()` right inside the tap handler. Bottom-fixed elements use `env(safe-area-inset-bottom)`.
+- Inputs 16px or bigger. Call `focus()` right inside the tap handler.
+- Top/bottom fixed elements use `var(--lp-safe-top)` / `var(--lp-safe-bottom)`, never raw `env()` (inside the app `env()` is not 0).
 - Every fetch checks `response.ok`. One tap = one request. On failure put the old value back and show "Not saved. Tap to try again." Rewards show only after the server says yes.
 - Enter and blur both save: save once. Escape never saves.
 - Mountain is quiet: no toast, no flash message. Today celebrates.
+- One green per screen. Every screen has one obvious next step and something to tap.
 
 ## Copy
-- User words: Journey, Camp, Battle, Mountain, Battle strength, Planning power. Never Plan, Project, AP, SP, checkpoint.
+- User words: Goal, Mountain, Camp, Battle, Habit. Never Plan, Project, AP, SP, XP, points, checkpoint, Battle strength, Planning power.
 - Words an 8-year-old knows. Commands, not questions. No abbreviations ("3 days", not "3d").
-- Numbers only count up. No deficit copy; show nothing at zero. Missing a day costs nothing.
-- Never ship copy telling the user to do something that doesn't work.
-- Locales: English only for now — new copy keys go in `config/locales/en.yml` only. lv/de/es/ru files are kept but unused. Never yes/no/on/off as YAML keys.
