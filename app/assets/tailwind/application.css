@@ -30815,6 +30815,28 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
     max-height: 0;
     overflow: hidden;
   }
+
+  .lp-ob--battles .lp-ob__body--battles {
+    padding-bottom: calc(0.5rem + var(--lp-ob-keyboard-inset, 0px));
+  }
+
+  .lp-ob--battles .lp-ob-battles__form {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  .lp-ob--battles .lp-ob-battles__scroll {
+    padding-bottom: calc(0.25rem + var(--lp-ob-keyboard-inset, 0px));
+  }
+
+  .lp-ob--battles .lp-ob-battles__stack {
+    position: static;
+    z-index: auto;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding: 0.55rem 0 0;
+    padding-bottom: calc(16px + var(--lp-safe-bottom) + var(--lp-ob-keyboard-inset, 0px));
+  }
 }
 
 .lp-ob-battles__add {
