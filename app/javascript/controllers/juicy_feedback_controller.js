@@ -8,6 +8,7 @@ import {
   winSubmitHostFromForm,
   storeWinTickOrigin
 } from "lib/battle_win_feedback"
+import { enqueueTodayWin, snapshotTodayWinForm } from "lib/today_win_queue"
 import { burst, hapticSuccess, markTapBurst, prefersReducedMotion } from "lib/lp_feedback"
 
 // Click-time bounce + flat particle burst. No "+N Battle strength" float on win.
@@ -27,6 +28,10 @@ export default class extends Controller {
   play(event) {
     if (this.allowNextSubmit) {
       this.allowNextSubmit = false
+      if (this.queuesTodayBattleWin()) {
+        event.preventDefault()
+        this.queueTodayBattleWin()
+      }
       return
     }
 
@@ -76,7 +81,10 @@ export default class extends Controller {
       this.allowNextSubmit = true
       this.playing = false
       window.requestAnimationFrame(() => {
-        if (typeof this.element.requestSubmit === "function") {
+        if (this.queuesTodayBattleWin()) {
+          this.allowNextSubmit = false
+          this.queueTodayBattleWin()
+        } else if (typeof this.element.requestSubmit === "function") {
           this.element.requestSubmit()
         } else {
           this.element.submit()
@@ -107,12 +115,35 @@ export default class extends Controller {
 
   winSubmitEnd(event) {
     if (!this.deferRewardValue) return
+    if (this.queuesTodayBattleWin()) return
 
-    const rowHost = winSubmitHostFromForm(event.target)
+    this.finishWinSubmit(winSubmitHostFromForm(event.target), turboSubmitOk(event))
+  }
+
+  queuesTodayBattleWin() {
+    return this.deferRewardValue && Boolean(this.element.closest(".lp-today-v2-row"))
+  }
+
+  queueTodayBattleWin() {
+    const form = this.element
+    const rowHost = winSubmitHostFromForm(form)
+    const snapshot = snapshotTodayWinForm(form)
+    enqueueTodayWin({
+      ...snapshot,
+      onSuccess: () => this.finishWinSubmit(rowHost, true),
+      onFailure: () => this.finishWinSubmit(rowHost, false),
+      onAbort: () => {
+        lockWinSubmit(rowHost, false)
+        this.playing = false
+      }
+    })
+  }
+
+  finishWinSubmit(rowHost, ok) {
     lockWinSubmit(rowHost, false)
     this.playing = false
 
-    if (turboSubmitOk(event)) {
+    if (ok) {
       if (this.suppressReloadCelebrateValue) {
         try {
           window.sessionStorage.setItem(SUPPRESS_KEY, "1")

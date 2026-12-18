@@ -147,7 +147,7 @@ class DailyTodosFirstTipStreamTest < ActionDispatch::IntegrationTest
     post complete_daily_todo_path(@todo), as: :turbo_stream
     assert_match "first-tip-host", response.body
 
-    post complete_daily_todo_path(@todo), as: :turbo_stream
+    delete complete_daily_todo_path(@todo), as: :turbo_stream
 
     assert_response :ok
     assert_no_match %(action="replace" target="first-tip-host"), response.body

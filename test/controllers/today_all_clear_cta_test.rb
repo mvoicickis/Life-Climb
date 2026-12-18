@@ -175,7 +175,7 @@ class TodayAllClearCtaTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_match %(action="update" target="today-battlefield-all-clear-line"), response.body
 
-    post complete_daily_todo_path(@todo), as: :turbo_stream
+    delete complete_daily_todo_path(@todo), as: :turbo_stream
     assert_response :ok
     assert_match %(action="update" target="today-battlefield-end-day-host"), response.body
     assert_match %(action="update" target="today-battlefield-all-clear-line"), response.body

@@ -114,7 +114,7 @@ class DailyTodoQuantityCompleteTest < ActionDispatch::IntegrationTest
     assert_equal BigDecimal("25"), @project.reload.current_amount
     assert @todo.reload.completed?
 
-    post complete_daily_todo_path(@todo)
+    delete complete_daily_todo_path(@todo)
 
     assert_nil StrategyQuantityLog.find_by(daily_todo_id: @todo.id)
     assert_equal BigDecimal("10"), @project.reload.current_amount

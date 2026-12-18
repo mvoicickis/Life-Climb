@@ -19,7 +19,7 @@
   <div class="lp-dash-checklist__head">
     <% if row_done %>
       <%= button_to complete_daily_todo_path(todo),
-            method: :post,
+            method: :delete,
             class: "lp-dash-check is-on",
             aria: { label: "Undo #{todo.title}" } do %>
         <span aria-hidden="true"></span>
