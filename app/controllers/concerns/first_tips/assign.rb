@@ -18,6 +18,11 @@ module FirstTips
     end
 
     def assign_first_tip_for_mountain!
+      if params[:open_base].present?
+        @first_tip = nil
+        return
+      end
+
       journey = @journey || current_user.primary_focused_journey
       assign_first_tip!(
         page: :mountain,

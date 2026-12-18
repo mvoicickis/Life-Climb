@@ -74,6 +74,42 @@ class FirstTipControllerContractTest < ActiveSupport::TestCase
     assert advance
     assert_includes advance, "stageTwoReady"
     assert_includes advance, "this.dismiss()"
+    assert_includes advance, "habitAddRowReady"
+    copy_at = advance.index("habitAddCopyValue")
+    ready_at = advance.index("habitAddRowReady")
+    assert copy_at
+    assert ready_at
+    assert_operator ready_at, :<, copy_at
+  end
+
+  test "habit stage one tap acks habit and sendAck checks response.ok" do
+    capture = @source[/captureClick\(event\) \{[\s\S]*?\n  \}/m]
+    assert capture
+    assert_includes capture, "sendAck({ force: true })"
+
+    send_ack = @source[/async sendAck\([\s\S]*?\n  \}/m]
+    assert send_ack
+    assert_includes send_ack, "response.ok"
+    assert_includes send_ack, "console.warn"
+  end
+
+  test "tip repositions on scroll, resize observers, and visualViewport" do
+    assert_includes @source, "onScrollReposition"
+    assert_includes @source, "ResizeObserver"
+    assert_includes @source, "visualViewport"
+    assert_includes @source, "teardownLayoutTracking"
+    disconnect = @source[/disconnect\(\) \{[\s\S]*?\n  \}/m]
+    assert disconnect
+    assert_includes disconnect, "teardownLayoutTracking"
+  end
+
+  test "open trail sheet counts as overlay except for camp_sheet tip" do
+    idle = @source[/overlaysIdle\(\) \{[\s\S]*?\n  \}/m]
+    assert idle
+    assert_includes idle, ".lp-trail-sheet.is-open"
+    assert_includes idle, 'keyValue !== "camp_sheet"'
+    assert_includes @source, "syncShowingOverlay"
+    assert_includes @source, "watchOverlaysWhileShowing"
   end
 
   test "layer passes ack url data value" do

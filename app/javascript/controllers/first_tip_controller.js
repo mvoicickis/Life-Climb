@@ -29,6 +29,12 @@ export default class extends Controller {
     this.habitStage = this.keyValue === "habit" ? 1 : null
     this.boundReposition = this.reposition.bind(this)
     this.boundTurboRender = this.onTurboRender.bind(this)
+    this.boundScrollReposition = this.onScrollReposition.bind(this)
+    this.boundOverlaySync = this.syncShowingOverlay.bind(this)
+    this.scrollRaf = null
+    this.layoutObserver = null
+    this.observedTarget = null
+    this.showingOverlayObserver = null
 
     if (this.hasGuideTarget) {
       if (this.guideUrlValue) {
@@ -57,16 +63,89 @@ export default class extends Controller {
 
     this.element.hidden = false
     this.reposition()
-    window.addEventListener("resize", this.boundReposition)
-    window.addEventListener("orientationchange", this.boundReposition)
-    document.addEventListener("turbo:render", this.boundTurboRender)
+    this.bindLayoutTracking()
+    this.watchOverlaysWhileShowing()
+    this.syncShowingOverlay()
   }
 
   disconnect() {
     this.teardownOverlayWait()
+    this.teardownLayoutTracking()
+    this.teardownOverlayWatch()
+  }
+
+  bindLayoutTracking() {
+    window.addEventListener("resize", this.boundReposition)
+    window.addEventListener("orientationchange", this.boundReposition)
+    document.addEventListener("turbo:render", this.boundTurboRender)
+    window.addEventListener("scroll", this.boundScrollReposition, { passive: true, capture: true })
+    window.visualViewport?.addEventListener("resize", this.boundReposition)
+
+    if (typeof ResizeObserver === "function") {
+      this.layoutObserver = new ResizeObserver(this.boundReposition)
+      this.layoutObserver.observe(document.body)
+      this.observeLayoutTarget()
+    }
+  }
+
+  teardownLayoutTracking() {
     window.removeEventListener("resize", this.boundReposition)
     window.removeEventListener("orientationchange", this.boundReposition)
     document.removeEventListener("turbo:render", this.boundTurboRender)
+    window.removeEventListener("scroll", this.boundScrollReposition, { capture: true })
+    window.visualViewport?.removeEventListener("resize", this.boundReposition)
+    if (this.scrollRaf) {
+      cancelAnimationFrame(this.scrollRaf)
+      this.scrollRaf = null
+    }
+    this.layoutObserver?.disconnect()
+    this.layoutObserver = null
+    this.observedTarget = null
+  }
+
+  onScrollReposition() {
+    if (this.scrollRaf) return
+    this.scrollRaf = requestAnimationFrame(() => {
+      this.scrollRaf = null
+      this.reposition()
+    })
+  }
+
+  observeLayoutTarget() {
+    if (!this.layoutObserver || !this.targetEl) return
+    if (this.observedTarget && this.observedTarget !== this.targetEl) {
+      this.layoutObserver.unobserve(this.observedTarget)
+    }
+    this.layoutObserver.observe(this.targetEl)
+    this.observedTarget = this.targetEl
+  }
+
+  watchOverlaysWhileShowing() {
+    this.teardownOverlayWatch()
+    this.showingOverlayObserver = new MutationObserver(this.boundOverlaySync)
+    this.showingOverlayObserver.observe(document.body, {
+      attributes: true,
+      subtree: true,
+      childList: true,
+      attributeFilter: [ "class", "hidden", "open" ]
+    })
+  }
+
+  teardownOverlayWatch() {
+    this.showingOverlayObserver?.disconnect()
+    this.showingOverlayObserver = null
+  }
+
+  syncShowingOverlay() {
+    if (this.dismissed) return
+    if (!this.overlaysIdle()) {
+      this.element.hidden = true
+      return
+    }
+    if (this.element.hidden) {
+      this.reposition()
+      this.element.hidden = false
+    }
   }
 
   async onTurboRender() {
@@ -115,7 +194,7 @@ export default class extends Controller {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: [ "hidden", "open" ]
+        attributeFilter: [ "class", "hidden", "open" ]
       })
 
       requestAnimationFrame(check)
@@ -140,6 +219,7 @@ export default class extends Controller {
     if (document.querySelector(".lp-base-camp-intro:not([hidden])")) return false
     if (document.querySelector('[data-controller~="today-finale"]:not([hidden])')) return false
     if (document.querySelector('[data-controller~="streak-moment"]:not([hidden])')) return false
+    if (this.keyValue !== "camp_sheet" && document.querySelector(".lp-trail-sheet.is-open")) return false
 
     const climbDialog = document.querySelector("#climb-reward-host dialog[open]")
     if (climbDialog) return false
@@ -177,6 +257,7 @@ export default class extends Controller {
   reposition() {
     this.targetEl = this.findTarget()
     if (!this.targetEl) return
+    this.observeLayoutTarget()
 
     const rect = this.targetEl.getBoundingClientRect()
     if (rect.width < 1 && rect.height < 1) return
@@ -451,6 +532,7 @@ export default class extends Controller {
     if (hit) {
       if (this.keyValue === "habit" && this.habitStage === 1) {
         target.click()
+        void this.sendAck({ force: true })
         this.advanceHabitStage()
         return
       }
@@ -482,29 +564,41 @@ export default class extends Controller {
 
   async advanceHabitStage() {
     this.habitStage = 2
-    if (this.hasCopyTarget && this.habitAddCopyValue) {
-      this.copyTarget.innerHTML = this.habitAddCopyValue
-    }
+    this.ensureHabitsCardOpen()
 
     let stageTwoReady = false
     for (let attempt = 0; attempt < 40; attempt += 1) {
       await new Promise((resolve) => requestAnimationFrame(resolve))
-      this.targetEl = this.findTarget()
-      if (this.targetEl) {
-        const body = this.targetEl.closest(".lp-dash-anytime__body")
-        if (!body || !body.hidden) {
-          stageTwoReady = true
-          break
-        }
+      if (this.habitAddRowReady()) {
+        stageTwoReady = true
+        break
       }
     }
 
-    if (!stageTwoReady || !this.findTarget()) {
+    if (!stageTwoReady || !this.habitAddRowReady()) {
       this.dismiss()
       return
     }
 
+    if (this.hasCopyTarget && this.habitAddCopyValue) {
+      this.copyTarget.innerHTML = this.habitAddCopyValue
+    }
     this.reposition()
+  }
+
+  ensureHabitsCardOpen() {
+    const card = document.querySelector(".lp-dash-anytime")
+    if (!card || card.classList.contains("is-open")) return
+    card.querySelector("[data-today-habits-trigger]")?.click()
+  }
+
+  habitAddRowReady() {
+    this.targetEl = this.findTarget()
+    if (!this.targetEl) return false
+    const body = this.targetEl.closest(".lp-dash-anytime__body")
+    if (body?.hidden) return false
+    const rect = this.targetEl.getBoundingClientRect()
+    return rect.width >= 1 && rect.height >= 1
   }
 
   dismiss() {
@@ -549,13 +643,13 @@ export default class extends Controller {
     })
   }
 
-  async sendAck() {
+  async sendAck({ force = false } = {}) {
     if (!this.ackUrlValue || !this.keyValue) return
-    if (this.habitAckDeferred()) return
+    if (!force && this.habitAckDeferred()) return
 
     try {
       const token = document.querySelector('meta[name="csrf-token"]')?.content
-      await fetch(this.ackUrlValue, {
+      const response = await fetch(this.ackUrlValue, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -565,8 +659,11 @@ export default class extends Controller {
         body: JSON.stringify({ key: this.keyValue }),
         credentials: "same-origin"
       })
-    } catch (_err) {
-      // Dismiss either way — no toast on Mountain surfaces.
+      if (!response.ok) {
+        console.warn("first-tip ack failed", response.status)
+      }
+    } catch (err) {
+      console.warn("first-tip ack failed", err)
     }
   }
 
