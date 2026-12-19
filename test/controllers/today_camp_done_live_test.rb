@@ -36,6 +36,21 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=first-tip]", count: 0
   end
 
+  test "GET Today with camp done prompt hides duplicate add expand but keeps inline add host" do
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+    assert @todo.reload.completed?
+
+    get dashboard_path
+
+    assert_response :success
+    assert_select "#today-camp-done-host #today-camp-done-card.lp-today-camp-done", count: 1
+    assert_select "#today-battlefield-add-host .lp-today-add-battle", count: 1
+    assert_select "#today-battlefield-add-host .lp-today-add-battle__expand", count: 0
+    assert_select "#today-battlefield-add-host [data-controller~='today-add-battle']", count: 1
+    assert_select "#today-battlefield-add-host [data-today-add-battle-target='composer']", count: 1
+  end
+
   test "GET Today does not render the prompt card when the camp does not qualify" do
     get dashboard_path
 
@@ -56,6 +71,26 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
         assert_select "button.lp-today-camp-done__quiet[type=submit]", text: "Finish camp"
       end
     end
+    assert_select "turbo-stream[action=replace][target=today-battlefield-add-host]" do
+      assert_select ".lp-today-add-battle", count: 1
+      assert_select ".lp-today-add-battle__expand", count: 0
+    end
+  end
+
+  test "today add stream after camp done prompt clears the card and restores add expand" do
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+    assert @todo.reload.completed?
+
+    post today_battles_path, params: { title: "One more fight" }, as: :turbo_stream
+    assert_response :ok
+
+    assert_select "turbo-stream[action=update][target=today-camp-done-host]", count: 1
+    assert_select "#today-camp-done-card", count: 0
+    assert_select "turbo-stream[action=replace][target=today-battlefield-add-host]" do
+      assert_select ".lp-today-add-battle__expand", count: 1
+    end
+    assert_match(/One more fight/, response.body)
   end
 
   test "open battle on the same camp does not show the card" do
@@ -242,6 +277,9 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=update][target=today-camp-done-host]", count: 1
     assert_select ".lp-today-camp-done", count: 0
     assert_select "turbo-stream[action=update][target=today-finale-host]", count: 1
+    assert_select "turbo-stream[action=replace][target=today-battlefield-add-host]" do
+      assert_select ".lp-today-add-battle__expand", count: 1
+    end
   end
 
   test "uncomplete is refused for a finished-camp battle and leaves the win" do

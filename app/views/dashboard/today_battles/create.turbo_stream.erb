@@ -27,3 +27,9 @@
         health: @battlefield_health,
         journey: @journey %>
 <% end %>
+
+<%= turbo_stream.update "today-camp-done-host" do %>
+  <% if @camp_done_card %>
+    <%= render "dashboard/today_camp_done_card", camp: @camp_done_card %>
+  <% end %>
+<% end %>
