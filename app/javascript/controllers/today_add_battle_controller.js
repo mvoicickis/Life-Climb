@@ -6,6 +6,8 @@ import {
 } from "lib/today_win_queue"
 
 // Photo Today — inline add row. Collapsed label expands to field + ADD.
+const CIRCLE_WIN_LOCK_MS = 700
+
 export default class extends Controller {
   static targets = ["field", "submit", "fail", "expand", "composer"]
   static values = {
@@ -17,7 +19,11 @@ export default class extends Controller {
   connect() {
     this.saving = false
     this._onDocPointer = this.onDocPointer.bind(this)
+    this._onDocClick = this.onDocClick.bind(this)
+    this._onDocSubmit = this.onDocSubmit.bind(this)
     document.addEventListener("pointerdown", this._onDocPointer, true)
+    document.addEventListener("click", this._onDocClick, true)
+    document.addEventListener("submit", this._onDocSubmit, true)
     if (this.hasFieldTarget) {
       this.grow()
       this.sync()
@@ -26,6 +32,9 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("pointerdown", this._onDocPointer, true)
+    document.removeEventListener("click", this._onDocClick, true)
+    document.removeEventListener("submit", this._onDocSubmit, true)
+    window.clearTimeout(this._circleWinTimer)
   }
 
   expand(event) {
@@ -69,7 +78,96 @@ export default class extends Controller {
   onDocPointer(event) {
     if (!this.isOpen()) return
     if (this.element.contains(event.target)) return
+
+    const circleForm = this.openBattleCircleForm(event.target)
+    if (circleForm) {
+      // Keyboard close resizes the page and drops the later click. Win now.
+      event.preventDefault()
+      this.dismissComposerForCircleWin()
+      this.submitOpenBattleCircle(circleForm)
+      return
+    }
+
     this.collapse()
+  }
+
+  onDocClick(event) {
+    if (!this.circleWinLocked(event.target)) return
+    event.preventDefault()
+    event.stopPropagation()
+  }
+
+  onDocSubmit(event) {
+    const form = event.target
+    if (!(form instanceof HTMLFormElement)) return
+    if (form.dataset.lpCircleWinLock !== "1") return
+    // requestSubmit() has no submitter; a leftover tap click does.
+    if (!event.submitter) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+
+  dismissComposerForCircleWin() {
+    if (this.hasFieldTarget) this.fieldTarget.blur()
+    this.collapse()
+  }
+
+  openBattleCircleForm(target) {
+    if (!(target instanceof Element)) return null
+
+    const button = target.closest("button")
+    if (!button) return null
+
+    const form = button.closest("form.lp-today-v2-row__check-form")
+    if (!form) return null
+
+    const row = form.closest(".lp-today-v2-row")
+    if (!row) return null
+    if (row.dataset.undoLocked === "1") return null
+    if (row.dataset.winInFlight === "1") return null
+    if (row.classList.contains("is-struck")) return null
+    if (row.classList.contains("is-pending-won")) return null
+    if (row.classList.contains("is-won-row")) return null
+
+    const method = (
+      form.querySelector("input[name='_method']")?.value ||
+      form.getAttribute("method") ||
+      "post"
+    ).toLowerCase()
+    if (method !== "post") return null
+
+    return form
+  }
+
+  submitOpenBattleCircle(form) {
+    if (form.dataset.lpCircleWinLock === "1") return
+
+    this.lockCircleWin(form)
+    if (typeof form.requestSubmit === "function") {
+      form.requestSubmit()
+    } else {
+      form.submit()
+    }
+  }
+
+  lockCircleWin(form) {
+    form.dataset.lpCircleWinLock = "1"
+    this._circleWinForm = form
+    window.clearTimeout(this._circleWinTimer)
+    this._circleWinTimer = window.setTimeout(() => {
+      this.unlockCircleWin(form)
+    }, CIRCLE_WIN_LOCK_MS)
+  }
+
+  unlockCircleWin(form) {
+    if (form?.dataset) delete form.dataset.lpCircleWinLock
+    if (this._circleWinForm === form) this._circleWinForm = null
+  }
+
+  circleWinLocked(target) {
+    if (!(target instanceof Element)) return false
+    const form = target.closest("form.lp-today-v2-row__check-form")
+    return form?.dataset?.lpCircleWinLock === "1"
   }
 
   isOpen() {
