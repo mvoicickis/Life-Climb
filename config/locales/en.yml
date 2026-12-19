@@ -105,7 +105,7 @@ en:
       add_another_battle: "Add another battle"
       add_battle:
         placeholder: "Battle for today"
-        placeholder_all_clear: "Add another battle"
+        placeholder_all_clear: "Battle for today"
         submit: "ADD"
         expand: "+ Add a battle"
         aria: "New battle"
@@ -2209,7 +2209,7 @@ en:
       - "Edit chapter 4."
       - "Send it to the editor."
     battles_today_kicker: "WHAT CAN YOU DO TODAY?"
-    battles_add_placeholder: "Add a task for today..."
+    battles_add_placeholder: "Battle for today"
     battles_add_button: "Add battle"
     battles_done: "Done planning"
     battles_list_label: "Battles you added"

@@ -70,6 +70,7 @@ module Dashboard
       assign_battlefield_prompt!
       assign_end_of_day!
       @battlefield_day_ended = Today::BattlefieldDay.ended?(session)
+      assign_today_camp_done_prompt!
 
       respond_to do |format|
         format.turbo_stream { render :create, status: :ok }
