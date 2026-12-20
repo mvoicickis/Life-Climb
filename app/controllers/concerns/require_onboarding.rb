@@ -52,7 +52,15 @@ module RequireOnboarding
     %w[
       dashboard
       quick_battles
+      today_battles
       today_commitments
+      today_end_days
+      plan_tomorrow_battles
+      eod_acknowledges
+      cheer_seens
+      today_missions
+      streak_commitments
+      day_shield_tips
       battle_completions
       completions
       daily_logs
@@ -92,6 +100,7 @@ module RequireOnboarding
       progress
       push_offers
       focus
+      focuses
       worlds
       pages
       finished_products

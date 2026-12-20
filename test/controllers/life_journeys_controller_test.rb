@@ -94,6 +94,34 @@ class LifeJourneysControllerTest < ActionDispatch::IntegrationTest
     assert_select ".lp-rpg-scenic", count: 0
   end
 
+  test "first today add after new goal camps step succeeds before hierarchy ready" do
+    post life_journeys_path(step: "goal"), params: {
+      ring: "family_friends",
+      onboarding: { goal: "Fresh peak" }
+    }
+    assert_redirected_to new_life_journey_path(step: "camps")
+
+    post life_journeys_path(step: "camps"), params: {
+      ring: "family_friends",
+      onboarding: { camp_titles: [ "Camp one" ] }
+    }
+
+    journey = @user.life_journeys.order(:id).last
+    assert_redirected_to life_journey_path(journey)
+    assert_equal 0, StrategyGoal.where(life_journey_id: journey.id, horizon: "day").count
+    refute Strategy::HierarchyReady.call(user: @user.reload)
+
+    get dashboard_path
+    assert_response :success
+
+    assert_difference -> { @user.strategy_goals.where(horizon: "day").count }, 1 do
+      post today_battles_path, params: { title: "Test" }, as: :turbo_stream
+    end
+    assert_response :ok
+    refute response.redirect?, "add battle must not redirect to Mountain"
+    assert_includes response.body, "today-battlefield-body"
+  end
+
   test "empty name stays on step one and creates nothing" do
     assert_no_difference -> { @user.life_journeys.count } do
       post life_journeys_path(step: "goal"), params: {

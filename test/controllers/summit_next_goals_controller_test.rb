@@ -45,6 +45,33 @@ class SummitNextGoalsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "completed", @journey.reload.status
   end
 
+  test "first today add after summit next goal succeeds before hierarchy ready" do
+    patch summit_next_goal_path(step: "goal"),
+          params: { onboarding: { goal: "Premium app" } }
+    assert_redirected_to summit_next_goal_path(step: "camps")
+
+    patch summit_next_goal_path(step: "camps"),
+          params: { onboarding: { camp_titles: [ "Version 4", "Version 5" ] } }
+    assert_redirected_to life_journey_path(@user.life_journeys.active.order(:id).last)
+
+    new_journey = @user.life_journeys.active.order(:id).last
+    camps = StrategyGoal.where(life_journey_id: new_journey.id, horizon: "project").not_holding
+    assert camps.any?, "new mountain should have camps"
+    assert_equal 0, StrategyGoal.where(life_journey_id: new_journey.id, horizon: "day").count
+    refute Strategy::HierarchyReady.call(user: @user.reload)
+
+    get dashboard_path
+    assert_response :success
+
+    assert_difference -> { @user.strategy_goals.where(horizon: "day").count }, 1 do
+      post today_battles_path, params: { title: "Test" }, as: :turbo_stream
+    end
+    assert_response :ok
+    refute response.redirect?, "add battle must not redirect to Mountain"
+    assert_includes response.body, "today-battlefield-body"
+    assert Strategy::HierarchyReady.call(user: @user.reload)
+  end
+
   test "discards draft when journey id mismatches" do
     get summit_next_goal_path
     session[:summit_next_goal] = {
