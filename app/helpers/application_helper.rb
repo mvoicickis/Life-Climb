@@ -58,6 +58,16 @@ module ApplicationHelper
     user.avatar_image.presence || user.character_image.presence || "avatars/bird.webp"
   end
 
+  # Today top-card bubble only — painted You avatars, never cartoon companions.
+  def today_bubble_avatar_path(user)
+    return "avatars/bird.webp" if user.blank?
+
+    image = user.avatar_image.presence
+    return image if image.present?
+
+    "avatars/#{today_bubble_avatar_key_for_character(user.character)}.webp"
+  end
+
   # Camp pill colors for Today V2 battlefield rows.
   def battlefield_camp_style(project)
     hex = if project&.trail_accent_hex.present?
@@ -412,10 +422,113 @@ module ApplicationHelper
     I18n.t(key, name: name)
   end
 
+  # Today top-card speech bubble — uses controller assigns only (no extra queries).
+  def today_bubble_greeting(user, plan:, trail:, camp_done_card:, battlefield_health:, stream_celebrate: false, summit: nil)
+    name = user.display_name
+    summit_reached =
+      if summit.nil?
+        plan.present? && mountain_trail_summit_reached?(plan: plan)
+      else
+        summit
+      end
+
+    if summit_reached
+      return {
+        hi: I18n.t("dash.today_bar.bubble_summit_hi"),
+        sub: I18n.t("dash.today_bar.bubble_summit_sub")
+      }
+    end
+
+    if camp_done_card.present?
+      return {
+        hi: I18n.t("dash.today_bar.bubble_camp_done_hi", name: name),
+        sub: I18n.t("dash.today_bar.bubble_camp_done_sub")
+      }
+    end
+
+    if stream_celebrate
+      next_title = trail&.next_node&.title.presence
+      sub =
+        if next_title
+          I18n.t("dash.today_bar.bubble_win_sub_camp", camp: next_title)
+        else
+          I18n.t("dash.today_bar.bubble_win_sub_top")
+        end
+      return {
+        hi: I18n.t("dash.today_bar.bubble_win_hi", name: name),
+        sub: sub
+      }
+    end
+
+    greeting = today_time_greeting_phrase(user)
+    evening = today_evening_hour?(user)
+    health = battlefield_health
+
+    if health&.empty?
+      return {
+        hi: I18n.t("dash.today_bar.bubble_named_hi", greeting: greeting, name: name),
+        sub: I18n.t("dash.today_bar.bubble_empty_sub")
+      }
+    end
+
+    if health&.all_clear?
+      if evening
+        return {
+          hi: I18n.t("dash.today_bar.bubble_evening_all_hi", name: name),
+          sub: I18n.t("dash.today_bar.bubble_evening_all_sub")
+        }
+      end
+
+      return {
+        hi: I18n.t("dash.today_bar.bubble_all_won_hi", name: name),
+        sub: I18n.t("dash.today_bar.bubble_all_won_sub")
+      }
+    end
+
+    if health&.done_count.to_i.zero?
+      return {
+        hi: I18n.t("dash.today_bar.bubble_named_hi", greeting: greeting, name: name),
+        sub: I18n.t("dash.today_bar.bubble_first_battle_sub")
+      }
+    end
+
+    {
+      hi: I18n.t("dash.today_bar.bubble_named_hi", greeting: greeting, name: name),
+      sub: I18n.t("dash.today_bar.bubble_keep_climbing_sub")
+    }
+  end
+
+  def today_time_greeting_phrase(user)
+    zone = Time.find_zone!(Battles::WinsOnLocalDate.time_zone_for(user))
+    hour = Time.current.in_time_zone(zone).hour
+    case hour
+    when 5..11 then I18n.t("dash.today_bar.time_morning")
+    when 12..16 then I18n.t("dash.today_bar.time_afternoon")
+    else I18n.t("dash.today_bar.time_evening")
+    end
+  end
+
+  def today_evening_hour?(user)
+    zone = Time.find_zone!(Battles::WinsOnLocalDate.time_zone_for(user))
+    hour = Time.current.in_time_zone(zone).hour
+    !(5..16).cover?(hour)
+  end
+
   def today_local_date_label(user)
     zone = Time.find_zone!(Battles::WinsOnLocalDate.time_zone_for(user))
     Time.current.in_time_zone(zone).to_date.strftime("%A, %-d %b")
   end
+
+  def today_bubble_avatar_key_for_character(character)
+    case character.to_s
+    when "birdie" then "bird"
+    when "bear" then "bear"
+    when "fox" then "fox"
+    when "raven" then "wolf"
+    else "bird"
+    end
+  end
+  private :today_bubble_avatar_key_for_character
 
   def home_grid_style(count)
     cols = case count

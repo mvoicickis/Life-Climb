@@ -206,7 +206,220 @@ class TodayTopCardTest < ActionDispatch::IntegrationTest
     assert_select ".lp-today-top-card__tile-icon--camps .lp-icon", count: 1
   end
 
+  test "bubble summit after reaching the top" do
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+    post strategy_goal_manual_completion_path(@camp, from: "today"), as: :turbo_stream
+    assert_response :ok
+
+    get dashboard_path
+    assert_response :success
+    assert_top_bubble!(
+      hi: I18n.t("dash.today_bar.bubble_summit_hi"),
+      sub: I18n.t("dash.today_bar.bubble_summit_sub")
+    )
+  end
+
+  test "bubble camp done when the camp can be finished" do
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+
+    get dashboard_path
+    assert_response :success
+    assert_top_bubble!(
+      hi: I18n.t("dash.today_bar.bubble_camp_done_hi", name: @user.display_name),
+      sub: I18n.t("dash.today_bar.bubble_camp_done_sub")
+    )
+  end
+
+  test "win stream bubble shows nice win toward next camp" do
+    add_todays_battle!(user: @user, project: @camp, journey: @journey, title: "Fight two")
+    @plan.children.create!(
+      user: @user,
+      life_area: @journey.life_area,
+      life_journey: @journey,
+      horizon: "project",
+      title: "Race day",
+      position: 1
+    )
+
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+    assert_top_bubble!(
+      hi: I18n.t("dash.today_bar.bubble_win_hi", name: @user.display_name),
+      sub: I18n.t("dash.today_bar.bubble_win_sub_camp", camp: "Race day")
+    )
+  end
+
+  test "undo stream does not show nice win bubble" do
+    add_todays_battle!(user: @user, project: @camp, journey: @journey, title: "Fight two")
+    @plan.children.create!(
+      user: @user,
+      life_area: @journey.life_area,
+      life_journey: @journey,
+      horizon: "project",
+      title: "Race day",
+      position: 1
+    )
+
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+    delete complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+
+    refute_includes response.body, I18n.t("dash.today_bar.bubble_win_hi", name: @user.display_name)
+    assert_top_bubble!(
+      hi: I18n.t("dash.today_bar.bubble_named_hi",
+                 greeting: today_greeting_phrase_for_test,
+                 name: @user.display_name),
+      sub: I18n.t("dash.today_bar.bubble_first_battle_sub")
+    )
+  end
+
+  test "bubble invites add battle when today list is empty" do
+    area = @journey.life_area
+    @user.strategy_goals.where(life_area_id: area.id, horizon: "day", scheduled_on: Date.current).destroy_all
+    @user.daily_todos.for_day(Date.current).destroy_all
+
+    get dashboard_path
+    assert_response :success
+    assert_top_bubble!(
+      hi: I18n.t("dash.today_bar.bubble_named_hi",
+                 greeting: today_greeting_phrase_for_test,
+                 name: @user.display_name),
+      sub: I18n.t("dash.today_bar.bubble_empty_sub")
+    )
+  end
+
+  test "bubble evening rest when all battles won" do
+    add_todays_battle!(user: @user, project: @camp, journey: @journey, title: "Fight two")
+    todo_two = @user.daily_todos.for_day(Date.current).find_by!(title: "Fight two")
+    @camp.children.create!(
+      user: @user,
+      life_area: @journey.life_area,
+      life_journey: @journey,
+      horizon: "day",
+      title: "Later fight",
+      scheduled_on: Date.current + 1,
+      position: 2
+    )
+
+    zone = Time.find_zone!(Battles::WinsOnLocalDate.time_zone_for(@user))
+    travel_to zone.now.change(hour: 20, min: 0) do
+      post complete_daily_todo_path(@todo), as: :turbo_stream
+      assert_response :ok
+      post complete_daily_todo_path(todo_two), as: :turbo_stream
+      assert_response :ok
+
+      get dashboard_path
+      assert_response :success
+      assert_top_bubble!(
+        hi: I18n.t("dash.today_bar.bubble_evening_all_hi", name: @user.display_name),
+        sub: I18n.t("dash.today_bar.bubble_evening_all_sub")
+      )
+    end
+  end
+
+  test "bubble celebrates all battles won during the day" do
+    add_todays_battle!(user: @user, project: @camp, journey: @journey, title: "Fight two")
+    todo_two = @user.daily_todos.for_day(Date.current).find_by!(title: "Fight two")
+    @camp.children.create!(
+      user: @user,
+      life_area: @journey.life_area,
+      life_journey: @journey,
+      horizon: "day",
+      title: "Later fight",
+      scheduled_on: Date.current + 1,
+      position: 2
+    )
+
+    zone = Time.find_zone!(Battles::WinsOnLocalDate.time_zone_for(@user))
+    travel_to zone.now.change(hour: 10, min: 0) do
+      post complete_daily_todo_path(@todo), as: :turbo_stream
+      assert_response :ok
+      post complete_daily_todo_path(todo_two), as: :turbo_stream
+      assert_response :ok
+
+      get dashboard_path
+      assert_response :success
+      assert_top_bubble!(
+        hi: I18n.t("dash.today_bar.bubble_all_won_hi", name: @user.display_name),
+        sub: I18n.t("dash.today_bar.bubble_all_won_sub")
+      )
+    end
+  end
+
+  test "bubble ready for first battle when none won yet" do
+    get dashboard_path
+    assert_response :success
+    assert_top_bubble!(
+      hi: I18n.t("dash.today_bar.bubble_named_hi",
+                 greeting: today_greeting_phrase_for_test,
+                 name: @user.display_name),
+      sub: I18n.t("dash.today_bar.bubble_first_battle_sub")
+    )
+  end
+
+  test "bubble keep climbing after some wins" do
+    add_todays_battle!(user: @user, project: @camp, journey: @journey, title: "Fight two")
+
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+
+    get dashboard_path
+    assert_response :success
+    assert_top_bubble!(
+      hi: I18n.t("dash.today_bar.bubble_named_hi",
+                 greeting: today_greeting_phrase_for_test,
+                 name: @user.display_name),
+      sub: I18n.t("dash.today_bar.bubble_keep_climbing_sub")
+    )
+  end
+
+  test "spirit animal shows once on Today" do
+    get dashboard_path
+    assert_response :success
+    assert_select ".lp-today-top__animal-img", count: 1
+    assert_select ".lp-today-ready__animal", count: 0
+  end
+
+  test "bubble avatar uses painted avatars when only companion character is set" do
+    @user.update!(avatar_key: nil, character: "fox")
+
+    get dashboard_path
+    assert_response :success
+    assert_select "#today-top-card img.lp-today-top__animal-img[src*='avatars/fox']", count: 1
+    assert_select "#today-top-card img[src*='characters/']", count: 0
+    assert_select "#today-top-card img[src*='avatars/']", count: 1
+  end
+
+  test "bubble avatar defaults to bird webp when no animal is chosen" do
+    @user.update!(avatar_key: nil, character: nil)
+
+    get dashboard_path
+    assert_response :success
+    assert_select "#today-top-card img.lp-today-top__animal-img[src*='avatars/bird']", count: 1
+    assert_select "#today-top-card img[src*='characters/']", count: 0
+    assert_select "#today-top-card img[src*='avatars/']", count: 1
+  end
+
   private
+
+  def assert_top_bubble!(hi:, sub:)
+    assert_select "#today-top-bar .lp-today-top__hi", text: hi, count: 1
+    assert_select "#today-top-bar .lp-today-top__sub", text: sub, count: 1
+  end
+
+  def today_greeting_phrase_for_test
+    hour = Time.current.hour
+    key =
+      case hour
+      when 5..11 then "dash.today_bar.time_morning"
+      when 12..16 then "dash.today_bar.time_afternoon"
+      else "dash.today_bar.time_evening"
+      end
+    I18n.t(key)
+  end
 
   def ring_circumference
     (2 * Math::PI * RING_RADIUS).round(3)

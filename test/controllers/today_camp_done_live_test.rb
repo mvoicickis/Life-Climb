@@ -62,6 +62,7 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#today-camp-done-host #today-camp-done-card", count: 1
     assert_select ".lp-today-ready", count: 1
+    assert_select ".lp-today-ready__animal", count: 0
     assert_select ".lp-today-ready__title", text: I18n.t("dash.battlefield.ready_title")
     assert_select "#today-battlefield-add-host .lp-today-add-battle.is-empty-attract", count: 1
     assert_select "#today-battlefield-add-host .lp-today-add-battle__expand", count: 0
