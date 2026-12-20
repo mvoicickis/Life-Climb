@@ -3652,6 +3652,9 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
 .lp-dash.is-today-v2.is-today-photo .lp-today-add-battle__expand[hidden] {
   display: none !important;
 }
+.lp-dash.is-today-v2.is-today-photo .lp-today-add-battle__row[hidden] {
+  display: none !important;
+}
 .lp-dash.is-today-v2.is-today-photo .lp-today-add-battle__row {
   display: flex;
   gap: 8px;

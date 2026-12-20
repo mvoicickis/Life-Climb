@@ -6,6 +6,16 @@ class TodayAddBattleContractTest < ActiveSupport::TestCase
   setup do
     @js = Rails.root.join("app/javascript/controllers/today_add_battle_controller.js").read
     @queue = Rails.root.join("app/javascript/lib/today_win_queue.js").read
+    @css = Rails.root.join("app/assets/stylesheets/today_v2.css").read
+  end
+
+  test "hidden composer row is not shown over flex layout" do
+    assert_includes @css,
+                     ".lp-dash.is-today-v2.is-today-photo .lp-today-add-battle__row[hidden]"
+    assert_match(
+      /\.lp-dash\.is-today-v2\.is-today-photo \.lp-today-add-battle__row\[hidden\][^{]*\{\s*display:\s*none !important;/m,
+      @css
+    )
   end
 
   test "add battle posts through the today win queue" do

@@ -51,6 +51,24 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_select "#today-battlefield-add-host [data-today-add-battle-target='composer']", count: 1
   end
 
+  test "GET Today empty day after camp one-shots were won earlier keeps ready state and hides composer" do
+    @battle.update!(completed_at: 1.day.ago)
+    @todo.destroy!
+    @user.daily_todos.for_day(Date.current).destroy_all
+
+    get dashboard_path
+
+    assert_response :success
+    assert_select "#today-camp-done-host #today-camp-done-card", count: 1
+    assert_select ".lp-today-ready", count: 1
+    assert_select ".lp-today-ready__title", text: I18n.t("dash.battlefield.ready_title")
+    assert_select "#today-battlefield-add-host .lp-today-add-battle.is-empty-attract", count: 1
+    assert_select "#today-battlefield-add-host .lp-today-add-battle__expand", count: 0
+    assert_select "#today-battlefield-add-host [data-controller~='today-add-battle']", count: 1
+    assert_select "#today-battlefield-add-host [data-today-add-battle-target='composer'][hidden]", count: 1
+    assert_select "#today-battlefield-add-host .lp-today-add-battle__row.is-open", count: 0
+  end
+
   test "GET Today does not render the prompt card when the camp does not qualify" do
     get dashboard_path
 
