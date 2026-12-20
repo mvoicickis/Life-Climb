@@ -34,20 +34,29 @@ class TodayCheerBarTest < ActionDispatch::IntegrationTest
     travel_to Time.find_zone!(@zone).local(2026, 11, 19, 8, 0, 0) do
       get dashboard_path
       assert_response :success
-      assert_select "#today-top-bar .lp-today-top__hi", text: "Good morning, Mareks"
+      assert_select "#today-top-bar .lp-today-top__hi",
+                    text: I18n.t("dash.today_bar.bubble_named_hi",
+                                 greeting: I18n.t("dash.today_bar.time_morning"),
+                                 name: "Mareks")
       assert_select "#today-top-bar .lp-today-top__greet .lp-today-top__date", count: 0
     end
 
     travel_to Time.find_zone!(@zone).local(2026, 11, 19, 14, 0, 0) do
       get dashboard_path
       assert_response :success
-      assert_select "#today-top-bar .lp-today-top__hi", text: "Good afternoon, Mareks"
+      assert_select "#today-top-bar .lp-today-top__hi",
+                    text: I18n.t("dash.today_bar.bubble_named_hi",
+                                 greeting: I18n.t("dash.today_bar.time_afternoon"),
+                                 name: "Mareks")
     end
 
     travel_to Time.find_zone!(@zone).local(2026, 11, 19, 20, 0, 0) do
       get dashboard_path
       assert_response :success
-      assert_select "#today-top-bar .lp-today-top__hi", text: "Good evening, Mareks"
+      assert_select "#today-top-bar .lp-today-top__hi",
+                    text: I18n.t("dash.today_bar.bubble_named_hi",
+                                 greeting: I18n.t("dash.today_bar.time_evening"),
+                                 name: "Mareks")
     end
   end
 

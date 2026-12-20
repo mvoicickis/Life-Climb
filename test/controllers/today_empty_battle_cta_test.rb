@@ -104,6 +104,7 @@ class TodayEmptyBattleCtaControllerTest < ActionDispatch::IntegrationTest
     assert_select "#today-battlefield-add-host .lp-today-add-battle__row.is-open", count: 1
     assert_select "#today-battlefield-add-host [data-today-add-battle-target='composer']:not([hidden])", count: 1
     assert_select ".lp-today-ready", count: 1
+    assert_select ".lp-today-ready__animal", count: 0
     assert_select ".lp-today-ready__title", text: I18n.t("dash.battlefield.ready_title")
     assert_select ".lp-today-empty-cta__pill", count: 0
     assert_select "#today-camp-done-host .lp-today-camp-done", count: 0

@@ -125,7 +125,7 @@ class TodayPageTest < ActionDispatch::IntegrationTest
 
     assert_select "#today-top-card", count: 1
     assert_select "#today-top-bar.lp-today-top", count: 1
-    assert_select "#today-top-card .lp-today-top__avatar", count: 0
+    assert_select "#today-top-card .lp-today-top__animal-img", count: 1
     assert_select "#today-top-bar .lp-today-top__hi", text: /Alex Climber/
     assert_select "#today-top-card .lp-today-top-card__title", text: "Goal"
     assert_select "#today-top-card .lp-today-top-card__status", text: /Camp 1 of 1/

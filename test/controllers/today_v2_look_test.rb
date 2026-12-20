@@ -22,7 +22,7 @@ class TodayV2LookTest < ActionDispatch::IntegrationTest
     assert_select ".lp-today-group-card", minimum: 1
     assert_select "#today-top-card", count: 1
     assert_select "#today-top-bar.lp-today-top", count: 1
-    assert_select "#today-top-card .lp-today-top__avatar", count: 0
+    assert_select "#today-top-card .lp-today-top__animal-img", count: 1
     assert_select "#today-top-bar .lp-today-top__hi", minimum: 1
     assert_select "#today-top-bar .lp-today-top__greet .lp-today-top__date", count: 0
     assert_select "#today-top-card .lp-today-top-card__goal", count: 1

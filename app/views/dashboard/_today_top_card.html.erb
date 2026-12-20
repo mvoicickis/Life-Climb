@@ -42,6 +42,16 @@
     else
       0
     end
+  stream_celebrate = defined?(@stream_celebrate) && @stream_celebrate
+  bubble = today_bubble_greeting(
+    current_user,
+    plan: plan,
+    trail: trail,
+    camp_done_card: @camp_done_card,
+    battlefield_health: @battlefield_health,
+    stream_celebrate: stream_celebrate,
+    summit: summit
+  )
 %>
 <div class="lp-today-top-card"
      id="today-top-card"
@@ -56,8 +66,17 @@
           <% end %>>
     <div class="lp-today-top__stage">
       <div class="lp-today-top__greet" data-today-top-bar-target="greet">
-        <div class="lp-today-top__copy">
-          <p class="lp-today-top__hi"><%= today_greeting_for(current_user) %></p>
+        <span class="lp-today-top__animal" aria-hidden="true">
+          <%= image_tag today_bubble_avatar_path(current_user),
+                class: "lp-today-top__animal-img",
+                alt: "",
+                width: 48,
+                height: 48,
+                decoding: "async" %>
+        </span>
+        <div class="lp-today-top__bubble">
+          <p class="lp-today-top__hi"><%= bubble[:hi] %></p>
+          <p class="lp-today-top__sub"><%= bubble[:sub] %></p>
         </div>
       </div>
       <div class="lp-today-top__cheer" data-today-top-bar-target="cheer" aria-live="polite">
