@@ -24,7 +24,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     get dashboard_path
-    assert_redirected_to new_session_path
+    assert_redirected_to root_path
   end
 
   test "destroy with wrong password keeps user and shows error in sheet only" do

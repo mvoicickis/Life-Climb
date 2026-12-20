@@ -10,6 +10,17 @@ class DashboardController < ApplicationController
 
   private
 
+  # Signed-out Today is the Play app start URL. Send them to landing first,
+  # and keep ?distribution=play so the Play cookie path stays the same as /.
+  def request_authentication
+    if request.get? && request.format.html?
+      redirect_to(params[:distribution] == "play" ? root_path(distribution: "play") : root_path)
+      return
+    end
+
+    super
+  end
+
   # Old accounts still on planning_version 1 get the Life Tree Home.
   # Product is one-mountain v2 everywhere — graduate them on visit.
   def promote_legacy_tree_users!
