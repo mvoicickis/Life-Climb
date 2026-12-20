@@ -196,20 +196,11 @@ async function runSave(q, { keepalive, applyStream }) {
       if (applyStream && q.localTotal === savedTotal) {
         await applyTurboStreamFromResponse(response)
       }
-      if (q.localTotal !== savedTotal) {
-        q.inFlight = false
-        q.inFlightTotal = null
-        emit(q)
-        flushQueue(q, { keepalive: false, applyStream: true })
-        return
-      }
     } else if (!keepalive) {
-      q.localTotal = q.confirmedTotal
       q.failed = true
     }
   } catch (_err) {
     if (!keepalive) {
-      q.localTotal = q.confirmedTotal
       q.failed = true
     }
   } finally {
