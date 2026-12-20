@@ -5,6 +5,7 @@
 <% camp_done_prompt = @camp_done_card.present? %>
 <% all_clear = health.all_clear? %>
 <% empty_attract = health.empty? && !all_clear %>
+<% composer_open = empty_attract && !camp_done_prompt %>
 <% pressable_action = "pointerdown->pressable#press pointerup->pressable#release pointercancel->pressable#release pointerleave->pressable#release" %>
 <% pressable_data = { controller: "pressable", action: pressable_action } %>
 <% placeholder =
@@ -31,8 +32,8 @@
           <%= t("dash.battlefield.add_battle.expand") %>
         </button>
       <% end %>
-      <div class="lp-today-add-battle__row<%= " is-open" if empty_attract %>"
-           <%= "hidden" unless empty_attract %>
+      <div class="lp-today-add-battle__row<%= " is-open" if composer_open %>"
+           <%= "hidden" unless composer_open %>
            data-today-add-battle-target="composer">
         <textarea class="lp-today-add-battle__field"
                   rows="1"
