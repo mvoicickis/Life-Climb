@@ -35,7 +35,7 @@ class TodayCheerBarTest < ActionDispatch::IntegrationTest
       get dashboard_path
       assert_response :success
       assert_select "#today-top-bar .lp-today-top__hi", text: "Good morning, Mareks"
-      assert_select "#today-top-bar .lp-today-top__date", text: "Thursday, 19 Nov"
+      assert_select "#today-top-bar .lp-today-top__greet .lp-today-top__date", count: 0
     end
 
     travel_to Time.find_zone!(@zone).local(2026, 11, 19, 14, 0, 0) do

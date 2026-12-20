@@ -63,6 +63,21 @@ en:
       greeting_evening: "Good evening, %{name}"
       cheered: "%{name} cheered you"
       just_now: "just now"
+    today_top_card:
+      open_mountain: "Open my mountain"
+      camp_climbing: "Camp %{current} of %{total} · Next: %{next}"
+      camp_done: "Camp %{current} done · Finish it to move up"
+      reached_top: "You reached the top!"
+      the_top: "the top"
+      days_climbed:
+        one: "day climbed"
+        other: "days climbed"
+      battles_won:
+        one: "battle won"
+        other: "battles won"
+      camps_finished:
+        one: "camp finished"
+        other: "camps finished"
     battlefield:
       progress_label: "Battles done"
       goal_card:

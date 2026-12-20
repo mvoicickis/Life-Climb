@@ -44,7 +44,7 @@ class ClimbRewardFlowTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_select "#climb-reward", count: 0
-    assert_select ".lp-today-v2-header", count: 1
+    assert_select "#today-top-card", count: 1
     assert_select ".lp-today-v2-field", count: 1
     assert_match(/data-battle-day-celebrate-value="true"/, response.body)
     assert_match(/data-battle-day-ap-gained-value="#{ap}"/, response.body)

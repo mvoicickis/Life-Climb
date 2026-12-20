@@ -11,7 +11,7 @@ class TodayMomentsContractTest < ActiveSupport::TestCase
     @sound = Rails.root.join("app/javascript/lib/lp_sound.js").read
     @layout = Rails.root.join("app/views/layouts/application.html.erb").read
     @show = Rails.root.join("app/views/dashboard/show_v2.html.erb").read
-    @header = Rails.root.join("app/views/dashboard/_dash_battlefield_header.html.erb").read
+    @header = Rails.root.join("app/views/dashboard/_today_top_card.html.erb").read
     @body = Rails.root.join("app/views/dashboard/_dash_battlefield_body.html.erb").read
     @streak_erb = Rails.root.join("app/views/dashboard/_streak_moment.html.erb").read
     @schema = Rails.root.join("db/schema.rb").read
@@ -104,7 +104,7 @@ class TodayMomentsContractTest < ActiveSupport::TestCase
   test "empty ready state and plus-one goal bar target exist" do
     assert_includes @body, "lp-today-ready"
     assert_includes @body, "ready_title"
-    assert_includes @header, "data-today-goal-bar"
+    assert_includes @header, "lp-today-top-card__goal"
   end
 
   test "sound fallbacks without files and reduced motion short-circuit" do

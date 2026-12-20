@@ -17,7 +17,8 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     get dashboard_path
 
     assert_response :success
-    assert_select "#today-battlefield-header + #today-camp-done-host", count: 1
+    assert_select "#today-camp-done-host", count: 1
+    assert_select "#today-top-card", count: 1
     assert_select "#today-camp-done-host .lp-today-camp-done", count: 0
   end
 
@@ -234,8 +235,9 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert @camp.reload.manually_completed?
     assert_today_finished_next_card(next_camp: sibling)
-    assert_select "turbo-stream[action=replace][target=today-battlefield-header]" do
-      assert_select "#today-battlefield-header .lp-today-goal-camp", text: sibling.title
+    assert_select "turbo-stream[action=replace][target=today-top-card]" do
+      assert_select "#today-top-card .lp-today-top-card__status",
+                    text: I18n.t("dash.today_top_card.camp_climbing", current: 2, total: 2, next: I18n.t("dash.today_top_card.the_top"))
     end
     refute_match "today-battlefield-won-shell", response.body
     refute_match "first-tip-host", response.body
@@ -257,8 +259,9 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
       end
     end
     refute_match I18n.t("dash.camp_done_preview.plan_next", camp: sibling.title), response.body
-    assert_select "turbo-stream[action=replace][target=today-battlefield-header]" do
-      assert_select "#today-battlefield-header .lp-today-goal-camp", text: @camp.title
+    assert_select "turbo-stream[action=replace][target=today-top-card]" do
+      assert_select "#today-top-card .lp-today-top-card__status",
+                    text: I18n.t("dash.today_top_card.camp_done", current: 1)
     end
     refute_match "today-battlefield-won-shell", response.body
     refute_match "first-tip-host", response.body
@@ -280,7 +283,10 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
         assert_select ".lp-today-camp-done__kicker", text: I18n.t("strategy.rpg.trail.finish_camp_card.finished"), count: 0
       end
     end
-    refute_match "today-battlefield-header", response.body
+    assert_select "turbo-stream[action=replace][target=today-top-card]" do
+      assert_select "#today-top-card .lp-today-top-card__status",
+                    text: I18n.t("dash.today_top_card.reached_top")
+    end
     refute_match I18n.t("dash.camp_done_preview.plan_next", camp: I18n.t("dash.camp_done_preview.next_placeholder")), response.body
   end
 

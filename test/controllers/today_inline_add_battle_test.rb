@@ -38,10 +38,10 @@ class TodayInlineAddBattleTest < ActionDispatch::IntegrationTest
 
     assert_includes response.body, "today-battlefield-body"
     assert_includes response.body, "today-battlefield-count"
-    assert_includes response.body, "today-battlefield-header"
+    assert_includes response.body, "today-top-card"
     assert_includes response.body, "today-battlefield-add-host"
     assert_match(/Call the bank/, response.body)
-    assert_match(/aria-label="Today(&#39;|')s battles"/, response.body)
+    assert_match(/lp-today-top-card__status/, response.body)
   end
 
   test "blank title is rejected" do
@@ -91,8 +91,8 @@ class TodayInlineAddBattleTest < ActionDispatch::IntegrationTest
     assert_response :ok
 
     assert_includes response.body, "today-battlefield-count"
-    assert_includes response.body, "today-battlefield-header"
-    assert_match(/--lp-fill:/, response.body)
+    assert_includes response.body, "today-top-card"
+    assert_match(/lp-today-top-card__status/, response.body)
 
     camp_after = Today::CampProgress.call(
       user: @user, journey: @journey, goal: Goals::Current.goal_for(user: @user, journey: @journey)

@@ -35,7 +35,7 @@ class TodayOvershootBonusTest < ActionDispatch::IntegrationTest
 
     assert_select ".lp-dash-hero[data-day-overshoot='true']", count: 0
     assert_select ".lp-dash-overshoot", count: 0
-    assert_select ".lp-today-v2-header", count: 1
+    assert_select "#today-top-card", count: 1
   end
 
   test "logging past 100 on Today awards bonus without hero overshoot UI" do
@@ -51,7 +51,7 @@ class TodayOvershootBonusTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_select ".lp-dash-hero[data-day-overshoot='true']", count: 0
-    assert_select ".lp-today-v2-header", count: 1
+    assert_select "#today-top-card", count: 1
   end
 
   test "Today V2 header renders without overshoot hero flag when at or below 100" do
@@ -59,7 +59,7 @@ class TodayOvershootBonusTest < ActionDispatch::IntegrationTest
          params: { mode: "add", return_to: "today", daily_log: { amount: "100" } }
     follow_redirect!
     assert_response :success
-    assert_select ".lp-today-v2-header", count: 1
+    assert_select "#today-top-card", count: 1
     assert_select ".lp-dash-hero[data-day-overshoot='true']", count: 0
   end
 

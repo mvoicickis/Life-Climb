@@ -24,7 +24,7 @@ class DailyBattlePlanTest < ActionDispatch::IntegrationTest
     assert_select ".lp-dash-cta", count: 0
     assert_select "form[action=?]", battle_completion_path, count: 0
     assert_select "#today-dash-nav .lp-dash-nav.is-v4", count: 1
-    assert_select ".lp-today-v2-header", count: 1
+    assert_select "#today-top-card", count: 1
     assert_select ".lp-today-v2-field", count: 1
     assert_select ".lp-dash-project", count: 0
     assert_no_match(/Life Tree|Open Life/i, response.body)
@@ -50,7 +50,7 @@ class DailyBattlePlanTest < ActionDispatch::IntegrationTest
 
     get dashboard_path
     assert_response :success
-    assert_select ".lp-today-v2-header", count: 1
+    assert_select "#today-top-card", count: 1
     assert_select ".lp-dash-hero__segs", count: 0
   end
 
