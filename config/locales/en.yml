@@ -65,6 +65,9 @@ en:
       just_now: "just now"
     today_top_card:
       open_mountain: "Open my mountain"
+      camps_progress:
+        one: "%{finished} of 1 camp finished"
+        other: "%{finished} of %{total} camps finished"
       camp_climbing: "Camp %{current} of %{total} · Next: %{next}"
       camp_done: "Camp %{current} done · Finish it to move up"
       reached_top: "You reached the top!"

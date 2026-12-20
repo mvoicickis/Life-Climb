@@ -1,4 +1,4 @@
-<%# locals: name (goal|camp|gear|flag|sign|tent|sword|fire|mountain|check), class_name %>
+<%# locals: name (goal|camp|gear|flag|sign|tent|sword|fire|mountain|check|sun|moon), class_name %>
 <% name = local_assigns.fetch(:name)
    class_name = local_assigns.fetch(:class_name, "lp-icon") %>
 <span class="<%= class_name %>" aria-hidden="true">
@@ -47,6 +47,11 @@
   <% when "moon" %>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M20 14.5 A8.5 8.5 0 1 1 9.5 4 A6.5 6.5 0 0 0 20 14.5 Z"/>
+    </svg>
+  <% when "sun" %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 3 V5.2 M12 18.8 V21 M3 12 H5.2 M18.8 12 H21 M5.8 5.8 L7.4 7.4 M16.6 16.6 L18.2 18.2 M18.2 5.8 L16.6 7.4 M7.4 16.6 L5.8 18.2"/>
     </svg>
   <% when "check" %>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

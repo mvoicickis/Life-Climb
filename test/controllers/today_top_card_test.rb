@@ -5,6 +5,8 @@ require "test_helper"
 class TodayTopCardTest < ActionDispatch::IntegrationTest
   include ClimbTestHelper
 
+  RING_RADIUS = 17.0
+
   setup do
     @user = users(:one)
     sign_in_as @user
@@ -129,5 +131,88 @@ class TodayTopCardTest < ActionDispatch::IntegrationTest
                   text: I18n.t("dash.today_top_card.battles_won", count: wins.all_time_total)
     assert_select "#today-top-card .lp-today-top-card__tile span",
                   text: I18n.t("dash.today_top_card.camps_finished", count: camps)
+  end
+
+  test "camp ring shows three of six finished with screen reader progress" do
+    5.times do |index|
+      @plan.children.create!(
+        user: @user,
+        life_area: @journey.life_area,
+        life_journey: @journey,
+        horizon: "project",
+        title: "Camp #{index + 2}",
+        position: index + 1
+      )
+    end
+    camps = @plan.reload.children.for_kind("project").not_holding.ordered.to_a
+    assert_equal 6, camps.size
+    camps.first(3).each { |camp| camp.update_columns(completed_at: Time.current) }
+
+    trail = Strategy::Trail.for(plan: @plan)
+    assert_equal 3, trail.nodes.count { |node| node.state == :done }
+    assert_equal 6, trail.nodes.size
+
+    circumference = ring_circumference
+    arc = ring_arc(finished: 3, total: 6)
+
+    get dashboard_path
+    assert_response :success
+
+    assert_select ".lp-today-top-card__ring-progress[stroke-dasharray='#{arc} #{circumference}']", count: 1
+    assert_select "#today-top-card .sr-only",
+                  text: I18n.t("dash.today_top_card.camps_progress",
+                               count: 6,
+                               finished: 3,
+                               total: 6),
+                  count: 1
+  end
+
+  test "summit shows a full camp ring and is-summit row" do
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+
+    post strategy_goal_manual_completion_path(@camp, from: "today"), as: :turbo_stream
+    assert_response :ok
+
+    circumference = ring_circumference
+    arc = ring_arc(finished: 1, total: 1)
+
+    get dashboard_path
+    assert_response :success
+
+    assert_select "#today-top-card .lp-today-top-card__goal.is-summit", count: 1
+    assert_select ".lp-today-top-card__ring-progress.is-full[stroke-dasharray='#{arc} #{circumference}']", count: 1
+  end
+
+  test "no camp ring when the plan has no path camps" do
+    @plan.children.for_kind("project").destroy_all
+
+    get dashboard_path
+    assert_response :success
+
+    assert_select ".lp-today-top-card__ring", count: 0
+    assert_select "#today-top-card .lp-today-top-card__icon.has-ring", count: 0
+  end
+
+  test "lifetime tiles render sun sword and tent icons" do
+    post complete_daily_todo_path(@todo), as: :turbo_stream
+    assert_response :ok
+
+    get dashboard_path
+    assert_response :success
+
+    assert_select ".lp-today-top-card__tile-icon--days .lp-icon", count: 1
+    assert_select ".lp-today-top-card__tile-icon--battles .lp-icon", count: 1
+    assert_select ".lp-today-top-card__tile-icon--camps .lp-icon", count: 1
+  end
+
+  private
+
+  def ring_circumference
+    (2 * Math::PI * RING_RADIUS).round(3)
+  end
+
+  def ring_arc(finished:, total:)
+    (finished.to_f / total * ring_circumference).round(3)
   end
 end

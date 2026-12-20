@@ -4016,11 +4016,12 @@ body:has(.lp-dash.is-today-v2) .lp-dash-habit__sheet.is-sheet-closing {
   color: inherit;
 }
 .lp-dash.is-today-v2.is-today-photo .lp-today-top-card__goal.is-summit {
-  background: var(--lp-green-soft);
-  border: 1px solid var(--lp-green);
+  background: var(--lp-surface);
+  border: 2px solid var(--lp-green);
 }
 .lp-dash.is-today-v2.is-today-photo .lp-today-top-card__icon {
   flex: none;
+  position: relative;
   display: grid;
   place-items: center;
   width: 40px;
@@ -4029,7 +4030,26 @@ body:has(.lp-dash.is-today-v2) .lp-dash-habit__sheet.is-sheet-closing {
   background: var(--lp-green-soft);
   color: var(--lp-green-deep);
 }
-.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__icon svg {
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__icon.has-ring .lp-today-top-card__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__ring-track {
+  stroke: var(--lp-mist);
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__ring-progress {
+  stroke: var(--lp-green);
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__goal.is-summit .lp-today-top-card__ring-progress,
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__ring-progress.is-full {
+  stroke: var(--lp-green-deep);
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__mountain {
+  position: relative;
+  z-index: 1;
   width: 22px;
   height: 22px;
 }
@@ -4061,7 +4081,8 @@ body:has(.lp-dash.is-today-v2) .lp-dash-habit__sheet.is-sheet-closing {
   white-space: nowrap;
 }
 .lp-dash.is-today-v2.is-today-photo .lp-today-top-card__goal.is-summit .lp-today-top-card__status {
-  color: var(--lp-green-deep);
+  color: var(--lp-forest-deep);
+  font-weight: 700;
 }
 .lp-dash.is-today-v2.is-today-photo .lp-today-top-card__go {
   flex: none;
@@ -4081,19 +4102,55 @@ body:has(.lp-dash.is-today-v2) .lp-dash-habit__sheet.is-sheet-closing {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   padding: 8px 4px;
   border-radius: var(--lp-radius-field);
   background: color-mix(in srgb, var(--lp-paper) 80%, var(--lp-surface));
   text-align: center;
 }
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--lp-radius-field);
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile-icon .lp-icon {
+  width: 16px;
+  height: 16px;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile-icon--days {
+  background: color-mix(in srgb, var(--lp-amber) 32%, var(--lp-surface));
+  color: var(--lp-picker-amber);
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile-icon--battles {
+  background: color-mix(in srgb, var(--lp-picker-blue) 32%, var(--lp-surface));
+  color: var(--lp-picker-blue);
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile-icon--camps {
+  background: color-mix(in srgb, var(--lp-hot) 32%, var(--lp-surface));
+  color: var(--lp-hot);
+}
 .lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile b {
+  flex: none;
   font-size: var(--lp-type-17);
   font-weight: var(--lp-weight-800);
   line-height: 1.1;
   color: var(--lp-ink);
 }
-.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile span {
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile > span:last-child {
+  display: block;
+  width: 100%;
+  min-width: 0;
   font-size: var(--lp-type-13);
   font-weight: var(--lp-weight-600);
   line-height: 1.2;
