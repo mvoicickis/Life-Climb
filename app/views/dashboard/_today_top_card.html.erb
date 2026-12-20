@@ -31,6 +31,17 @@
   days_climbed = @today_days_climbed.to_i
   camps_finished = @today_camps_finished.to_i
   show_tiles = battles_won.positive?
+  camps_done_on_plan = nodes.count { |node| node.state == :done }
+  show_camp_ring = camp_total.positive?
+  ring_radius = 17.0
+  ring_circumference = show_camp_ring ? (2 * Math::PI * ring_radius).round(3) : 0
+  ring_arc =
+    if show_camp_ring
+      done = summit ? camp_total : camps_done_on_plan
+      (done.to_f / camp_total * ring_circumference).round(3)
+    else
+      0
+    end
 %>
 <div class="lp-today-top-card"
      id="today-top-card"
@@ -120,8 +131,40 @@
   <%= link_to mountain_href,
         class: "lp-today-top-card__goal#{' is-summit' if summit}",
         aria: { label: t("dash.today_top_card.open_mountain") } do %>
-    <span class="lp-today-top-card__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <span class="lp-today-top-card__icon<%= ' has-ring' if show_camp_ring %>">
+      <% if show_camp_ring %>
+        <svg class="lp-today-top-card__ring" viewBox="0 0 40 40" aria-hidden="true">
+          <circle class="lp-today-top-card__ring-track"
+                  cx="20"
+                  cy="20"
+                  r="<%= ring_radius %>"
+                  fill="none"
+                  stroke-width="3"/>
+          <circle class="lp-today-top-card__ring-progress<%= ' is-full' if summit %>"
+                  cx="20"
+                  cy="20"
+                  r="<%= ring_radius %>"
+                  fill="none"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-dasharray="<%= ring_arc %> <%= ring_circumference %>"
+                  transform="rotate(-90 20 20)"/>
+        </svg>
+        <span class="sr-only">
+          <%= t("dash.today_top_card.camps_progress",
+                count: camp_total,
+                finished: camps_done_on_plan,
+                total: camp_total) %>
+        </span>
+      <% end %>
+      <svg class="lp-today-top-card__mountain"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="1.8"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           aria-hidden="true">
         <path d="M3 19 L9.5 8.5 L13 14 L16 10 L21 19 Z"/>
         <path d="M12 5.5 V8"/>
       </svg>
@@ -138,15 +181,30 @@
   <% if show_tiles %>
     <div class="lp-today-top-card__tiles">
       <div class="lp-today-top-card__tile">
-        <b><%= days_climbed %></b>
+        <div class="lp-today-top-card__tile-head">
+          <span class="lp-today-top-card__tile-icon lp-today-top-card__tile-icon--days" aria-hidden="true">
+            <%= render "shared/lp_icon", name: "sun", class_name: "lp-icon" %>
+          </span>
+          <b><%= days_climbed %></b>
+        </div>
         <span><%= t("dash.today_top_card.days_climbed", count: days_climbed) %></span>
       </div>
       <div class="lp-today-top-card__tile">
-        <b><%= battles_won %></b>
+        <div class="lp-today-top-card__tile-head">
+          <span class="lp-today-top-card__tile-icon lp-today-top-card__tile-icon--battles" aria-hidden="true">
+            <%= render "shared/lp_icon", name: "sword", class_name: "lp-icon" %>
+          </span>
+          <b><%= battles_won %></b>
+        </div>
         <span><%= t("dash.today_top_card.battles_won", count: battles_won) %></span>
       </div>
       <div class="lp-today-top-card__tile">
-        <b><%= camps_finished %></b>
+        <div class="lp-today-top-card__tile-head">
+          <span class="lp-today-top-card__tile-icon lp-today-top-card__tile-icon--camps" aria-hidden="true">
+            <%= render "shared/lp_icon", name: "tent", class_name: "lp-icon" %>
+          </span>
+          <b><%= camps_finished %></b>
+        </div>
         <span><%= t("dash.today_top_card.camps_finished", count: camps_finished) %></span>
       </div>
     </div>
