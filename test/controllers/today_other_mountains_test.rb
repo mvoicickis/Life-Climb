@@ -32,7 +32,7 @@ class TodayOtherMountainsTest < ActionDispatch::IntegrationTest
     assert_select "#today-top-bar .lp-other-mountains-button__face .lp-planet-icon", count: 1
     assert_select "#today-top-bar .lp-other-mountains-button__badge", text: "3"
     assert_select "#today-top-bar .lp-other-mountains-dropdown[hidden][role=?]", "menu"
-    assert_select "#today-battlefield-header .lp-other-mountains-button", count: 0
+    assert_select "#today-top-card .lp-other-mountains-button", count: 1
     assert_select ".lp-other-mountains-dropdown__title", text: I18n.t("dash.battlefield.other_mountains.title")
     assert_select ".lp-other-mountains-row", count: 2
     assert_select ".lp-other-mountains-row__name", text: "Alpha peak"
@@ -116,7 +116,7 @@ class TodayOtherMountainsTest < ActionDispatch::IntegrationTest
     assert_equal 1, css_select("#today-battlefield-rows .lp-today-v2-row").size,
                  "only the real battle shows — no daily mission row"
     assert_select "form[action*='/missions/']", count: 0
-    assert_select ".lp-today-v2-header__name", text: /Second peak/
+    assert_select "#today-top-card .lp-today-top-card__title", text: /Second peak/
 
     get life_journey_path(second)
     assert_response :success

@@ -128,7 +128,7 @@ class TodayTimelineTest < ActionDispatch::IntegrationTest
       get dashboard_path
       assert_response :success
       assert_select "[data-next-action-key='streak_at_risk']", count: 0
-      assert_select ".lp-today-v2-header", count: 1
+      assert_select "#today-top-card", count: 1
       assert_select "[data-commitment-progress]", count: 0
     end
   end

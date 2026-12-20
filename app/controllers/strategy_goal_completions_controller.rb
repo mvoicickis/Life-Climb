@@ -103,12 +103,13 @@ class StrategyGoalCompletionsController < ApplicationController
 
   def assign_today_camp_finish_stream!
     return unless today_finish?
-    return if @project.blank? || @next_camp.blank?
+    return if @project.blank?
 
     @journey ||= current_user.primary_focused_journey
     return if @journey.blank?
 
     assign_today_battle_surface!(reconcile: false)
+    assign_today_camp_done_prompt!
     @battlefield_health = Today::BattlefieldHealth.call(
       open_count: @battle_open_count,
       total_count: @battle_total_count,

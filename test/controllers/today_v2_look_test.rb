@@ -19,14 +19,14 @@ class TodayV2LookTest < ActionDispatch::IntegrationTest
 
     assert_select ".lp-dash.is-today-photo", count: 1
     assert_select "img.lp-today-photo-bg__img[src*='today_background']", count: 1
-    assert_select ".lp-today-group-card", minimum: 2
-    assert_select ".lp-today-v2-header--compact", count: 1
+    assert_select ".lp-today-group-card", minimum: 1
+    assert_select "#today-top-card", count: 1
     assert_select "#today-top-bar.lp-today-top", count: 1
-    assert_select "#today-top-bar .lp-avatar-circle, #today-top-bar .lp-avatar-circle--initial", minimum: 1
+    assert_select "#today-top-card .lp-today-top__avatar", count: 0
     assert_select "#today-top-bar .lp-today-top__hi", minimum: 1
-    assert_select "#today-top-bar .lp-today-top__date", minimum: 1
-    assert_select ".lp-today-v2-header__avatar", count: 0
-    assert_select "#today-battlefield-header .lp-other-mountains-button", count: 0
+    assert_select "#today-top-bar .lp-today-top__greet .lp-today-top__date", count: 0
+    assert_select "#today-top-card .lp-today-top-card__goal", count: 1
+    assert_select "#today-top-card .lp-other-mountains-button", count: 0
     assert_select ".lp-today-scroll__pad", count: 1
     assert_select "#today-dash-nav .lp-dash-nav.is-v4", count: 1
     assert_select "#today-dash-nav a.lp-dash-nav__link[data-controller='pressable']", minimum: 4
@@ -35,6 +35,7 @@ class TodayV2LookTest < ActionDispatch::IntegrationTest
     assert_select "#today-loading-skeleton[aria-busy='true']", count: 1
     assert_select ".lp-today-skeleton__top", count: 1
     assert_select ".lp-today-skeleton__goal", count: 1
+    assert_select ".lp-today-skeleton__tiles .lp-today-skeleton__tile", count: 3
     assert_select ".lp-today-skeleton__battles .lp-today-skeleton__row", count: 3
     assert_select "#today-dash-root[data-controller*='today-loading']", count: 1
     assert_select "#today-dash-root[data-controller*='today-battle-deep-link']", count: 1
@@ -84,22 +85,20 @@ class TodayV2LookTest < ActionDispatch::IntegrationTest
 
     get dashboard_path
     assert_response :success
-    assert_select "#today-battlefield-header .lp-today-goal-kicker", text: "Your goal", count: 1
-    assert_select "#today-battlefield-header .lp-today-goal-camp", count: 1
-    assert_select "#today-battlefield-header .lp-today-camp-bar", count: 1
-    assert_select "#today-battlefield-header .lp-today-camp-bar__fill[style*='--lp-fill: 0.0']", count: 1
-    assert_select "#today-battlefield-header .lp-today-camp-won[hidden]", count: 1
-    assert_select "#today-battlefield-header .lp-today-v2-risk", count: 0
+    assert_select "#today-top-card .lp-today-top-card__title", count: 1
+    assert_select "#today-top-card .lp-today-top-card__status", count: 1
+    assert_select "#today-top-card .lp-today-top-card__tiles", count: 0
+    assert_select "#today-battlefield-header", count: 0
 
     post complete_daily_todo_path(@todo), as: :turbo_stream
     assert_response :ok
-    assert_match %(target="today-battlefield-header"), response.body
-    assert_match(/lp-today-camp-bar__fill[^>]*--lp-fill: 0\.5/, response.body)
+    assert_match %(target="today-top-card"), response.body
+    assert_select "#today-top-card .lp-today-top-card__tiles", count: 1
 
     get dashboard_path
     assert_response :success
-    assert_select "#today-battlefield-header .lp-today-camp-bar__fill[style*='--lp-fill: 0.5']", count: 1
-    assert_select "#today-battlefield-header .lp-today-v2-risk", count: 0
+    assert_select "#today-top-card .lp-today-top-card__tiles", count: 1
+    assert_select "#today-battlefield-header", count: 0
   end
 
   test "inline add row replaces mountain add link" do

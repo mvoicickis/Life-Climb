@@ -23,7 +23,7 @@ class CampFinishedNextPreviewTest < ActionDispatch::IntegrationTest
     get dashboard_path, params: { preview: "camp_finished_next" }
 
     assert_response :success
-    assert_select "#today-battlefield-header + #today-camp-done-host" do
+    assert_select "#today-camp-done-host" do
       assert_select "#today-camp-done-card.lp-today-camp-done:not([hidden])" do
         assert_select ".lp-today-camp-done__kicker",
                       text: I18n.t("dash.camp_done_preview.finished_kicker", camp: @camp.title)

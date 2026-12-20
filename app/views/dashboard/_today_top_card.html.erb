@@ -1,0 +1,154 @@
+<%# Today top card — greeting, Mountain goal row, lifetime tiles. Cheer + planet stay on the greeting line. %>
+<%
+  other_mountains = @other_mountains
+  show_other_mountains = other_mountains.present? && other_mountains.total.positive?
+  cheer = @today_cheer
+  cheer_from = cheer&.from_user
+  pressable_action = "pointerdown->pressable#press pointerup->pressable#release pointercancel->pressable#release pointerleave->pressable#release"
+  row_pressable = { controller: "pressable", action: pressable_action }
+  goal_title = active_goal_title(strategy_goal: @strategy_goal, journey: @journey)
+  trail = @today_top_trail
+  plan = @today_top_plan
+  nodes = Array(trail&.nodes)
+  current_node = trail&.current_node
+  camp_total = nodes.size
+  camp_index = current_node.present? ? nodes.index { |node| node.id == current_node.id } : nil
+  camp_current = camp_index ? camp_index + 1 : 1
+  next_title = trail&.next_node&.title.presence || t("dash.today_top_card.the_top")
+  summit = plan.present? && mountain_trail_summit_reached?(plan: plan)
+  camp_done = !summit && @camp_done_card.present?
+  climbing = !summit && !camp_done && camp_total.positive?
+  status =
+    if summit
+      t("dash.today_top_card.reached_top")
+    elsif camp_done
+      t("dash.today_top_card.camp_done", current: camp_current)
+    elsif climbing
+      t("dash.today_top_card.camp_climbing", current: camp_current, total: camp_total, next: next_title)
+    end
+  mountain_href = @journey.present? ? life_journey_path(@journey) : new_life_journey_path
+  battles_won = @today_battles_won.to_i
+  days_climbed = @today_days_climbed.to_i
+  camps_finished = @today_camps_finished.to_i
+  show_tiles = battles_won.positive?
+%>
+<div class="lp-today-top-card"
+     id="today-top-card"
+     data-today-top-card-state="<%= summit ? "summit" : (camp_done ? "camp_done" : (climbing ? "climbing" : "no_camp")) %>">
+  <header class="lp-today-top"
+          id="today-top-bar"
+          data-controller="today-top-bar<%= " dropdown" if show_other_mountains %>"
+          <% if cheer.present? && cheer_from.present? %>
+          data-today-top-bar-cheer-id-value="<%= cheer.id %>"
+          data-today-top-bar-seen-url-value="<%= today_cheer_seen_path(id: cheer.id) %>"
+          data-today-top-bar-auto-cheer-value="true"
+          <% end %>>
+    <div class="lp-today-top__stage">
+      <div class="lp-today-top__greet" data-today-top-bar-target="greet">
+        <div class="lp-today-top__copy">
+          <p class="lp-today-top__hi"><%= today_greeting_for(current_user) %></p>
+        </div>
+      </div>
+      <div class="lp-today-top__cheer" data-today-top-bar-target="cheer" aria-live="polite">
+        <% if cheer_from.present? %>
+          <span class="lp-today-top__cheer-avatar">
+            <%= render "shared/avatar_circle", user: cheer_from, size: :sm %>
+            <span class="lp-today-top__cheer-badge" aria-hidden="true">
+              <%= render "shared/lp_icon", name: "check", class_name: "lp-icon" %>
+            </span>
+          </span>
+          <div class="lp-today-top__copy">
+            <p class="lp-today-top__hi"><%= t("dash.today_bar.cheered", name: cheer_from.display_name) %></p>
+            <p class="lp-today-top__date"><%= t("dash.today_bar.just_now") %></p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if show_other_mountains %>
+      <button type="button"
+              class="lp-other-mountains-button lp-btn-3d is-white is-sm lp-pressable"
+              data-controller="pressable"
+              data-dropdown-target="button"
+              data-action="<%= pressable_action %> click->dropdown#toggle"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-label="<%= t('dash.battlefield.other_mountains.open') %>">
+        <span class="lp-other-mountains-button__face" aria-hidden="true">
+          <%= render "shared/planet_icon" %>
+        </span>
+        <span class="lp-other-mountains-button__badge"><%= other_mountains.total %></span>
+      </button>
+      <div class="lp-other-mountains-dropdown lp-other-mountains-dropdown--top"
+           data-dropdown-target="menu"
+           role="menu"
+           aria-label="<%= t('dash.battlefield.other_mountains.title') %>"
+           hidden>
+        <p class="lp-other-mountains-dropdown__title"><%= t("dash.battlefield.other_mountains.title") %></p>
+        <ul class="lp-other-mountains-list">
+          <% other_mountains.journeys.each do |entry| %>
+            <% journey = @other_mountain_journeys[entry.journey_id] %>
+            <li>
+              <%= button_to today_focus_path(journey_id: entry.journey_id),
+                    method: :patch,
+                    class: "lp-other-mountains-row lp-pressable",
+                    form: { class: "lp-other-mountains-row-form" },
+                    data: row_pressable,
+                    role: "menuitem" do %>
+                <% if entry.custom_photo? && journey.present? %>
+                  <span class="lp-other-mountains-row__thumb">
+                    <%= image_tag other_mountain_thumb_url(journey), alt: "", aria: { hidden: true } %>
+                  </span>
+                <% else %>
+                  <span class="lp-other-mountains-row__icon" aria-hidden="true">
+                    <%= render "shared/lp_icon", name: "mountain", class_name: "lp-icon" %>
+                  </span>
+                <% end %>
+                <span class="lp-other-mountains-row__name"><%= entry.title %></span>
+                <span class="lp-other-mountains-row__count">
+                  <%= t("dash.battlefield.other_mountains.battles", count: entry.open_count) %>
+                </span>
+                <%= render "shared/chevron", class_name: "lp-chevron lp-other-mountains-row__chevron" %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </header>
+
+  <%= link_to mountain_href,
+        class: "lp-today-top-card__goal#{' is-summit' if summit}",
+        aria: { label: t("dash.today_top_card.open_mountain") } do %>
+    <span class="lp-today-top-card__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 19 L9.5 8.5 L13 14 L16 10 L21 19 Z"/>
+        <path d="M12 5.5 V8"/>
+      </svg>
+    </span>
+    <span class="lp-today-top-card__copy">
+      <span class="lp-today-top-card__title" title="<%= goal_title %>"><%= goal_title %></span>
+      <% if status.present? %>
+        <span class="lp-today-top-card__status"><%= status %></span>
+      <% end %>
+    </span>
+    <span class="lp-today-top-card__go" aria-hidden="true">›</span>
+  <% end %>
+
+  <% if show_tiles %>
+    <div class="lp-today-top-card__tiles">
+      <div class="lp-today-top-card__tile">
+        <b><%= days_climbed %></b>
+        <span><%= t("dash.today_top_card.days_climbed", count: days_climbed) %></span>
+      </div>
+      <div class="lp-today-top-card__tile">
+        <b><%= battles_won %></b>
+        <span><%= t("dash.today_top_card.battles_won", count: battles_won) %></span>
+      </div>
+      <div class="lp-today-top-card__tile">
+        <b><%= camps_finished %></b>
+        <span><%= t("dash.today_top_card.camps_finished", count: camps_finished) %></span>
+      </div>
+    </div>
+  <% end %>
+</div>

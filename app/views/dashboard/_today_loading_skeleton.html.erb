@@ -6,18 +6,27 @@
      aria-busy="true"
      data-today-loading-target="skeleton">
   <div class="lp-today-skeleton__pad">
-    <div class="lp-today-skeleton__top lp-today-top" aria-hidden="true">
-      <span class="lp-today-skeleton__shape lp-today-skeleton__avatar"></span>
-      <span class="lp-today-skeleton__copy">
-        <span class="lp-today-skeleton__shape lp-today-skeleton__line lp-today-skeleton__line--hi"></span>
-        <span class="lp-today-skeleton__shape lp-today-skeleton__line lp-today-skeleton__line--date"></span>
-      </span>
-      <span class="lp-today-skeleton__shape lp-today-skeleton__planet"></span>
-    </div>
+    <div class="lp-today-skeleton__card" aria-hidden="true">
+      <div class="lp-today-skeleton__top">
+        <span class="lp-today-skeleton__copy">
+          <span class="lp-today-skeleton__shape lp-today-skeleton__line lp-today-skeleton__line--hi"></span>
+        </span>
+        <span class="lp-today-skeleton__shape lp-today-skeleton__planet"></span>
+      </div>
 
-    <div class="lp-today-skeleton__goal lp-today-group-card lp-today-group-card--goal" aria-hidden="true">
-      <span class="lp-today-skeleton__shape lp-today-skeleton__line lp-today-skeleton__line--goal"></span>
-      <span class="lp-today-skeleton__shape lp-today-skeleton__camp-bar"></span>
+      <div class="lp-today-skeleton__goal">
+        <span class="lp-today-skeleton__shape lp-today-skeleton__goal-icon"></span>
+        <span class="lp-today-skeleton__copy">
+          <span class="lp-today-skeleton__shape lp-today-skeleton__line lp-today-skeleton__line--goal"></span>
+          <span class="lp-today-skeleton__shape lp-today-skeleton__line lp-today-skeleton__line--status"></span>
+        </span>
+      </div>
+
+      <div class="lp-today-skeleton__tiles">
+        <% 3.times do %>
+          <span class="lp-today-skeleton__shape lp-today-skeleton__tile"></span>
+        <% end %>
+      </div>
     </div>
 
     <div class="lp-today-skeleton__battles lp-today-group-card" aria-hidden="true">

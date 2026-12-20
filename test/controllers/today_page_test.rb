@@ -123,20 +123,14 @@ class TodayPageTest < ActionDispatch::IntegrationTest
     get dashboard_path
     assert_response :success
 
+    assert_select "#today-top-card", count: 1
     assert_select "#today-top-bar.lp-today-top", count: 1
-    assert_select "#today-top-bar .lp-avatar-circle, #today-top-bar .lp-avatar-circle--initial", minimum: 1
+    assert_select "#today-top-card .lp-today-top__avatar", count: 0
     assert_select "#today-top-bar .lp-today-top__hi", text: /Alex Climber/
-    assert_select ".lp-today-v2-header--compact", count: 1
-    assert_select ".lp-today-v2-header__avatar", count: 0
-    assert_select ".lp-today-v2-header__avatar-img", count: 0
-    assert_select ".lp-today-v2-header__name", text: "Goal"
-    assert_select ".lp-today-v2-header__meta", count: 0
-    assert_select ".lp-today-goal-kicker", text: "Your goal", count: 1
-    assert_select ".lp-today-goal-camp", count: 1
-    assert_select ".lp-today-camp-of", count: 0
-    assert_select ".lp-today-camp-bar[aria-label=?]", "Today's battles", count: 1
-    assert_select ".lp-today-camp-bar", count: 1
-    assert_select ".lp-today-camp-won", count: 1
+    assert_select "#today-top-card .lp-today-top-card__title", text: "Goal"
+    assert_select "#today-top-card .lp-today-top-card__status", text: /Camp 1 of 1/
+    assert_select ".lp-today-goal-kicker", count: 0
+    assert_select ".lp-today-camp-bar", count: 0
     assert_select ".lp-today-v2-hp-bar", count: 0
     assert_select "img[src*='today_background']", count: 1
     assert_select ".lp-dash-header", count: 0

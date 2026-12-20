@@ -33,6 +33,7 @@ module Dashboard
         journey: @journey,
         goal: @strategy_goal
       )
+      assign_today_top_card!
       retire_plan_route_if_needed!
       @first_climb_needed = @strategy_goal.present? && @strategy_goal.children.for_kind("plan").not_holding.none?
       @show_plan_route = @first_climb_needed || plan_route_pending?
@@ -107,6 +108,28 @@ module Dashboard
 
     def assign_today_camp_done_prompt!
       @camp_done_card = today_camp_done_prompt_camp
+    end
+
+    # Trail + lifetime stats for the Today top card. Camp-done line still reads
+    # @camp_done_card, which GET Today and win streams assign after this.
+    def assign_today_top_card!
+      wins = Stats::BattleWins.call(user: current_user)
+      @today_days_climbed = wins.days_won_total
+      @today_battles_won = wins.all_time_total
+      @today_camps_finished = Stats::FinishedPathCamps.total_count(user: current_user)
+      @today_top_plan = today_top_card_plan
+      @today_top_trail =
+        if @today_top_plan.present?
+          Strategy::Trail.for(plan: @today_top_plan)
+        end
+    end
+
+    def today_top_card_plan
+      return if @strategy_goal.blank?
+
+      plans = @strategy_goal.children.select { |child| child.plan? && !child.holding? }
+      plans = plans.sort_by { |plan| [ plan.position.to_i, plan.id ] }
+      plans.find { |plan| !plan.completed? } || plans.first
     end
 
     def assign_battlefield_prompt!

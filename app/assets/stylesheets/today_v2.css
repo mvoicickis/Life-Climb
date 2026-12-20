@@ -979,7 +979,7 @@ body:has(.lp-dash.is-today-v2) {
 }
 
 /* End of day v2 — sequential screen (nav stays usable) */
-body:has(.lp-today-v2-eod-takeover.is-flow) #today-battlefield-header,
+body:has(.lp-today-v2-eod-takeover.is-flow) #today-top-card,
 body:has(.lp-today-v2-eod-takeover.is-flow) #today-battle-surface {
   visibility: hidden;
   pointer-events: none;
@@ -1614,20 +1614,19 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
   padding: calc(0.5rem + var(--lp-safe-top)) 16px calc(5.5rem + var(--lp-safe-bottom));
 }
 
-.lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__top {
+.lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__card {
   display: flex;
-  align-items: center;
-  gap: var(--lp-space-16);
-  min-height: 72px;
+  flex-direction: column;
+  gap: 12px;
   margin: 0 0 var(--lp-space-16);
   padding: 12px;
 }
 
-.lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__avatar {
-  flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
+.lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__top {
+  display: flex;
+  align-items: center;
+  gap: var(--lp-space-16);
+  min-height: var(--lp-tap);
 }
 
 .lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__copy {
@@ -1656,17 +1655,18 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
   height: 0.95rem;
 }
 
-.lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__line--date {
-  width: 38%;
-  height: 0.75rem;
-}
-
 .lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__goal {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0 0 var(--lp-space-16);
-  padding: 10px 12px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__goal-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--lp-radius-field);
 }
 
 .lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__line--goal {
@@ -1674,11 +1674,22 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
   height: 1.05rem;
 }
 
-.lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__camp-bar {
-  display: block;
-  width: 100%;
-  height: 0.28rem;
-  border-radius: var(--lp-radius-pill);
+.lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__line--status {
+  width: 58%;
+  height: 0.75rem;
+}
+
+.lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__tiles {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__tile {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border-radius: var(--lp-radius-field);
 }
 
 .lp-dash.is-today-v2.is-today-photo .lp-today-skeleton__battles {
@@ -1841,7 +1852,8 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
 }
 
 /* Open menu: keep the top-bar dropdown above Battles / Habits / dim. */
-.lp-dash.is-today-v2.is-today-photo .lp-today-top:has(.lp-other-mountains-dropdown:not([hidden])) {
+.lp-dash.is-today-v2.is-today-photo .lp-today-top:has(.lp-other-mountains-dropdown:not([hidden])),
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card:has(.lp-other-mountains-dropdown:not([hidden])) {
   z-index: 50;
 }
 
@@ -3360,13 +3372,13 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
 
 
 /* ——— Today premium PR1 Look ——— */
-.lp-dash.is-today-v2.is-today-photo .lp-today-top {
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card {
   position: relative;
   z-index: 14;
   display: flex;
-  align-items: center;
-  gap: var(--lp-space-16);
-  min-height: 72px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
   margin: 0 0 var(--lp-space-16);
   padding: 12px;
   border-radius: var(--lp-radius-card);
@@ -3376,11 +3388,25 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
   border: 1px solid color-mix(in srgb, var(--lp-surface) 70%, var(--lp-border));
   box-shadow: var(--lp-shadow-card);
 }
+.lp-dash.is-today-v2.is-today-photo .lp-today-top {
+  position: relative;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: var(--lp-space-8);
+  min-height: var(--lp-tap);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .lp-dash.is-today-v2.is-today-photo .lp-today-top__stage {
   position: relative;
   flex: 1;
   min-width: 0;
-  height: 48px;
+  height: var(--lp-tap);
   overflow: hidden;
 }
 .lp-dash.is-today-v2.is-today-photo .lp-today-top__greet,
@@ -3975,4 +4001,102 @@ body:has(.lp-dash.is-today-v2) .lp-dash-habit__sheet.is-sheet-closing {
     opacity: 1;
     transform: scale(1);
   }
+}
+
+/* Today top card — greeting, Mountain goal row, lifetime tiles. */
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__goal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: var(--lp-tap);
+  padding: 8px;
+  border-radius: var(--lp-radius-field);
+  text-decoration: none;
+  color: inherit;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__goal.is-summit {
+  background: var(--lp-green-soft);
+  border: 1px solid var(--lp-green);
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--lp-radius-field);
+  background: var(--lp-green-soft);
+  color: var(--lp-green-deep);
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__icon svg {
+  width: 22px;
+  height: 22px;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__title {
+  display: block;
+  font-size: 16px;
+  font-weight: var(--lp-weight-800);
+  line-height: 1.2;
+  color: var(--lp-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__status {
+  display: block;
+  font-size: var(--lp-type-13);
+  font-weight: var(--lp-weight-600);
+  line-height: 1.25;
+  color: var(--lp-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__goal.is-summit .lp-today-top-card__status {
+  color: var(--lp-green-deep);
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__go {
+  flex: none;
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-600);
+  color: var(--lp-muted);
+  line-height: 1;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tiles {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: var(--lp-radius-field);
+  background: color-mix(in srgb, var(--lp-paper) 80%, var(--lp-surface));
+  text-align: center;
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile b {
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-800);
+  line-height: 1.1;
+  color: var(--lp-ink);
+}
+.lp-dash.is-today-v2.is-today-photo .lp-today-top-card__tile span {
+  font-size: var(--lp-type-13);
+  font-weight: var(--lp-weight-600);
+  line-height: 1.2;
+  color: var(--lp-muted);
+  overflow-wrap: anywhere;
 }

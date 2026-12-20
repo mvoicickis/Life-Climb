@@ -27,10 +27,8 @@
   <% end %>
 <% end %>
 
-<%= turbo_stream.replace "today-battlefield-header" do %>
-  <div id="today-battlefield-header">
-    <%= render "dashboard/dash_battlefield_header" %>
-  </div>
+<%= turbo_stream.replace "today-top-card" do %>
+  <%= render "dashboard/today_top_card" %>
 <% end %>
 
 <%= turbo_stream.replace "today-battlefield-won-shell" do %>

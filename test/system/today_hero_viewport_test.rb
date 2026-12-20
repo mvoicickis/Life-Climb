@@ -36,13 +36,13 @@ class TodayHeroViewportTest < ApplicationSystemTestCase
 
     assert_today_v2_shell!
     assert_no_legacy_today_shell!
-    assert_selector ".lp-today-v2-header--compact"
-    assert_selector ".lp-today-camp-bar"
+    assert_selector "#today-top-card"
+    assert_selector ".lp-today-top-card__goal"
     assert_selector ".lp-dash-anytime"
 
     metrics = page.evaluate_script(<<~JS)
       (() => {
-        const header = document.querySelector('.lp-today-v2-header');
+        const header = document.querySelector('#today-top-card');
         const nav = document.querySelector('#today-dash-nav .lp-dash-nav.is-v4');
         const tap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lp-tap')) || 44;
         const navLink = document.querySelector('#today-dash-nav .lp-dash-nav.is-v4 .lp-dash-nav__link');
@@ -74,7 +74,7 @@ class TodayHeroViewportTest < ApplicationSystemTestCase
 
     narrow = page.evaluate_script(<<~JS)
       (() => {
-        const header = document.querySelector('.lp-today-v2-header');
+        const header = document.querySelector('#today-top-card');
         return {
           headerH: header.getBoundingClientRect().height,
           vw: window.innerWidth

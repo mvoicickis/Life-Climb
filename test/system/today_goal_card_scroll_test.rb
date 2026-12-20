@@ -25,11 +25,11 @@ class TodayGoalCardScrollSystemTest < ApplicationSystemTestCase
     fill_in "Password", with: "password12345"
     click_button "Sign in"
     assert_today_v2_shell!
-    assert_selector ".lp-today-group-card--goal"
+    assert_selector "#today-top-card"
 
     result = page.evaluate_script(<<~JS)
       (() => {
-        const card = document.querySelector(".lp-today-group-card--goal");
+        const card = document.querySelector("#today-top-card");
         const pad = document.querySelector(".lp-today-scroll__pad");
         if (!card || !pad) return { ok: false, flips: -1 };
 
