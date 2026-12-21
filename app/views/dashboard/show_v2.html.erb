@@ -128,7 +128,19 @@
     </div>
   <% end %>
 
-  <div id="today-finale-host"></div>
+  <div id="today-finale-host">
+    <% if Rails.env.development? && params[:preview].to_s == "finale" %>
+      <%= render "dashboard/today_finale",
+            finale: Today::FinaleMoment::Result.new(
+              battles_today: 5,
+              goal_title: "Run a marathon",
+              camp_current: 2,
+              camp_total: 4,
+              camp_fill: 0.5,
+              share_text: t("dash.finale.share_text", url: ReferralShareUrl.for(current_user))
+            ) %>
+    <% end %>
+  </div>
 
   <div id="today-camp-finished-host">
     <% if Rails.env.development? && params[:preview].to_s == "camp_finished" %>

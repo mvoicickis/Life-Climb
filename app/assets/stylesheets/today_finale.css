@@ -1,4 +1,4 @@
-/* Today all-battles-won finale — green flood over Today (mockup rounds 6–13). */
+/* Today all-battles-won finale — forest photo (shared layer with camp-finished moment). */
 
 .lp-dash.is-today-v2.is-today-photo #today-finale-host:not(:empty) {
   position: absolute;
@@ -17,8 +17,8 @@
   padding: 24px;
   padding-bottom: calc(24px + var(--lp-safe-bottom));
   text-align: center;
-  background: var(--lp-surface);
-  color: var(--lp-surface);
+  background: linear-gradient(180deg, var(--lp-paper) 0%, var(--lp-surface) 100%);
+  color: var(--lp-ink);
   overflow: hidden;
   pointer-events: auto;
   font-family: var(--lp-font-ui);
@@ -28,28 +28,33 @@
   display: none;
 }
 
-.lp-today-finale__flood {
-  position: absolute;
-  inset: -20%;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 26%,
-    color-mix(in srgb, var(--lp-green) 70%, var(--lp-surface)),
-    var(--lp-green) 42%,
-    var(--lp-green-deep) 78%
-  );
-  opacity: 0;
-  transform: scale(0.15);
-  transition:
-    opacity 280ms var(--lp-ease-out),
-    transform 320ms var(--lp-ease-out);
+.lp-today-finale.lp-today-all-clear-finale {
+  background: transparent;
 }
 
-.lp-today-finale.is-impact .lp-today-finale__flood,
-.lp-today-finale.is-final .lp-today-finale__flood {
-  opacity: 1;
-  transform: scale(1);
+.lp-today-finale .lp-today-photo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lp-today-finale .lp-today-photo-bg__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+
+.lp-today-finale.lp-today-all-clear-finale .lp-today-photo-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--lp-surface) 45%, transparent);
+  pointer-events: none;
 }
 
 .lp-today-finale__body {
@@ -63,6 +68,11 @@
   align-items: center;
 }
 
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__body {
+  justify-content: center;
+  padding-bottom: 24px;
+}
+
 .lp-today-finale__hero {
   position: relative;
   width: 168px;
@@ -73,22 +83,28 @@
   flex: none;
 }
 
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__hero {
+  width: 252px;
+  height: 252px;
+  margin-top: 0;
+}
+
 .lp-today-finale__sparkles {
   position: absolute;
   inset: -18px;
   pointer-events: none;
   z-index: 3;
   background-image:
-    radial-gradient(circle at 8% 22%, var(--lp-surface) 0 3px, transparent 4px),
-    radial-gradient(circle at 92% 18%, var(--lp-surface) 0 2.5px, transparent 3.5px),
-    radial-gradient(circle at 14% 78%, var(--lp-surface) 0 2.5px, transparent 3.5px),
-    radial-gradient(circle at 86% 82%, var(--lp-surface) 0 3px, transparent 4px),
-    radial-gradient(circle at 50% 2%, var(--lp-surface) 0 2.5px, transparent 3.5px),
-    radial-gradient(circle at 50% 96%, var(--lp-surface) 0 2px, transparent 3px),
-    radial-gradient(circle at 2% 50%, var(--lp-surface) 0 2px, transparent 3px),
-    radial-gradient(circle at 98% 48%, var(--lp-surface) 0 2.5px, transparent 3.5px),
-    radial-gradient(circle at 28% 10%, color-mix(in srgb, var(--lp-surface) 80%, var(--lp-green)) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 72% 12%, color-mix(in srgb, var(--lp-surface) 80%, var(--lp-green)) 0 1.5px, transparent 2.5px);
+    radial-gradient(circle at 8% 22%, var(--lp-green) 0 3px, transparent 4px),
+    radial-gradient(circle at 92% 18%, var(--lp-green) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 14% 78%, var(--lp-green) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 86% 82%, var(--lp-green) 0 3px, transparent 4px),
+    radial-gradient(circle at 50% 2%, var(--lp-green-deep) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 50% 96%, var(--lp-green-deep) 0 2px, transparent 3px),
+    radial-gradient(circle at 2% 50%, var(--lp-green-deep) 0 2px, transparent 3px),
+    radial-gradient(circle at 98% 48%, var(--lp-green) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 28% 10%, color-mix(in srgb, var(--lp-green) 70%, var(--lp-surface)) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 72% 12%, color-mix(in srgb, var(--lp-green) 70%, var(--lp-surface)) 0 1.5px, transparent 2.5px);
   animation: lp-today-finale-sparkle 1.6s ease-in-out infinite;
   opacity: 1;
 }
@@ -111,7 +127,7 @@
   border-radius: 999px;
   box-shadow:
     0 0 0 4px var(--lp-surface),
-    0 0 28px color-mix(in srgb, var(--lp-green) 45%, transparent);
+    var(--lp-shadow-floating);
   pointer-events: none;
   z-index: 1;
 }
@@ -131,6 +147,16 @@
   animation: lp-today-finale-bounce 0.7s var(--lp-ease-spring) both;
 }
 
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__animal {
+  width: 252px;
+  height: 252px;
+  transform: none;
+  box-shadow:
+    0 0 0 4px var(--lp-surface),
+    var(--lp-shadow-floating);
+  animation: lp-today-all-clear-bounce 0.7s var(--lp-ease-spring) both;
+}
+
 @keyframes lp-today-finale-bounce {
   0% {
     transform: translateY(40px) rotate(-8deg) scale(0.6);
@@ -145,13 +171,27 @@
   }
 }
 
+@keyframes lp-today-all-clear-bounce {
+  0% {
+    transform: translateY(32px) rotate(-6deg) scale(0.75);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(-6px) rotate(3deg) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) rotate(-2deg) scale(1);
+  }
+}
+
 .lp-today-finale__title {
   margin: 24px 0 0;
   font-size: 30px;
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1.05;
-  color: var(--lp-surface);
+  color: var(--lp-ink);
   max-width: 100%;
 }
 
@@ -159,8 +199,36 @@
   margin: 8px 0 0;
   font-size: var(--lp-type-ui-md);
   font-weight: 800;
-  color: var(--lp-surface);
+  color: var(--lp-ink);
   max-width: 18rem;
+  overflow-wrap: anywhere;
+}
+
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__title,
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__line {
+  text-align: center;
+  width: 100%;
+  max-width: 18rem;
+}
+
+/* Typo matched to Today top card — today_v2.css */
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__title {
+  margin: 24px 0 0;
+  font-size: var(--lp-type-15);
+  font-weight: var(--lp-weight-800);
+  line-height: 1.2;
+  letter-spacing: normal;
+  color: var(--lp-ink);
+  text-shadow: 0 0 12px var(--lp-surface);
+}
+
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__line {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--lp-ink);
+  text-shadow: 0 0 12px var(--lp-surface);
 }
 
 .lp-today-finale__stats {
@@ -170,6 +238,15 @@
   width: 100%;
   margin: 24px 0 0;
   flex: none;
+}
+
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: center;
+  width: 100%;
+  max-width: 20rem;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .lp-today-finale__stat {
@@ -208,6 +285,39 @@
   font-size: var(--lp-type-ui-md);
 }
 
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__stat {
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  box-shadow: var(--lp-shadow-card);
+  min-height: 84px;
+  padding: 12px 10px;
+  align-items: center;
+  text-align: center;
+}
+
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__stat strong {
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-800);
+  line-height: 1.1;
+  color: var(--lp-green-deep);
+}
+
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__stat span {
+  font-size: var(--lp-type-13);
+  font-weight: var(--lp-weight-600);
+  line-height: 1.2;
+  letter-spacing: normal;
+  color: var(--lp-muted);
+}
+
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__stat.is-camp strong {
+  font-size: var(--lp-type-13);
+  font-weight: var(--lp-weight-600);
+  line-height: 1.25;
+  color: var(--lp-ink);
+  text-shadow: 0 0 12px var(--lp-surface);
+}
+
 .lp-today-finale__mini-bar {
   width: 100%;
   height: 10px;
@@ -224,12 +334,6 @@
   background: var(--lp-green);
 }
 
-.lp-today-finale__spacer {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-}
-
 .lp-today-finale__actions {
   position: relative;
   z-index: 2;
@@ -242,7 +346,27 @@
   margin: 0;
 }
 
-.lp-today-finale__continue.lp-btn-3d.is-white {
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__continue.lp-btn-3d.is-white {
+  width: 100%;
+  min-height: var(--lp-tap);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 900;
+  background: var(--lp-surface);
+  color: var(--lp-green-deep);
+  border: 1.5px solid var(--lp-border);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--lp-border) 70%, var(--lp-ink));
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__continue.lp-btn-3d.is-white:active,
+.lp-today-finale.lp-today-all-clear-finale .lp-today-finale__continue.lp-btn-3d.is-white.is-pressed {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 color-mix(in srgb, var(--lp-ink) 15%, transparent);
+}
+
+.lp-today-camp-finished-moment .lp-today-finale__continue.lp-btn-3d.is-white {
   width: 100%;
   min-height: var(--lp-tap);
   text-transform: uppercase;
@@ -256,8 +380,8 @@
   cursor: pointer;
 }
 
-.lp-today-finale__continue.lp-btn-3d.is-white:active,
-.lp-today-finale__continue.lp-btn-3d.is-white.is-pressed {
+.lp-today-camp-finished-moment .lp-today-finale__continue.lp-btn-3d.is-white:active,
+.lp-today-camp-finished-moment .lp-today-finale__continue.lp-btn-3d.is-white.is-pressed {
   transform: translateY(4px);
   box-shadow: 0 0 0 color-mix(in srgb, var(--lp-ink) 15%, transparent);
 }
@@ -269,8 +393,8 @@
   letter-spacing: 0.04em;
   font-weight: 900;
   background: transparent;
-  color: var(--lp-surface);
-  border: 2px solid color-mix(in srgb, var(--lp-surface) 88%, transparent);
+  color: var(--lp-ink);
+  border: 2px solid var(--lp-border);
   border-radius: var(--lp-radius-btn);
   box-shadow: none;
   font-family: inherit;
@@ -284,22 +408,50 @@
   opacity: 0.9;
 }
 
+@media (max-height: 700px) {
+  .lp-today-finale.lp-today-all-clear-finale {
+    padding-top: 16px;
+    padding-bottom: calc(16px + var(--lp-safe-bottom));
+  }
+
+  .lp-today-finale.lp-today-all-clear-finale .lp-today-finale__hero {
+    width: 180px;
+    height: 180px;
+  }
+
+  .lp-today-finale.lp-today-all-clear-finale .lp-today-finale__animal {
+    width: 180px;
+    height: 180px;
+  }
+
+  .lp-today-finale.lp-today-all-clear-finale .lp-today-finale__title {
+    margin-top: 16px;
+  }
+
+  .lp-today-finale.lp-today-all-clear-finale .lp-today-finale__stats {
+    margin-top: 16px;
+  }
+
+  .lp-today-finale.lp-today-all-clear-finale .lp-today-finale__stat {
+    min-height: 72px;
+    padding: 10px 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lp-today-finale__flood,
   .lp-today-finale__animal,
   .lp-today-finale__sparkles {
     transition: none !important;
     animation: none !important;
   }
 
-  .lp-today-finale.is-final .lp-today-finale__flood {
-    opacity: 1;
-    transform: scale(1);
-  }
-
   .lp-today-finale.is-final .lp-today-finale__animal {
     transform: scale(1.2);
     opacity: 1;
+  }
+
+  .lp-today-finale.lp-today-all-clear-finale.is-final .lp-today-finale__animal {
+    transform: none;
   }
 
   .lp-today-finale__sparkles {
