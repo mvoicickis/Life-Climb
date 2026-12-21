@@ -1,10 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Onboarding v3 battles step — add rows, enable Done planning when at least one battle title.
+// Onboarding v3 battles step — add rows, flush typed text on submit, enable Done planning when a title is ready.
 export default class extends Controller {
   static targets = ["list", "addInput", "submit", "form", "dock", "scroll"]
+  static values = { max: { type: Number, default: 5 } }
 
   connect() {
+    this._finishing = false
     this._viewportKeyboardInset = "0px"
     this._onViewport = () => this.syncKeyboardInset()
     this.bindDockViewport()
@@ -70,16 +72,19 @@ export default class extends Controller {
       return
     }
 
-    const li = document.createElement("li")
-    li.className = "lp-ob-battles__row"
-    li.innerHTML = `
-      <span class="lp-ob-battles__ring" aria-hidden="true"></span>
-      <span class="lp-ob-battles__label"></span>
-      <input type="hidden" name="onboarding[battle_titles][]" value="">`
-    li.querySelector(".lp-ob-battles__label").textContent = title
-    li.querySelector("input").value = title
-    this.listTarget.appendChild(li)
-    li.scrollIntoView({ block: "nearest" })
+    if (this.hasBattleTitle(title)) {
+      this.addInputTarget.value = ""
+      this.addInputTarget.focus()
+      this.refresh()
+      return
+    }
+
+    if (this.battleRowCount() >= this.maxValue) {
+      this.addInputTarget.focus()
+      return
+    }
+
+    this.appendBattleRow(title)
     this.addInputTarget.value = ""
     this.addInputTarget.focus()
     this.refresh()
@@ -91,8 +96,80 @@ export default class extends Controller {
     this.add(event)
   }
 
+  pendingAddText() {
+    if (!this.hasAddInputTarget) return ""
+    return this.addInputTarget.value.trim()
+  }
+
+  hasBattleTitle(title) {
+    const key = title.trim().toLowerCase()
+    if (!key) return false
+    return this.battleTitleInputs().some((input) => input.value.trim().toLowerCase() === key)
+  }
+
+  flushPendingAddInput() {
+    const trimmed = this.pendingAddText()
+    if (!trimmed) return
+
+    if (!this.hasBattleTitle(trimmed) && this.battleRowCount() < this.maxValue) {
+      this.appendBattleRow(trimmed)
+    }
+    this.addInputTarget.value = ""
+  }
+
+  canSubmit() {
+    return this.battleRowCount() > 0 || this.pendingAddText().length > 0
+  }
+
+  beforeSubmit(event) {
+    if (this._finishing) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      return
+    }
+
+    this.flushPendingAddInput()
+
+    if (this.battleRowCount() === 0) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      return
+    }
+
+    this._finishing = true
+    if (this.hasSubmitTarget) {
+      this.submitTarget.disabled = true
+      this.submitTarget.setAttribute("aria-busy", "true")
+    }
+  }
+
   refresh() {
-    const count = this.listTarget.querySelectorAll("input[type='hidden']").length
-    if (this.hasSubmitTarget) this.submitTarget.disabled = count < 1
+    if (!this.hasSubmitTarget) return
+    if (this._finishing) {
+      this.submitTarget.disabled = true
+      return
+    }
+    this.submitTarget.disabled = !this.canSubmit()
+  }
+
+  battleTitleInputs() {
+    return [ ...this.listTarget.querySelectorAll("input[name='onboarding[battle_titles][]']") ]
+  }
+
+  battleRowCount() {
+    return this.battleTitleInputs().length
+  }
+
+  appendBattleRow(title) {
+    const li = document.createElement("li")
+    li.className = "lp-ob-battles__row"
+    li.innerHTML = `
+      <span class="lp-ob-battles__ring" aria-hidden="true"></span>
+      <span class="lp-ob-battles__label"></span>
+      <input type="hidden" name="onboarding[battle_titles][]" value="">`
+    li.querySelector(".lp-ob-battles__label").textContent = title
+    li.querySelector("input").value = title
+    this.listTarget.appendChild(li)
+    li.scrollIntoView({ block: "nearest" })
   }
 }
