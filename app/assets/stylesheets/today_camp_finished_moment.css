@@ -1,0 +1,117 @@
+/* Camp-finished moment — finale layout; only the content swaps. */
+
+.lp-today-camp-finished-moment.lp-today-finale {
+  background: transparent;
+}
+
+.lp-today-camp-finished-moment .lp-today-photo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lp-today-camp-finished-moment .lp-today-photo-bg__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+
+.lp-today-camp-finished-moment .lp-today-finale__title {
+  color: var(--lp-ink);
+  text-shadow: 0 0 12px var(--lp-surface);
+}
+
+.lp-today-camp-finished-moment .lp-today-finale__body {
+  justify-content: center;
+  padding-bottom: 24px;
+}
+
+.lp-today-camp-finished-moment .lp-today-finale__hero.lp-today-camp-finished-moment__hero {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.lp-dash.is-today-v2.is-today-photo .lp-today-camp-finished-moment .lp-today-top__bubble {
+  flex: none;
+  width: auto;
+  max-width: 18rem;
+  min-width: 0;
+}
+
+.lp-dash.is-today-v2.is-today-photo .lp-today-camp-finished-moment .lp-today-top__bubble::before {
+  left: 50%;
+  top: auto;
+  bottom: -6px;
+  margin-top: 0;
+  margin-left: -5px;
+  border-left: 0;
+  border-bottom: 1px solid var(--lp-border);
+  border-right: 1px solid var(--lp-border);
+  transform: rotate(45deg);
+}
+
+.lp-dash.is-today-v2.is-today-photo .lp-today-camp-finished-moment .lp-today-top__bubble .lp-today-top__hi {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.lp-dash.is-today-v2.is-today-photo .lp-today-camp-finished-moment .lp-today-top__animal {
+  width: 252px;
+  height: 252px;
+  box-shadow:
+    0 0 0 4px var(--lp-surface),
+    var(--lp-shadow-floating);
+}
+
+.lp-dash.is-today-v2.is-today-photo .lp-today-camp-finished-moment .lp-today-top__animal-img {
+  width: 252px;
+  height: 252px;
+  transform: none;
+}
+
+.lp-today-camp-finished-moment .lp-today-finale__stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lp-today-camp-finished-moment .lp-today-finale__stat {
+  min-height: 0;
+  padding: 10px 6px;
+}
+
+.lp-today-camp-finished-moment .lp-today-finale__stat strong {
+  color: var(--lp-ink);
+  font-size: var(--lp-type-ui-md);
+}
+
+.lp-today-camp-finished-moment .lp-today-finale__stat span {
+  overflow-wrap: anywhere;
+}
+
+@media (max-height: 700px) {
+  .lp-dash.is-today-v2.is-today-photo .lp-today-camp-finished-moment .lp-today-top__animal,
+  .lp-dash.is-today-v2.is-today-photo .lp-today-camp-finished-moment .lp-today-top__animal-img {
+    width: 180px;
+    height: 180px;
+  }
+
+  .lp-today-camp-finished-moment .lp-today-finale__title {
+    margin-top: 24px;
+    font-size: 26px;
+  }
+
+  .lp-today-camp-finished-moment .lp-today-finale__stats {
+    margin-top: 24px;
+  }
+}

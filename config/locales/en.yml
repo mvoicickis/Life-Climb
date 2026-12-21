@@ -204,6 +204,21 @@ en:
       next_line: "Next: %{camp}"
       plan_next: "Plan %{camp}: add a battle"
       next_placeholder: "Next camp"
+    camp_finished_moment:
+      aria: "Camp finished"
+      bubble: "We did it! %{camp} is done."
+      title: "Camp finished!"
+      battles_won_label:
+        one: "battle won here"
+        other: "battles won here"
+      days_climbed_label:
+        one: "day climbed"
+        other: "days climbed"
+      camps_done_count: "%{done} of %{total}"
+      camps_done_label:
+        one: "camp done"
+        other: "camps done"
+      continue: "Continue"
     finale:
       aria: "All battles won"
       title: "ALL BATTLES WON!"

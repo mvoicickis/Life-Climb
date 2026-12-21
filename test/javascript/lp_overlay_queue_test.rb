@@ -13,8 +13,9 @@ class LpOverlayQueueTest < ActiveSupport::TestCase
     @show = Rails.root.join("app/views/dashboard/show_v2.html.erb").read
   end
 
-  test "queue orders finale then streak then climb_reward then push_offer" do
+  test "queue orders finale then camp_finished then streak then climb_reward then push_offer" do
     assert_includes @source, "finale: 10"
+    assert_includes @source, "camp_finished: 15"
     assert_includes @source, "streak: 20"
     assert_includes @source, "climb_reward: 30"
     assert_includes @source, "push_offer: 40"
