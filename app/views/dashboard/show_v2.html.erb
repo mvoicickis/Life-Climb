@@ -128,7 +128,9 @@
     </div>
   <% end %>
 
-  <div id="today-finale-host">
+  <div id="today-finale-host"></div>
+
+  <div id="today-camp-finished-host">
     <% if Rails.env.development? && params[:preview].to_s == "camp_finished" %>
       <% preview_days_climbed = @today_days_climbed.to_i %>
       <% preview_days_climbed = 3 if preview_days_climbed <= 0 %>

@@ -5,4 +5,5 @@
   <%= turbo_stream.replace "today-top-card" do %>
     <%= render "dashboard/today_top_card" %>
   <% end %>
+  <%= turbo_stream.update "today-camp-finished-host" do %><% end %>
 <% end %>

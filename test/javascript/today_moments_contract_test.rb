@@ -19,12 +19,14 @@ class TodayMomentsContractTest < ActiveSupport::TestCase
 
   test "overlay queue shows one overlay at a time and in order" do
     assert_includes @queue, "finale: 10"
+    assert_includes @queue, "camp_finished: 15"
     assert_includes @queue, "streak: 20"
     assert_includes @queue, "climb_reward: 30"
     assert_includes @queue, "push_offer: 40"
     assert_includes @finale_js, 'enqueue("finale"'
     assert_includes @streak_js, 'enqueue("streak"'
     assert_includes @show, 'id="today-finale-host"'
+    assert_includes @show, 'id="today-camp-finished-host"'
     assert_includes @show, 'id="streak-moment-host"'
   end
 

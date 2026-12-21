@@ -1,5 +1,12 @@
 /* Camp-finished moment — finale layout; only the content swaps. */
 
+.lp-dash.is-today-v2.is-today-photo #today-camp-finished-host:not(:empty) {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
 .lp-today-camp-finished-moment.lp-today-finale {
   background: transparent;
 }

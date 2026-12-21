@@ -14,6 +14,7 @@ class CampFinishedMomentPreviewTest < ActionDispatch::IntegrationTest
     get dashboard_path, params: { preview: "camp_finished" }
 
     assert_response :success
-    assert_select "#today-camp-finished-moment", count: 0
+    assert_select "#today-camp-finished-host", count: 1
+    assert_select "#today-camp-finished-host #today-camp-finished-moment", count: 0
   end
 end

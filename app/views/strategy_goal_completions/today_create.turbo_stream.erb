@@ -17,4 +17,9 @@
   <%= turbo_stream.replace "today-top-card" do %>
     <%= render "dashboard/today_top_card" %>
   <% end %>
+  <% if @camp_finished_moment.present? %>
+    <%= turbo_stream.update "today-camp-finished-host" do %>
+      <%= render "dashboard/today_camp_finished_moment", **@camp_finished_moment %>
+    <% end %>
+  <% end %>
 <% end %>

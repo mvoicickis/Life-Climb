@@ -1,9 +1,13 @@
-<%# locals: camp_name, battles_won, days_climbed, camps_done, camps_total %>
+<%# locals: camp_name, battles_won, days_climbed, camps_done, camps_total, summit %>
 <% camp_name = local_assigns.fetch(:camp_name).to_s %>
 <% battles_won = local_assigns.fetch(:battles_won).to_i %>
 <% days_climbed = local_assigns.fetch(:days_climbed).to_i %>
 <% camps_done = local_assigns.fetch(:camps_done).to_i %>
 <% camps_total = [ local_assigns.fetch(:camps_total).to_i, 1 ].max %>
+<% summit = local_assigns.fetch(:summit, false) %>
+<% bubble = summit ? t("dash.camp_finished_moment.summit_bubble") : t("dash.camp_finished_moment.bubble", camp: camp_name) %>
+<% title = summit ? t("dash.camp_finished_moment.summit_title") : t("dash.camp_finished_moment.title") %>
+<% aria = summit ? t("dash.camp_finished_moment.summit_aria") : t("dash.camp_finished_moment.aria") %>
 <div id="today-camp-finished-moment"
      class="lp-today-finale lp-today-camp-finished-moment"
      data-controller="today-camp-finished-moment"
@@ -12,7 +16,7 @@
      data-today-camp-finished-moment-camps-done-value="<%= camps_done %>"
      data-today-camp-finished-moment-camps-total-value="<%= camps_total %>"
      role="dialog"
-     aria-label="<%= t("dash.camp_finished_moment.aria") %>"
+     aria-label="<%= aria %>"
      hidden>
   <div class="lp-today-photo-bg" aria-hidden="true">
     <%= image_tag "today_background.webp",
@@ -23,7 +27,7 @@
   <div class="lp-today-finale__body">
     <div class="lp-today-finale__hero lp-today-camp-finished-moment__hero">
       <div class="lp-today-top__bubble">
-        <p class="lp-today-top__hi"><%= t("dash.camp_finished_moment.bubble", camp: camp_name) %></p>
+        <p class="lp-today-top__hi"><%= bubble %></p>
       </div>
       <span class="lp-today-top__animal" aria-hidden="true">
         <%= image_tag today_bubble_avatar_path(current_user),
@@ -34,7 +38,7 @@
               decoding: "async" %>
       </span>
     </div>
-    <h2 class="lp-today-finale__title"><%= t("dash.camp_finished_moment.title") %></h2>
+    <h2 class="lp-today-finale__title"><%= title %></h2>
     <div class="lp-today-finale__stats">
       <div class="lp-today-finale__stat">
         <strong data-today-camp-finished-moment-target="battlesCount">0</strong>
