@@ -47,6 +47,16 @@ class TodayAddBattleContractTest < ActiveSupport::TestCase
     assert_includes @js, "lpCircleWinLock"
   end
 
+  test "circle pointerdown arms the ghost click guard before submit" do
+    pointer = @js[/onDocPointer\(event\) \{[\s\S]*?\n  \}/]
+    assert pointer.present?, "onDocPointer missing"
+    arm_at = pointer.index("armTodayGhostClickGuard()")
+    submit_at = pointer.index("submitOpenBattleCircle(circleForm)")
+    assert arm_at, "armTodayGhostClickGuard missing from onDocPointer"
+    assert submit_at, "submitOpenBattleCircle missing from onDocPointer"
+    assert_operator arm_at, :<, submit_at
+  end
+
   test "follow-up click on the same circle form inside the window does not submit again" do
     assert_includes @js, "const CIRCLE_WIN_LOCK_MS = 700"
     assert_includes @js, 'form.dataset.lpCircleWinLock = "1"'

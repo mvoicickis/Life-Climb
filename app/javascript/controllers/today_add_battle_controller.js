@@ -4,6 +4,7 @@ import {
   todayWinUndoFinished,
   todayWinUndoQueued
 } from "lib/today_win_queue"
+import { armTodayGhostClickGuard } from "lib/today_ghost_click_guard"
 
 // Photo Today — inline add row. Collapsed label expands to field + ADD.
 const CIRCLE_WIN_LOCK_MS = 700
@@ -84,6 +85,7 @@ export default class extends Controller {
       // Keyboard close resizes the page and drops the later click. Win now.
       event.preventDefault()
       this.dismissComposerForCircleWin()
+      armTodayGhostClickGuard()
       this.submitOpenBattleCircle(circleForm)
       return
     }
