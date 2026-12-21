@@ -1,7 +1,7 @@
 <%# locals: finale (Today::FinaleMoment::Result) %>
 <% finale = local_assigns[:finale] %>
 <% return if finale.blank? %>
-<div class="lp-today-finale"
+<div class="lp-today-finale lp-today-all-clear-finale"
      data-controller="today-finale"
      data-today-finale-share-text-value="<%= finale.share_text %>"
      data-today-finale-battles-value="<%= finale.battles_today %>"
@@ -10,16 +10,21 @@
      role="dialog"
      aria-label="<%= t('dash.finale.aria') %>"
      hidden>
-  <div class="lp-today-finale__flood" aria-hidden="true"></div>
+  <div class="lp-today-photo-bg" aria-hidden="true">
+    <%= image_tag "today_background.webp",
+          alt: "",
+          decoding: "async",
+          class: "lp-today-photo-bg__img" %>
+  </div>
   <div class="lp-today-finale__body">
     <div class="lp-today-finale__hero">
       <div class="lp-today-finale__sparkles" aria-hidden="true"></div>
       <div class="lp-today-finale__ring" aria-hidden="true"></div>
-      <%= image_tag hero_animal_image_path(current_user),
+      <%= image_tag today_bubble_avatar_path(current_user),
             class: "lp-today-finale__animal",
             alt: "",
-            width: 168,
-            height: 168,
+            width: 252,
+            height: 252,
             decoding: "async" %>
     </div>
     <h2 class="lp-today-finale__title"><%= t("dash.finale.title") %></h2>
@@ -38,7 +43,6 @@
         </div>
       </div>
     </div>
-    <div class="lp-today-finale__spacer" aria-hidden="true"></div>
   </div>
   <div class="lp-today-finale__actions">
     <button type="button"
