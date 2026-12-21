@@ -20,6 +20,8 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_select "#today-camp-done-host", count: 1
     assert_select "#today-top-card", count: 1
     assert_select "#today-camp-done-host .lp-today-camp-done", count: 0
+    assert_select "#today-camp-finished-host", count: 1
+    assert_select "#today-camp-finished-host #today-camp-finished-moment", count: 0
   end
 
   test "GET Today renders the prompt card when the camp qualifies and hides the mountain tip" do
@@ -191,6 +193,13 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert @camp.reload.manually_completed?
     assert_today_finished_next_card(next_camp: sibling)
+    assert_camp_finished_moment(
+      camp_name: @camp.title,
+      battles_won: 0,
+      days_climbed: Stats::BattleWins.call(user: @user.reload).days_won_total,
+      camps_done: 1,
+      camps_total: 2
+    )
     refute_match "trail-camp-finish-", response.body
     refute_match I18n.t("dash.camp_done_preview.summit_title"), response.body
 
@@ -203,6 +212,9 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
         assert_select "button.lp-today-camp-done__quiet", text: "Finish camp"
       end
     end
+    assert_select "turbo-stream[action=update][target=today-camp-finished-host]" do
+      assert_select "#today-camp-finished-moment", count: 0
+    end
     refute_match I18n.t("dash.camp_done_preview.plan_next", camp: sibling.title), response.body
     refute_match "trail-camp-finish-", response.body
 
@@ -210,6 +222,7 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_match %(target="trail-camp-finish-#{@camp.id}"), response.body
     refute_match "today-camp-done-card", response.body
+    refute_match "today-camp-finished-host", response.body
 
     post strategy_goal_manual_completion_path(sibling, from: "today"), as: :turbo_stream
     assert_response :ok
@@ -219,6 +232,14 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
       assert_select "a[href=?]", summit_next_goal_path, text: I18n.t("dash.camp_done_preview.choose_next")
       assert_select "[data-today-camp-done-review-value=true]", count: 1
     end
+    assert_camp_finished_moment(
+      camp_name: sibling.title,
+      battles_won: 0,
+      days_climbed: Stats::BattleWins.call(user: @user.reload).days_won_total,
+      camps_done: 2,
+      camps_total: 2,
+      summit: true
+    )
     refute_match "trail-camp-finish-", response.body
   end
 
@@ -244,6 +265,13 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     refute_match "first-tip-host", response.body
     refute_match I18n.t("dash.camp_done_preview.summit_title"), response.body
     assert_select ".lp-today-camp-done__finish", count: 1
+    assert_camp_finished_moment(
+      camp_name: @camp.title,
+      battles_won: 1,
+      days_climbed: Stats::BattleWins.call(user: @user.reload).days_won_total,
+      camps_done: 1,
+      camps_total: 2
+    )
 
     delete strategy_goal_manual_completion_path(@camp, from: "today"), as: :turbo_stream
 
@@ -258,6 +286,9 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
         assert_select "button.lp-today-camp-done__quiet",
                       text: I18n.t("dash.camp_done_preview.finish")
       end
+    end
+    assert_select "turbo-stream[action=update][target=today-camp-finished-host]" do
+      assert_select "#today-camp-finished-moment", count: 0
     end
     refute_match I18n.t("dash.camp_done_preview.plan_next", camp: sibling.title), response.body
     assert_select "turbo-stream[action=replace][target=today-top-card]" do
@@ -288,6 +319,14 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
       assert_select "#today-top-card .lp-today-top-card__status",
                     text: I18n.t("dash.today_top_card.reached_top")
     end
+    assert_camp_finished_moment(
+      camp_name: @camp.title,
+      battles_won: 0,
+      days_climbed: Stats::BattleWins.call(user: @user.reload).days_won_total,
+      camps_done: 1,
+      camps_total: 1,
+      summit: true
+    )
     refute_match I18n.t("dash.camp_done_preview.plan_next", camp: I18n.t("dash.camp_done_preview.next_placeholder")), response.body
   end
 
@@ -404,6 +443,27 @@ class TodayCampDoneLiveTest < ActionDispatch::IntegrationTest
     Strategy::CascadeToDaily.call(user: @user, life_area: @camp.life_area)
     todo = @user.daily_todos.for_day.find_by!(strategy_goal_id: battle.id)
     [ camp2, todo ]
+  end
+
+  def assert_camp_finished_moment(camp_name:, battles_won:, days_climbed:, camps_done:, camps_total:, summit: false)
+    assert_select "turbo-stream[action=update][target=today-camp-finished-host]" do
+      assert_select "#today-camp-finished-moment" do
+        if summit
+          assert_select ".lp-today-top__hi", text: I18n.t("dash.camp_finished_moment.summit_bubble")
+          assert_select ".lp-today-finale__title", text: I18n.t("dash.camp_finished_moment.summit_title")
+        else
+          assert_select ".lp-today-top__hi", text: I18n.t("dash.camp_finished_moment.bubble", camp: camp_name)
+          assert_select ".lp-today-finale__title", text: I18n.t("dash.camp_finished_moment.title")
+        end
+        assert_select "[data-today-camp-finished-moment-battles-won-value=?]", battles_won.to_s
+        assert_select "[data-today-camp-finished-moment-days-climbed-value=?]", days_climbed.to_s
+        assert_select "[data-today-camp-finished-moment-camps-done-value=?]", camps_done.to_s
+        assert_select "[data-today-camp-finished-moment-camps-total-value=?]", camps_total.to_s
+        assert_select "button.lp-today-finale__continue",
+                      text: I18n.t("dash.camp_finished_moment.continue")
+      end
+    end
+    assert_select "turbo-stream[action=update][target=today-finale-host]", count: 0
   end
 
   def assert_today_finished_next_card(next_camp:)

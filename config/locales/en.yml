@@ -218,6 +218,9 @@ en:
       camps_done_label:
         one: "camp done"
         other: "camps done"
+      summit_bubble: "We made it to the top!"
+      summit_title: "You reached the top!"
+      summit_aria: "You reached the top"
       continue: "Continue"
     finale:
       aria: "All battles won"

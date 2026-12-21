@@ -16,7 +16,8 @@ export default class extends Controller {
 
   connect() {
     if (this.reviewValue) {
-      this.armReview()
+      this.watchUntilQuiet()
+      requestAnimationFrame(() => this.armReviewWhenIdle())
       return
     }
     this.revealTimer = window.setTimeout(() => this.revealWhenQuiet(), SETTLE_MS)
@@ -41,6 +42,17 @@ export default class extends Controller {
       if (button && this.reopenLabelValue) button.textContent = this.reopenLabelValue
       requestReview()
     }, REVIEW_MS)
+  }
+
+  armReviewWhenIdle() {
+    if (!this.element.isConnected) return
+    if (this.blockedByMoment()) {
+      this.cancelReview()
+      this.watchUntilQuiet()
+      return
+    }
+    this.stopQuietWatch()
+    this.armReview()
   }
 
   cancelReview() {
@@ -94,6 +106,7 @@ export default class extends Controller {
   blockedByMoment() {
     if (!queueIdle()) return true
     if (document.querySelector('[data-controller~="today-finale"]')) return true
+    if (document.querySelector('[data-controller~="today-camp-finished-moment"]')) return true
     if (document.querySelector('[data-controller~="streak-moment"]')) return true
     if (document.querySelector("#climb-reward-host dialog[open], #climb-reward-host dialog[hidden]")) return true
     return false
@@ -102,9 +115,9 @@ export default class extends Controller {
   watchUntilQuiet() {
     if (this._quietWatch) return
     this._quietWatch = true
-    this._onOverlayIdle = () => this.revealWhenQuiet()
+    this._onOverlayIdle = () => this.reviewValue ? this.armReviewWhenIdle() : this.revealWhenQuiet()
     document.addEventListener("lp-overlay-idle", this._onOverlayIdle)
-    this.observer = new MutationObserver(() => this.revealWhenQuiet())
+    this.observer = new MutationObserver(() => this.reviewValue ? this.armReviewWhenIdle() : this.revealWhenQuiet())
     this.observer.observe(document.body, { childList: true, subtree: true })
   }
 
@@ -156,7 +169,7 @@ export default class extends Controller {
     const button = event.target?.querySelector?.("button")
     if (button) button.disabled = false
     this.showNotSaved()
-    if (this.reviewValue) this.armReview()
+    if (this.reviewValue) this.armReviewWhenIdle()
   }
 
   showNotSaved() {

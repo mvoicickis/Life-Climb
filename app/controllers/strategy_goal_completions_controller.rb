@@ -21,6 +21,7 @@ class StrategyGoalCompletionsController < ApplicationController
     Strategy::SyncCompletion.resync!(node: @goal)
     assign_completion_stream_context!
     assign_today_camp_finish_stream!
+    assign_today_camp_finished_moment!
     prepare_trail_mountain_summit_swap!(plan: @plan, journey: @journey, goal: @goal) if @plan.present?
     respond_completion(:create)
   rescue ActiveRecord::RecordInvalid
@@ -116,6 +117,21 @@ class StrategyGoalCompletionsController < ApplicationController
       habits: @habits,
       habits_on: habits_local_day
     )
+  end
+
+  def assign_today_camp_finished_moment!
+    return unless today_finish?
+    return if @project.blank?
+
+    nodes = Array(@trail&.nodes)
+    @camp_finished_moment = {
+      camp_name: @project.title,
+      battles_won: helpers.mountain_trail_camp_days(@project).count { |day| day.completed_at.present? },
+      days_climbed: @today_days_climbed.to_i,
+      camps_done: nodes.count { |node| node.state == :done },
+      camps_total: [ nodes.size, 1 ].max,
+      summit: nodes.present? && nodes.all? { |node| node.state == :done }
+    }
   end
 
   def respond_completion(action)
