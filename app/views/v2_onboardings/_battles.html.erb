@@ -40,7 +40,11 @@
     <%= form_with url: v2_onboarding_path(step: "battles"),
           method: :patch,
           class: "lp-ob-battles__form",
-          data: { turbo: false, onboarding_v3_battles_target: "form" } do %>
+          data: {
+            turbo: false,
+            onboarding_v3_battles_target: "form",
+            action: "submit->onboarding-v3-battles#beforeSubmit"
+          } do %>
       <p class="lp-ob-battles__kicker"><%= t("v2_onboarding.battles_today_kicker") %></p>
 
       <div class="lp-ob-steps__add lp-ob-battles__add" data-controller="onboarding-autofocus">
@@ -54,7 +58,7 @@
                placeholder="<%= t("v2_onboarding.battles_add_placeholder") %>"
                data-onboarding-autofocus-target="input"
                data-onboarding-v3-battles-target="addInput"
-               data-action="keydown->onboarding-v3-battles#addFromEnter">
+               data-action="input->onboarding-v3-battles#refresh keydown->onboarding-v3-battles#addFromEnter">
         <button type="button"
                 class="lp-ob-steps__add-btn"
                 aria-label="<%= t("v2_onboarding.battles_add_button") %>"
