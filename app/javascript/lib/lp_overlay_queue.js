@@ -1,8 +1,9 @@
-// Today overlay queue: finale → streak → climb-reward → push offer.
+// Today overlay queue: finale → camp_finished → streak → climb-reward → push offer.
 // Only one visible at a time; the next opens when the previous releases.
 
 const ORDER = {
   finale: 10,
+  camp_finished: 15,
   streak: 20,
   climb_reward: 30,
   push_offer: 40

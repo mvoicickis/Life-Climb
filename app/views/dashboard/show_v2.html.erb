@@ -128,7 +128,18 @@
     </div>
   <% end %>
 
-  <div id="today-finale-host"></div>
+  <div id="today-finale-host">
+    <% if Rails.env.development? && params[:preview].to_s == "camp_finished" %>
+      <% preview_days_climbed = @today_days_climbed.to_i %>
+      <% preview_days_climbed = 3 if preview_days_climbed <= 0 %>
+      <%= render "dashboard/today_camp_finished_moment",
+            camp_name: "Camp 2",
+            battles_won: 5,
+            days_climbed: preview_days_climbed,
+            camps_done: 2,
+            camps_total: 4 %>
+    <% end %>
+  </div>
 
   <div id="streak-moment-host">
     <%= render "dashboard/streak_moment", moment: @streak_moment if @streak_moment.present? %>
