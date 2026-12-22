@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { setVibrationEnabled } from "lib/lp_feedback"
+import { hasNoInternet } from "lib/no_internet"
 
 // You → App → Vibration toggle. Patches users.vibration_enabled and updates lp_feedback meta.
 export default class extends Controller {
@@ -46,7 +47,11 @@ export default class extends Controller {
       this.enabledValue = !next
       this.syncSwitch()
       setVibrationEnabled(this.enabledValue)
-      window.alert(this.notSavedValue)
+      const tryNote = document.querySelector('meta[name="lp-no-internet-try-note"]')?.content
+      const message = hasNoInternet() ? tryNote : this.notSavedValue
+      if (message) {
+        window.dispatchEvent(new CustomEvent("lp:short-note", { detail: { message } }))
+      }
     } finally {
       this.saving = false
     }

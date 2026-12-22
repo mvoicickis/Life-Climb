@@ -38,10 +38,20 @@ export default class extends Controller {
         checkAfterNote: true
       })
     }
+
+    this.boundShortNote = (event) => {
+      const message = event.detail?.message
+      if (message) this.showTryAgainNote(message)
+    }
+    window.addEventListener("lp:short-note", this.boundShortNote)
   }
 
   disconnect() {
     this.stopNoInternetGuard()
+    if (this.boundShortNote) {
+      window.removeEventListener("lp:short-note", this.boundShortNote)
+      this.boundShortNote = null
+    }
     stopInternetWatch()
     window.clearTimeout(this.backHideTimer)
     window.clearTimeout(this.backFadeTimer)
@@ -110,9 +120,10 @@ export default class extends Controller {
     this.showTryAgainNote()
   }
 
-  showTryAgainNote() {
-    const message = document.querySelector('meta[name="lp-no-internet-try-note"]')?.content
-    if (!message || !this.hasBannerTarget) return
+  showTryAgainNote(message) {
+    const defaultMessage = document.querySelector('meta[name="lp-no-internet-try-note"]')?.content
+    const text = message ?? defaultMessage
+    if (!text || !this.hasBannerTarget) return
 
     if (isSavedOfflinePage()) {
       window.dispatchEvent(new Event("lp:no-internet-note"))
@@ -121,13 +132,26 @@ export default class extends Controller {
     const banner = this.bannerTarget
     if (this.hasSavedTextTarget) {
       if (this.tryNoteOriginal == null) this.tryNoteOriginal = this.savedTextTarget.textContent
-      this.savedTextTarget.textContent = message
+      this.savedTextTarget.textContent = text
     }
 
     banner.hidden = false
     banner.removeAttribute("hidden")
+    banner.classList.add("is-short-note")
     banner.classList.remove("is-youre-back", "is-fading")
-    if (this.hasSavedTarget) this.savedTarget.hidden = false
+    if (this.hasSavedTarget) {
+      this.savedTarget.hidden = false
+      const icon = this.savedTarget.querySelector(".lp-offline-snapshot-banner__icon")
+      if (icon) {
+        if (hasNoInternet()) {
+          icon.hidden = false
+          icon.removeAttribute("hidden")
+        } else {
+          icon.hidden = true
+          icon.setAttribute("hidden", "")
+        }
+      }
+    }
     if (this.hasBackTarget) this.backTarget.hidden = true
 
     window.clearTimeout(this.tryNoteTimer)
@@ -138,6 +162,16 @@ export default class extends Controller {
   }
 
   restoreTryAgainNote() {
+    if (this.hasBannerTarget) {
+      this.bannerTarget.classList.remove("is-short-note")
+    }
+    if (this.hasSavedTarget) {
+      const icon = this.savedTarget.querySelector(".lp-offline-snapshot-banner__icon")
+      if (icon) {
+        icon.hidden = false
+        icon.removeAttribute("hidden")
+      }
+    }
     if (this.hasSavedTextTarget && this.tryNoteOriginal != null) {
       this.savedTextTarget.textContent = this.tryNoteOriginal
     }
@@ -224,7 +258,7 @@ export default class extends Controller {
 
   hideYouAreBack() {
     if (!this.hasBannerTarget) return
-    this.bannerTarget.classList.remove("is-youre-back", "is-fading")
+    this.bannerTarget.classList.remove("is-youre-back", "is-fading", "is-short-note")
     this.bannerTarget.hidden = true
     this.bannerTarget.setAttribute("hidden", "")
     if (this.hasSavedTarget) this.savedTarget.hidden = false
