@@ -14,6 +14,55 @@ class StreakMomentTodayTest < ActionDispatch::IntegrationTest
     @today = Date.new(2026, 8, 6)
   end
 
+  test "streak moment picture values expose share assets and never goal title" do
+    travel_to Time.find_zone!(@zone).local(2026, 8, 6, 12, 0, 0) do
+      secret = "SECRET GOAL XYZ"
+      seed_climb!(@user, today_mission: "Today win")
+      goal = @user.strategy_goals.find_by!(horizon: "goal")
+      goal.update!(title: secret)
+      journey = @user.primary_focused_journey
+      project = @user.strategy_goals.find_by!(horizon: "project", title: "Auth")
+      project.children.create!(
+        user: @user,
+        life_area: journey.life_area,
+        life_journey: journey,
+        horizon: "day",
+        title: "Yesterday win",
+        scheduled_on: @today - 1,
+        position: 1,
+        completed_at: Time.find_zone!(@zone).local(2026, 8, 5, 9, 0, 0)
+      )
+      project.children.find_by!(horizon: "day", title: "Today win")
+        .update!(completed_at: Time.find_zone!(@zone).local(2026, 8, 6, 9, 0, 0))
+
+      get dashboard_path
+      assert_response :success
+      node = css_select(".lp-streak-moment").first
+      assert node, "expected streak moment overlay"
+      html = node.to_s
+      refute_includes html, secret
+
+      assert_equal "2", node["data-streak-moment-days-value"]
+      assert_includes node["data-streak-moment-mountain-src-value"].to_s, "mountain_trail_day"
+      assert_equal "/icon-192.png", node["data-streak-moment-logo-src-value"]
+      assert node["data-streak-moment-copied-note-value"].present?
+      assert node["data-streak-moment-share-failed-note-value"].present?
+
+      [
+        node["data-streak-moment-days-value"],
+        node["data-streak-moment-mountain-src-value"],
+        node["data-streak-moment-logo-src-value"],
+        node["data-streak-moment-picture-brand-value"],
+        node["data-streak-moment-picture-words-value"],
+        node["data-streak-moment-picture-line-value"],
+        node["data-streak-moment-copied-note-value"],
+        node["data-streak-moment-share-failed-note-value"]
+      ].each do |attr|
+        refute_includes attr.to_s, secret
+      end
+    end
+  end
+
   test "streak moment share data never exposes goal title" do
     travel_to Time.find_zone!(@zone).local(2026, 8, 6, 12, 0, 0) do
       secret = "SECRET GOAL XYZ"

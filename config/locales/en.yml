@@ -2180,6 +2180,9 @@ en:
       commit_to_template: "Commit to %{count} days"
       commit_hint: "Win one battle a day. Small steps reach big goals."
       not_now: "Not now"
+      picture_line: "I'm climbing my mountain. Climb yours!"
+      copied_note: "Copied. Paste it to a friend!"
+      share_failed_note: "Sharing didn't work. Please try again."
       committed_to:
         one: "You committed to %{count} day:"
         other: "You committed to %{count} days:"
