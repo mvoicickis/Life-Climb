@@ -12,7 +12,7 @@
       <path d="M13.6 9 a10 10 0 0 1 5.2 2.8"></path>
       <path d="M12 19 h.01"></path>
     </svg>
-    <p class="lp-offline-snapshot-banner__text"><%= t("offline.saved_page") %></p>
+    <p class="lp-offline-snapshot-banner__text" data-offline-page-cache-target="savedText"><%= t("offline.saved_page") %></p>
   </div>
   <div class="lp-offline-snapshot-banner__back" data-offline-page-cache-target="back" hidden>
     <span class="lp-offline-snapshot-banner__tick" aria-hidden="true">
@@ -21,3 +21,23 @@
     <p class="lp-offline-snapshot-banner__text is-back"><%= t("offline.youre_back") %></p>
   </div>
 </div>
+<%= javascript_tag nonce: true do %>
+(function () {
+  var banner = document.getElementById("lp-offline-snapshot-banner");
+  if (!banner) return;
+  if (document.querySelector('meta[name="lp-offline-snapshot-at"]')) return;
+  if (document.querySelector("[data-no-internet-page]")) return;
+  try {
+    var raw = window.sessionStorage.getItem("lpInternetBackAt");
+    var at = Number(raw);
+    if (!raw || !isFinite(at) || Date.now() - at >= 60000) return;
+  } catch (e) { return; }
+  banner.hidden = false;
+  banner.removeAttribute("hidden");
+  banner.classList.add("is-youre-back");
+  var saved = banner.querySelector("[data-offline-page-cache-target='saved']");
+  var back = banner.querySelector("[data-offline-page-cache-target='back']");
+  if (saved) saved.hidden = true;
+  if (back) back.hidden = false;
+})();
+<% end %>

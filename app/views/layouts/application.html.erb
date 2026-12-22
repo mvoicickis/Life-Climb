@@ -33,6 +33,7 @@
     <%= csp_meta_tag %>
     <% if authenticated? && content_for?(:lp_game) %>
       <%= tag.meta name: "lp-no-internet-win-note", content: t("offline.win_when_back") %>
+      <%= tag.meta name: "lp-no-internet-try-note", content: t("offline.try_when_back") %>
     <% end %>
 
     <%= yield :head %>

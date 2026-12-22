@@ -407,6 +407,7 @@ export default class extends Controller {
     this.messageTarget.textContent = text
     this.messageTarget.hidden = false
     this.messageTarget.classList.toggle("is-error", !!isError)
+    if (isError) this.revealStatusText()
   }
 
   clearMessage() {

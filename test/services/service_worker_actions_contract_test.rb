@@ -57,7 +57,7 @@ class ServiceWorkerActionsContractTest < ActiveSupport::TestCase
   end
 
   test "cache version bumped for high_five push visibility" do
-    assert_includes @source, 'CACHE_VERSION = "v51"'
+    assert_includes @source, 'CACHE_VERSION = "v52"'
     assert_includes @source, "PAGE_CACHE_NAME"
     assert_includes @source, "-pages"
   end
@@ -209,6 +209,32 @@ class ServiceWorkerActionsContractTest < ActiveSupport::TestCase
     assert_includes @source, '"/fonts/nunito-v1-latin-ext-normal.woff2"'
     assert_includes install, "catch"
     assert_includes install, "await self.skipWaiting()"
+  end
+
+  test "Stats and You plain addresses are saved, nested pages and search addresses are not" do
+    nav_fn = @source[/function isOfflinePageNavigationPath[\s\S]*?(?=function isAuthDocumentPath)/]
+    assert nav_fn.present?, "expected isOfflinePageNavigationPath in the service worker"
+    assert_includes nav_fn, 'pathname === "/life_points"'
+    assert_includes nav_fn, 'pathname === "/settings"'
+    refute_includes nav_fn, "/life_points/more"
+    refute_includes nav_fn, "/settings/name/edit"
+
+    allowed_fn = @source[/function isAllowedPageCachePath[\s\S]*?(?=function pageCacheLookupPath)/]
+    assert allowed_fn.present?, "expected isAllowedPageCachePath in the service worker"
+    assert_includes allowed_fn, 'pathname === "/life_points"'
+    assert_includes allowed_fn, 'pathname === "/settings"'
+    refute_includes allowed_fn, "/life_points/more"
+    refute_includes allowed_fn, "/settings/name/edit"
+
+    network_fn = @source[/async function networkFirstOfflinePage[\s\S]*?(?=function isOneShotCheerBackRequest)/]
+    assert network_fn.present?, "expected networkFirstOfflinePage in the service worker"
+    assert_includes network_fn, "isPlainStatsOrYouAddress(url)"
+
+    plain_fn = @source[/function isPlainStatsOrYouAddress[\s\S]*?(?=async function putPageCache)/]
+    assert plain_fn.present?, "expected isPlainStatsOrYouAddress in the service worker"
+    assert_includes plain_fn, 'url.pathname !== "/life_points"'
+    assert_includes plain_fn, 'url.pathname !== "/settings"'
+    assert_includes plain_fn, 'url.search === ""'
   end
 
   test "activate deletes old lifepoints caches and claims clients" do

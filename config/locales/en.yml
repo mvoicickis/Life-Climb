@@ -23,6 +23,7 @@ en:
   offline:
     saved_page: "No internet. This is your last saved page."
     win_when_back: "No internet yet. Win it when you're back."
+    try_when_back: "No internet yet. Try this again when you're back."
     youre_back: "You're back! Your page is fresh."
     no_internet_title: "No internet right now"
     no_internet_body: "Your wins are safe."

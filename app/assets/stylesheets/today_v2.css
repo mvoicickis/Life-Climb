@@ -1504,11 +1504,13 @@ body:has(.lp-today-v2-eod-takeover.is-flow) #today-battle-surface {
 }
 
 /* One place: Mountain top buttons already sit on --lp-safe-top. */
-.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-main {
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-main,
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden]):not(.is-fading)):has(.lp-rpg.is-focus-phase) .lp-main {
   --lp-safe-top: calc(max(env(safe-area-inset-top, 0px), var(--lp-native-safe-top, 0px)) + 3.5rem);
 }
 
-html.is-hotwire-native-android .lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-main {
+html.is-hotwire-native-android .lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-main,
+html.is-hotwire-native-android .lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden]):not(.is-fading)):has(.lp-rpg.is-focus-phase) .lp-main {
   --lp-safe-top: calc(var(--lp-native-safe-top, 0px) + 3.5rem);
 }
 
@@ -1871,6 +1873,20 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
 
 .lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)) .lp-dash.is-today-v2.is-today-photo .lp-today-scroll__pad {
   padding-top: calc(0.5rem + var(--lp-safe-top) + 3.5rem);
+}
+
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden]):not(.is-fading)) .lp-dash.is-today-v2.is-today-photo .lp-today-scroll__pad {
+  padding-top: calc(0.5rem + var(--lp-safe-top) + 3.5rem);
+}
+
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back.is-fading:not([hidden])) .lp-dash.is-today-v2.is-today-photo .lp-today-scroll__pad {
+  transition: padding-top 320ms var(--lp-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-game:has(.lp-offline-snapshot-banner.is-youre-back.is-fading:not([hidden])) .lp-dash.is-today-v2.is-today-photo .lp-today-scroll__pad {
+    transition: none;
+  }
 }
 
 .lp-dash.is-today-v2.is-today-photo #today-battle-surface {

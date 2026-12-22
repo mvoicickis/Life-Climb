@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v51"
+const CACHE_VERSION = "v52"
 const CACHE_NAME = `lifepoints-${CACHE_VERSION}`
 const PAGE_CACHE_NAME = `${CACHE_NAME}-pages`
 const OFFLINE_URL = "/offline.html"
@@ -356,6 +356,8 @@ function isOfflinePageNavigationPath(pathname) {
   return (
     pathname === "/" ||
     pathname === "/dashboard" ||
+    pathname === "/life_points" ||
+    pathname === "/settings" ||
     /^\/life_journeys\/\d+$/.test(pathname)
   )
 }
@@ -372,7 +374,12 @@ function isAuthDocumentPath(pathname) {
 }
 
 function isAllowedPageCachePath(pathname) {
-  return pathname === "/dashboard" || /^\/life_journeys\/\d+$/.test(pathname)
+  return (
+    pathname === "/dashboard" ||
+    pathname === "/life_points" ||
+    pathname === "/settings" ||
+    /^\/life_journeys\/\d+$/.test(pathname)
+  )
 }
 
 function pageCacheLookupPath(pathname) {
@@ -432,6 +439,7 @@ async function networkFirstOfflinePage(request) {
       response.type === "basic" &&
       response.headers.get("X-LP-No-Page-Cache") !== "1" &&
       !isOneShotCheerBackRequest(url) &&
+      isPlainStatsOrYouAddress(url) &&
       isCacheableHtmlDocument(response) &&
       isAllowedPageCachePath(finalUrl.pathname)
     ) {
@@ -447,6 +455,11 @@ async function networkFirstOfflinePage(request) {
 
 function isOneShotCheerBackRequest(url) {
   return url.searchParams.get("cheer_back") === "1"
+}
+
+function isPlainStatsOrYouAddress(url) {
+  if (url.pathname !== "/life_points" && url.pathname !== "/settings") return true
+  return url.search === ""
 }
 
 async function putPageCache(pathname, response) {
