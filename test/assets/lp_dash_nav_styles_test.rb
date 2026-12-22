@@ -18,6 +18,14 @@ class LpDashNavStylesTest < ActiveSupport::TestCase
     refute_match(/box-shadow/, bar)
   end
 
+  test "v4 tab link colour snaps with no fade" do
+    link = @mountain_css[/\.lp-dash-nav\.is-v4 \.lp-dash-nav__link\s*\{[^}]+\}/m]
+    assert link, "expected v4 tab link block"
+    refute_match(/transition:\s*color 160ms/, link)
+    refute_match(/color 160ms/, link)
+    assert_match(/transition:\s*transform/, link)
+  end
+
   test "v4 active tab has ink label and no background wash" do
     active = @mountain_css[/\.lp-dash-nav\.is-v4 \.lp-dash-nav__link\.is-active\s*\{[^}]+\}/m]
     assert active, "expected v4 active link block"

@@ -25,4 +25,26 @@ class LpDashNavPartialTest < ActionDispatch::IntegrationTest
     assert_select ".lp-dash-nav.is-v4 .lp-dash-nav__fab-slot", count: 1
     assert_select ".lp-dash-nav.is-v4 .lp-dash-nav__fab", count: 1
   end
+
+  test "each tab link lights on touch and still uses pressable" do
+    [ dashboard_path, life_journey_path(@journey), life_points_path, settings_path ].each do |path|
+      get path
+      assert_response :success
+      assert_select "nav.lp-dash-nav.is-v4[data-controller='dash-nav']", count: 1
+      assert_select "a.lp-dash-nav__link[data-controller='pressable']", count: 4
+      assert_select "a.lp-dash-nav__link[data-action*='pointerdown->dash-nav#down']", count: 4
+      assert_select "a.lp-dash-nav__link[data-action*='pointerup->dash-nav#up']", count: 4
+      assert_select "a.lp-dash-nav__link[data-action*='pointercancel->dash-nav#cancel']", count: 4
+      assert_select "a.lp-dash-nav__link[data-action*='click->dash-nav#click']", count: 4
+      assert_select "a.lp-dash-nav__link[data-action*='pointerdown->pressable#press']", count: 4
+    end
+  end
+
+  test "plant button keeps pressable and does not light a tab" do
+    get life_journey_path(@journey)
+
+    assert_response :success
+    assert_select ".lp-dash-nav__fab[data-controller='pressable']"
+    assert_select ".lp-dash-nav__fab[data-action*='dash-nav']", count: 0
+  end
 end
