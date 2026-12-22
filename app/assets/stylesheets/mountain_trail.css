@@ -1543,6 +1543,12 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
   padding-bottom: 0;
 }
 
+/* Pill inflates --lp-safe-top for the top buttons. Keep the photo on the real safe top. */
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-trail.is-v4 .lp-trail__scroll,
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden]):not(.is-fading)):has(.lp-rpg.is-focus-phase) .lp-trail.is-v4 .lp-trail__scroll {
+  padding-top: calc(var(--lp-safe-top) - 3.5rem);
+}
+
 .lp-trail.is-v4 .lp-trail__surface {
   container-type: size;
   container-name: trail-map;
@@ -2031,6 +2037,36 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
 .lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail-map-sign-stack,
 .lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail-map-sign {
   top: 4.75rem;
+}
+
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden])) .lp-trail.is-v4 .lp-trail__my-world-corner,
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden])) .lp-trail-hud,
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden])) .lp-trail.is-v4 .lp-trail-map-sign-stack,
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden])) .lp-trail.is-v4 .lp-trail-map-sign {
+  transition: top 320ms var(--lp-ease-out);
+}
+
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-trail.is-v4 .lp-trail-map-sign-stack,
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-trail.is-v4 .lp-trail-map-sign,
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden]):not(.is-fading)):has(.lp-rpg.is-focus-phase) .lp-trail.is-v4 .lp-trail-map-sign-stack,
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden]):not(.is-fading)):has(.lp-rpg.is-focus-phase) .lp-trail.is-v4 .lp-trail-map-sign {
+  top: calc(48px + 3.5rem);
+}
+
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail-map-sign-stack,
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail-map-sign,
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden]):not(.is-fading)):has(.lp-rpg.is-focus-phase) .lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail-map-sign-stack,
+.lp-game:has(.lp-offline-snapshot-banner.is-youre-back:not([hidden]):not(.is-fading)):has(.lp-rpg.is-focus-phase) .lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail-map-sign {
+  top: calc(4.75rem + 3.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-trail.is-v4 .lp-trail__my-world-corner,
+  .lp-trail-hud,
+  .lp-trail.is-v4 .lp-trail-map-sign-stack,
+  .lp-trail.is-v4 .lp-trail-map-sign {
+    transition: none;
+  }
 }
 
 .lp-trail.is-v4 .lp-trail__summit-banner::after {

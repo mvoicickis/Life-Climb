@@ -206,6 +206,7 @@ export async function enablePushSubscription({ vapidUrl, subscribeUrl, timeZone 
 
 export async function disablePushSubscription({ unsubscribeUrl }) {
   let endpoint = null
+  let pendingUnsubscribe = null
 
   if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
     if (typeof PushManager === "undefined") throw new Error("unsupported")
@@ -220,7 +221,7 @@ export async function disablePushSubscription({ unsubscribeUrl }) {
 
     const subscription = await registration.pushManager.getSubscription()
     endpoint = subscription?.endpoint
-    if (subscription && typeof subscription.unsubscribe === "function") await subscription.unsubscribe()
+    pendingUnsubscribe = subscription
   }
 
   const url = endpoint
@@ -228,6 +229,9 @@ export async function disablePushSubscription({ unsubscribeUrl }) {
     : unsubscribeUrl
 
   await fetchJson(url, { method: "DELETE" })
+  if (pendingUnsubscribe && typeof pendingUnsubscribe.unsubscribe === "function") {
+    await pendingUnsubscribe.unsubscribe()
+  }
   return { ok: true }
 }
 

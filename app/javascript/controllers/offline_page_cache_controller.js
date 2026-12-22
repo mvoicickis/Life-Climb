@@ -6,7 +6,7 @@ import {
   saveNoInternetPageForUser,
   withOfflinePageCacheClearTimeout
 } from "offline_page_cache"
-import { isNoInternetPage, isSavedOfflinePage } from "lib/no_internet"
+import { hasNoInternet, isNoInternetPage, isSavedOfflinePage } from "lib/no_internet"
 import {
   clearInternetBackMark,
   internetBackMarkIsFresh,
@@ -19,9 +19,10 @@ import { prefersReducedMotion } from "lib/lp_feedback"
 
 const BACK_SHOW_MS = 2000
 const BACK_FADE_MS = 320
+const TRY_NOTE_MS = 3000
 
 export default class extends Controller {
-  static targets = [ "banner", "saved", "back" ]
+  static targets = [ "banner", "saved", "savedText", "back" ]
 
   connect() {
     const userMeta = document.querySelector('meta[name="lp-user-id"]')
@@ -29,6 +30,7 @@ export default class extends Controller {
 
     this.showSnapshotBannerIfNeeded()
     this.showYouAreBackIfNeeded()
+    this.startNoInternetGuard()
 
     if (shouldWatchSavedPage()) {
       startInternetWatch({
@@ -39,14 +41,116 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.stopNoInternetGuard()
     stopInternetWatch()
     window.clearTimeout(this.backHideTimer)
     window.clearTimeout(this.backFadeTimer)
+    window.clearTimeout(this.tryNoteTimer)
   }
 
   async prepareOfflinePages(userId) {
     await bindOfflinePageCacheForUser(userId)
     await saveNoInternetPageForUser(userId)
+  }
+
+  startNoInternetGuard() {
+    this.stopNoInternetGuard()
+    this.boundGuardSubmit = (event) => this.guardOfflineSubmit(event)
+    this.boundGuardClick = (event) => this.guardOfflineMonthNav(event)
+    document.addEventListener("submit", this.boundGuardSubmit, true)
+    document.addEventListener("click", this.boundGuardClick, true)
+    this.boundResetPill = () => this.resetPillBeforeCache()
+    document.addEventListener("turbo:before-cache", this.boundResetPill)
+  }
+
+  stopNoInternetGuard() {
+    if (this.boundGuardSubmit) {
+      document.removeEventListener("submit", this.boundGuardSubmit, true)
+    }
+    if (this.boundGuardClick) {
+      document.removeEventListener("click", this.boundGuardClick, true)
+    }
+    if (this.boundResetPill) {
+      document.removeEventListener("turbo:before-cache", this.boundResetPill)
+    }
+    this.boundGuardSubmit = null
+    this.boundGuardClick = null
+    this.boundResetPill = null
+  }
+
+  // Turbo keeps a copy of Stats and You. The copy must not hold a short message.
+  resetPillBeforeCache() {
+    window.clearTimeout(this.backHideTimer)
+    window.clearTimeout(this.backFadeTimer)
+    window.clearTimeout(this.tryNoteTimer)
+    if (this.tryNoteOriginal != null) this.restoreTryAgainNote()
+    if (!isSavedOfflinePage()) this.hideYouAreBack()
+  }
+
+  guardOfflineSubmit(event) {
+    if (!hasNoInternet()) return
+
+    const form = event.target
+    if (!(form instanceof HTMLFormElement)) return
+    if (form.getAttribute("data-turbo") !== "false") return
+
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    this.showTryAgainNote()
+  }
+
+  guardOfflineMonthNav(event) {
+    if (!hasNoInternet()) return
+
+    const link = event.target.closest?.("a.lp-stats-cal__nav")
+    if (!link) return
+
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    this.showTryAgainNote()
+  }
+
+  showTryAgainNote() {
+    const message = document.querySelector('meta[name="lp-no-internet-try-note"]')?.content
+    if (!message || !this.hasBannerTarget) return
+
+    if (isSavedOfflinePage()) {
+      window.dispatchEvent(new Event("lp:no-internet-note"))
+    }
+
+    const banner = this.bannerTarget
+    if (this.hasSavedTextTarget) {
+      if (this.tryNoteOriginal == null) this.tryNoteOriginal = this.savedTextTarget.textContent
+      this.savedTextTarget.textContent = message
+    }
+
+    banner.hidden = false
+    banner.removeAttribute("hidden")
+    banner.classList.remove("is-youre-back", "is-fading")
+    if (this.hasSavedTarget) this.savedTarget.hidden = false
+    if (this.hasBackTarget) this.backTarget.hidden = true
+
+    window.clearTimeout(this.tryNoteTimer)
+    this.tryNoteTimer = window.setTimeout(() => {
+      this.tryNoteTimer = null
+      this.restoreTryAgainNote()
+    }, TRY_NOTE_MS)
+  }
+
+  restoreTryAgainNote() {
+    if (this.hasSavedTextTarget && this.tryNoteOriginal != null) {
+      this.savedTextTarget.textContent = this.tryNoteOriginal
+    }
+    this.tryNoteOriginal = null
+
+    if (isSavedOfflinePage()) {
+      this.showSnapshotBannerIfNeeded()
+      return
+    }
+
+    if (!this.hasBannerTarget) return
+    this.bannerTarget.hidden = true
+    this.bannerTarget.setAttribute("hidden", "")
   }
 
   async clearBeforeSignOut(event) {

@@ -34,6 +34,6 @@ class ServiceWorkerIntensityContractTest < ActiveSupport::TestCase
   end
 
   test "cache version bumped for intensity options" do
-    assert_match(/CACHE_VERSION = "v51"/, @source)
+    assert_match(/CACHE_VERSION = "v52"/, @source)
   end
 end
