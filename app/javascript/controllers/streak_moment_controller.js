@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { enqueue, release } from "lib/lp_overlay_queue"
 import { haptic, sound, prefersReducedMotion } from "lib/lp_feedback"
+import { buildStreakSharePicture } from "lib/streak_share_picture"
 
 const PHASES = [
   "is-avatar",
@@ -25,7 +26,8 @@ export default class extends Controller {
     "error",
     "reminderHost",
     "todayMark",
-    "check"
+    "check",
+    "animal"
   ]
   static values = {
     offerCommit: { type: Boolean, default: false },
@@ -33,11 +35,22 @@ export default class extends Controller {
     declineUrl: String,
     notSaved: String,
     commitCtaTemplate: String,
-    shareText: String
+    shareText: String,
+    days: Number,
+    mountainSrc: String,
+    logoSrc: String,
+    pictureBrand: String,
+    pictureWords: String,
+    pictureLine: String,
+    copiedNote: String,
+    shareFailedNote: String
   }
 
   connect() {
     this._busy = false
+    this._sharing = false
+    this._sharePicture = null
+    this._sharingLockTimer = null
     this._timers = []
     this.element.hidden = true
     this.element.classList.add("is-queued")
@@ -54,11 +67,16 @@ export default class extends Controller {
     }
     this.element.hidden = false
     this.element.classList.remove("is-queued")
+    this.prepareSharePicture()
     this.playSequence()
   }
 
   disconnect() {
     this.clearTimers()
+    if (this._sharingLockTimer) {
+      window.clearTimeout(this._sharingLockTimer)
+      this._sharingLockTimer = null
+    }
     release("streak")
   }
 
@@ -175,17 +193,88 @@ export default class extends Controller {
     this.dismiss()
   }
 
+  prepareSharePicture() {
+    this._sharePicture = null
+    const animalSrc = this.hasAnimalTarget
+      ? (this.animalTarget.currentSrc || this.animalTarget.src || "")
+      : ""
+
+    buildStreakSharePicture({
+      days: this.daysValue,
+      animalSrc,
+      mountainSrc: this.mountainSrcValue,
+      logoSrc: this.logoSrcValue,
+      brand: this.pictureBrandValue,
+      words: this.pictureWordsValue,
+      line: this.pictureLineValue
+    }).then((result) => {
+      if (!this.element.isConnected) return
+      this._sharePicture = result
+    }).catch(() => {})
+  }
+
   share(event) {
     event?.preventDefault?.()
+    if (this._sharing) return
     sound("cheer")
     const text = this.shareTextValue
-    if (navigator.share && text) {
-      navigator.share({ text }).catch(() => {})
+
+    if (typeof window.LifeClimbNative?.sharePicture === "function") {
+      try {
+        this.lockSharingForOneSecond()
+        if (window.LifeClimbNative.sharePicture(this._sharePicture?.base64 || "", text) === true) {
+          return
+        }
+      } catch (_error) {
+        // Fall through to clipboard.
+      }
+      this.fallbackShare(text)
       return
     }
-    if (text && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {})
+
+    if (typeof navigator.share === "function" && text) {
+      this._sharing = true
+      const file = this._sharePicture?.file
+      const canShareFiles = file && navigator.canShare?.({ files: [ file ] }) === true
+      const sharePromise = canShareFiles
+        ? navigator.share({ files: [ file ], text })
+        : navigator.share({ text })
+      sharePromise.catch((error) => {
+        if (error?.name === "AbortError") return
+        this.fallbackShare(text)
+      }).finally(() => {
+        this._sharing = false
+      })
+      return
     }
+
+    this.fallbackShare(text)
+  }
+
+  lockSharingForOneSecond() {
+    this._sharing = true
+    if (this._sharingLockTimer) window.clearTimeout(this._sharingLockTimer)
+    this._sharingLockTimer = window.setTimeout(() => {
+      this._sharing = false
+      this._sharingLockTimer = null
+    }, 1000)
+  }
+
+  fallbackShare(text) {
+    if (text && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        this.showShareNote(this.copiedNoteValue)
+      }).catch(() => {
+        this.showShareNote(this.shareFailedNoteValue)
+      })
+      return
+    }
+    this.showShareNote(this.shareFailedNoteValue)
+  }
+
+  showShareNote(message) {
+    if (!message) return
+    window.dispatchEvent(new CustomEvent("lp:short-note", { detail: { message } }))
   }
 
   showCommit(event) {

@@ -36,6 +36,14 @@
      data-streak-moment-not-saved-value="<%= t('dash.battlefield.win_not_saved') %>"
      data-streak-moment-commit-cta-template-value="<%= t('climb.streak_moment.commit_to_template') %>"
      data-streak-moment-share-text-value="<%= moment.share_text %>"
+     data-streak-moment-days-value="<%= moment.days %>"
+     data-streak-moment-mountain-src-value="<%= image_path('mountain_trail_day.webp') %>"
+     data-streak-moment-logo-src-value="/icon-192.png"
+     data-streak-moment-picture-brand-value="Life Climb"
+     data-streak-moment-picture-words-value="<%= t('climb.streak_moment.days_in_a_row') %>"
+     data-streak-moment-picture-line-value="<%= t('climb.streak_moment.picture_line') %>"
+     data-streak-moment-copied-note-value="<%= t('climb.streak_moment.copied_note') %>"
+     data-streak-moment-share-failed-note-value="<%= t('climb.streak_moment.share_failed_note') %>"
      data-record="<%= moment.new_record ? 'true' : 'false' %>"
      role="dialog"
      aria-label="<%= aria %>"
@@ -49,7 +57,8 @@
                 alt: "",
                 width: 168,
                 height: 168,
-                decoding: "async" %>
+                decoding: "async",
+                data: { streak_moment_target: "animal" } %>
         </div>
       </div>
 
