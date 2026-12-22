@@ -1503,10 +1503,6 @@ body:has(.lp-today-v2-eod-takeover.is-flow) #today-battle-surface {
   }
 }
 
-.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)) .lp-dash.is-today-v2.is-today-photo .lp-today-scroll__pad {
-  padding-top: calc(0.5rem + var(--lp-safe-top) + 3.5rem);
-}
-
 /* One place: Mountain top buttons already sit on --lp-safe-top. */
 .lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-main {
   --lp-safe-top: calc(max(env(safe-area-inset-top, 0px), var(--lp-native-safe-top, 0px)) + 3.5rem);
@@ -1871,6 +1867,10 @@ html:has(.lp-dash.is-today-v2.is-today-photo) body,
   -webkit-overflow-scrolling: touch;
   scroll-padding-bottom: calc(5.5rem + var(--lp-safe-bottom) + 1rem);
   padding: calc(0.5rem + var(--lp-safe-top)) 16px calc(5.5rem + var(--lp-safe-bottom));
+}
+
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)) .lp-dash.is-today-v2.is-today-photo .lp-today-scroll__pad {
+  padding-top: calc(0.5rem + var(--lp-safe-top) + 3.5rem);
 }
 
 .lp-dash.is-today-v2.is-today-photo #today-battle-surface {
