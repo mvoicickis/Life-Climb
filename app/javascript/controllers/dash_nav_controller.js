@@ -1,7 +1,61 @@
 import { Controller } from "@hotwired/stimulus"
+import { isHotwireNativeAndroid } from "push_subscription"
 
 const TAB_LINK = "a.lp-dash-nav__link"
 const RESTORE_MS = 500
+// Android snapshots the page as the visit starts; 120 ms lets the lit tab land in that picture.
+const ANDROID_VISIT_HOLD_MS = 120
+
+let holdTimer = null
+let holdHref = null
+let holdAction = null
+let holdWaiting = false
+let holdListenersBound = false
+
+function bindHoldListeners() {
+  if (holdListenersBound) return
+  holdListenersBound = true
+  document.addEventListener("turbo:before-visit", cancelHeldVisitOnOtherVisit)
+  document.addEventListener("turbo:visit", cancelHeldVisitOnOtherVisit)
+}
+
+function clearHeldVisit() {
+  holdWaiting = false
+  holdHref = null
+  holdAction = null
+  if (holdTimer == null) return
+  window.clearTimeout(holdTimer)
+  holdTimer = null
+}
+
+function cancelHeldVisitOnOtherVisit() {
+  if (!holdWaiting) return
+  clearHeldVisit()
+}
+
+function startHeldVisit() {
+  if (!holdWaiting || !holdHref) return
+  const href = holdHref
+  const action = holdAction
+  holdWaiting = false
+  holdTimer = null
+  holdHref = null
+  holdAction = null
+  if (window.Turbo?.visit) {
+    window.Turbo.visit(href, action ? { action } : {})
+  } else {
+    window.location.href = href
+  }
+}
+
+function scheduleHeldVisit(link) {
+  bindHoldListeners()
+  clearHeldVisit()
+  holdWaiting = true
+  holdHref = link.href
+  holdAction = link.getAttribute("data-turbo-action")
+  holdTimer = window.setTimeout(startHeldVisit, ANDROID_VISIT_HOLD_MS)
+}
 
 // Lights the tapped bottom tab on pointerdown so the Android still-picture
 // already shows the new tab. Pressable still owns the buzz.
@@ -59,6 +113,18 @@ export default class extends Controller {
     const link = this.tabLink(event)
     if (link) this.light(link)
     this.pendingVisit = true
+    if (!this.shouldHoldVisit(event, link)) return
+    event.preventDefault()
+    scheduleHeldVisit(link)
+  }
+
+  shouldHoldVisit(event, link) {
+    if (!link) return false
+    if (event.defaultPrevented) return false
+    if (event.altKey) return false
+    if (!isHotwireNativeAndroid()) return false
+    if (link.closest("[data-turbo='false']")) return false
+    return true
   }
 
   onPageShow(event) {
