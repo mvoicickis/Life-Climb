@@ -61,6 +61,7 @@ function scheduleHeldVisit(link) {
 // already shows the new tab. Pressable still owns the buzz.
 export default class extends Controller {
   connect() {
+    this.lightTabForNoInternetAddress()
     this.original = this.element.querySelector(`${TAB_LINK}.is-active`)
     this.pendingVisit = false
     this.restoreTimer = null
@@ -152,6 +153,23 @@ export default class extends Controller {
 
   links() {
     return Array.from(this.element.querySelectorAll(TAB_LINK))
+  }
+
+  // The no-internet fallback is shown at many addresses. Pick the lit tab
+  // from the address before we remember it, whichever controller connects first.
+  lightTabForNoInternetAddress() {
+    if (!this.element.closest("[data-no-internet-page]")) return
+
+    const path = window.location.pathname
+    let tab = "today"
+    if (path === "/settings" || path.startsWith("/settings/")) tab = "you"
+    else if (path === "/life_points" || path.startsWith("/life_points/")) tab = "journey"
+    else if (path.startsWith("/life_journeys/")) tab = "mountain"
+
+    this.links().forEach((link) => {
+      link.classList.remove("is-active")
+    })
+    this.element.querySelector(`.lp-dash-nav__link--${tab}`)?.classList.add("is-active")
   }
 
   tabLink(event) {

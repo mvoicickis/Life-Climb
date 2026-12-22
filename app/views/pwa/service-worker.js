@@ -1,7 +1,9 @@
-const CACHE_VERSION = "v48"
+const CACHE_VERSION = "v50"
 const CACHE_NAME = `lifepoints-${CACHE_VERSION}`
 const PAGE_CACHE_NAME = `${CACHE_NAME}-pages`
 const OFFLINE_URL = "/offline.html"
+const NO_INTERNET_URL = "/no-internet"
+const NO_INTERNET_ASSET_CONCURRENCY = 4
 const ASSET_DESTINATIONS = ["style", "script", "font", "image"]
 const HTML_CONTENT_TYPES = [
   "text/html",
@@ -170,9 +172,15 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(networkOnlyNoStore(request))
 })
 
+let pageCacheEpoch = 0
+
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "CLEAR_PAGE_CACHE") {
+    pageCacheEpoch += 1
     event.waitUntil(caches.delete(PAGE_CACHE_NAME))
+  }
+  if (event.data && event.data.type === "SAVE_NO_INTERNET_PAGE") {
+    event.waitUntil(saveNoInternetPage())
   }
 })
 
@@ -396,8 +404,14 @@ async function networkOnlyDocument(request) {
     const response = await fetch(request)
     return response
   } catch (_error) {
-    return offlineDocumentFallback()
+    return unsavedPageFallback()
   }
+}
+
+async function unsavedPageFallback() {
+  const noInternet = await matchNoInternetPage()
+  if (noInternet) return noInternet
+  return offlineDocumentFallback()
 }
 
 async function offlineDocumentFallback() {
@@ -427,7 +441,7 @@ async function networkFirstOfflinePage(request) {
   } catch (_error) {
     const cached = await matchPageCache(pageCacheLookupPath(url.pathname), url)
     if (cached) return cached
-    return offlineDocumentFallback()
+    return unsavedPageFallback()
   }
 }
 
@@ -476,6 +490,153 @@ function injectCheerBackController(html) {
   const marker = 'id="today-cheer-back"'
   if (!html.includes(marker)) return html
   return html.replace(marker, `${marker} data-controller="cheer-back"`)
+}
+
+function isStorableNoInternetResponse(response) {
+  return (
+    response &&
+    response.ok &&
+    response.status === 200 &&
+    !response.redirected &&
+    response.headers.get("X-LP-No-Page-Cache") !== "1" &&
+    isCacheableHtmlDocument(response)
+  )
+}
+
+async function matchNoInternetPage() {
+  const cache = await caches.open(PAGE_CACHE_NAME)
+  const cached = await cache.match(pageCacheRequestForPath(NO_INTERNET_URL))
+  if (!cached) return null
+
+  const html = await cached.text()
+  return new Response(html, {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8" }
+  })
+}
+
+async function saveNoInternetPage() {
+  const epoch = pageCacheEpoch
+  try {
+    const response = await fetch(NO_INTERNET_URL, {
+      credentials: "same-origin",
+      cache: "no-store"
+    })
+    if (!isStorableNoInternetResponse(response)) return
+    if (epoch !== pageCacheEpoch) return
+
+    const html = await response.clone().text()
+    const assetsReady = await cacheNoInternetPageAssets(html)
+    if (!assetsReady) return
+    if (epoch !== pageCacheEpoch) return
+
+    await putPageCache(NO_INTERNET_URL, response)
+    if (epoch !== pageCacheEpoch) {
+      const cache = await caches.open(PAGE_CACHE_NAME)
+      await cache.delete(pageCacheRequestForPath(NO_INTERNET_URL))
+    }
+  } catch (_error) {
+    /* keep the older saved copy */
+  }
+}
+
+function collectNoInternetAssetUrls(html) {
+  const urls = new Set()
+  const add = (raw) => {
+    const href = sameOriginPageAssetUrl(raw)
+    if (href) urls.add(href)
+  }
+
+  const linkRe = /<link\b[^>]*>/gi
+  let match
+  while ((match = linkRe.exec(html))) {
+    const tag = match[0]
+    const rel = ((tag.match(/\srel=["']([^"']+)["']/i) || [])[1] || "").toLowerCase()
+    const asType = ((tag.match(/\sas=["']([^"']+)["']/i) || [])[1] || "").toLowerCase()
+    const href = (tag.match(/\shref=["']([^"']+)["']/i) || [])[1]
+    if (!href) continue
+    if (rel.includes("stylesheet") || rel.includes("modulepreload")) add(href)
+    if (rel.includes("preload") && (asType === "font" || asType === "style" || asType === "script" || asType === "image")) {
+      add(href)
+    }
+  }
+
+  const scriptRe = /<script\b[^>]*\ssrc=["']([^"']+)["'][^>]*>/gi
+  while ((match = scriptRe.exec(html))) add(match[1])
+
+  const imgRe = /<img\b[^>]*\ssrc=["']([^"']+)["'][^>]*>/gi
+  while ((match = imgRe.exec(html))) add(match[1])
+
+  const importMapMatch = html.match(/<script[^>]*type=["']importmap["'][^>]*>([\s\S]*?)<\/script>/i)
+  if (importMapMatch) {
+    try {
+      const data = JSON.parse(importMapMatch[1])
+      collectImportMapValues(data.imports, add)
+      const scopes = data.scopes || {}
+      Object.keys(scopes).forEach((scope) => collectImportMapValues(scopes[scope], add))
+    } catch (_error) {
+      /* ignore a broken import map */
+    }
+  }
+
+  return Array.from(urls)
+}
+
+function collectImportMapValues(map, add) {
+  if (!map || typeof map !== "object") return
+  Object.keys(map).forEach((key) => {
+    if (typeof map[key] === "string") add(map[key])
+  })
+}
+
+function sameOriginPageAssetUrl(raw) {
+  if (!raw || raw.startsWith("data:") || raw.startsWith("blob:")) return null
+  try {
+    const url = new URL(raw, self.location.origin)
+    if (url.origin !== self.location.origin) return null
+    if (url.pathname === NO_INTERNET_URL) return null
+    if (url.pathname.endsWith(".mp3") || url.pathname.includes("/sounds/")) return null
+    if (url.pathname.endsWith(".html")) return null
+    return url.href
+  } catch (_error) {
+    return null
+  }
+}
+
+async function cacheNoInternetPageAssets(html) {
+  const urls = collectNoInternetAssetUrls(html)
+  let failed = false
+  let next = 0
+
+  async function worker() {
+    while (next < urls.length) {
+      const index = next
+      next += 1
+      const ok = await cacheOneNoInternetAsset(urls[index])
+      if (!ok) failed = true
+    }
+  }
+
+  const workers = []
+  const limit = Math.min(NO_INTERNET_ASSET_CONCURRENCY, urls.length)
+  for (let i = 0; i < limit; i += 1) workers.push(worker())
+  await Promise.all(workers)
+  return !failed
+}
+
+async function cacheOneNoInternetAsset(url) {
+  try {
+    const cache = await caches.open(CACHE_NAME)
+    const cached = await cache.match(url)
+    if (cached) return true
+
+    const response = await fetch(url, { credentials: "same-origin" })
+    if (!response.ok || response.redirected || isHtmlContentType(response)) return false
+    await cache.put(url, response.clone())
+    return true
+  } catch (_error) {
+    return false
+  }
 }
 
 async function networkOnlyNoStore(request) {

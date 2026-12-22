@@ -1,0 +1,49 @@
+<% content_for :title, t("offline.no_internet_title") %>
+<% content_for :lp_game, true %>
+<% content_for :lp_hide_top_nav, true %>
+<% turbo_exempts_page_from_cache %>
+
+<div data-controller="no-internet-retry"
+     data-no-internet-page
+     data-no-internet-retry-looking-value="<%= t("offline.looking") %>"
+     data-no-internet-retry-retry-value="<%= t("offline.try_again") %>">
+  <div class="lp-dash is-today-v2 is-today-photo lp-no-internet">
+    <div class="lp-today-photo-shell">
+      <div class="lp-today-photo-bg" aria-hidden="true">
+        <%= image_tag "today_background.webp",
+              alt: "",
+              decoding: "async",
+              class: "lp-today-photo-bg__img" %>
+      </div>
+
+      <div class="lp-no-internet__body">
+        <div class="lp-today-finale__hero lp-today-camp-finished-moment__hero lp-no-internet__hero">
+          <div class="lp-today-top__bubble">
+            <p class="lp-today-top__hi"><%= t("offline.no_internet_title") %></p>
+            <p class="lp-today-top__sub"><%= t("offline.no_internet_body") %></p>
+          </div>
+          <span class="lp-today-top__animal" aria-hidden="true">
+            <%= image_tag today_bubble_avatar_path(current_user),
+                  class: "lp-today-top__animal-img",
+                  alt: "",
+                  width: 200,
+                  height: 200,
+                  decoding: "async" %>
+          </span>
+        </div>
+
+        <div class="lp-no-internet__card">
+          <button type="button"
+                  class="lp-btn-3d is-green lp-no-internet__retry"
+                  data-no-internet-retry-target="button"
+                  data-action="click->no-internet-retry#tap">
+            <%= t("offline.try_again") %>
+          </button>
+          <p class="lp-no-internet__note"><%= t("offline.keeps_looking") %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%= render "shared/lp_dash_nav", active: :today %>
+</div>

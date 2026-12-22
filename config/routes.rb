@@ -26,6 +26,7 @@ Rails.application.routes.draw do
   resource :dashboard, only: :show, controller: "dashboard" do
     resource :quick_battles, only: :create, controller: "dashboard/quick_battles"
   end
+  get "no-internet", to: "no_internet#show", as: :no_internet
   post "/today/battles", to: "dashboard/today_battles#create", as: :today_battles
   post "/today/cheer_seen", to: "today/cheer_seens#create", as: :today_cheer_seen
   patch "/today/focus", to: "today/focuses#update", as: :today_focus
