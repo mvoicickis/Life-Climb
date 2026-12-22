@@ -55,9 +55,10 @@ class TodayWinQueueContractTest < ActiveSupport::TestCase
     refute_includes abort_handler, "rollbackTodayWinRow"
     refute_includes abort_handler, "finishWinSubmit(rowHost, false)"
 
-    failure_handler = @juicy[/onFailure: \(\) => this\.finishWinSubmit\(rowHost, false\)/]
+    failure_handler = @juicy[/onFailure: \(info\) => this\.finishWinSubmit\(rowHost, false, info\?\.networkFailed\)/]
     assert failure_handler.present?, "real failure still rolls back"
     assert_includes @juicy, "showWinSaveNotice"
+    assert_includes @juicy, "rollbackTodayWinRow"
   end
 
   test "Today undo uses DELETE complete" do

@@ -58,7 +58,7 @@ async function runTodayWin(job) {
     })
 
     if (!response.ok) {
-      job.onFailure?.()
+      job.onFailure?.({ networkFailed: false })
       return
     }
 
@@ -82,7 +82,7 @@ async function runTodayWin(job) {
       job.onAbort?.()
       return
     }
-    job.onFailure?.()
+    job.onFailure?.({ networkFailed: true })
   } finally {
     if (!isAddJob(job)) winUndoFinished += 1
   }

@@ -5,10 +5,12 @@ import {
   showWinSaveNotice,
   clearWinSaveNotice,
   turboSubmitOk,
+  turboSubmitNetworkFailed,
   winSubmitHostFromForm,
   storeWinTickOrigin
 } from "lib/battle_win_feedback"
 import { enqueueTodayWin, snapshotTodayWinForm } from "lib/today_win_queue"
+import { hasNoInternet, noInternetWinNote } from "lib/no_internet"
 import { burst, hapticSuccess, markTapBurst, prefersReducedMotion } from "lib/lp_feedback"
 
 // Click-time bounce + flat particle burst. No "+N Battle strength" float on win.
@@ -32,6 +34,14 @@ export default class extends Controller {
         event.preventDefault()
         this.queueTodayBattleWin()
       }
+      return
+    }
+
+    if (hasNoInternet()) {
+      event.preventDefault()
+      const rowHost = winSubmitHostFromForm(this.element)
+      const note = noInternetWinNote()
+      if (note && rowHost) showWinSaveNotice(rowHost, note)
       return
     }
 
@@ -117,7 +127,11 @@ export default class extends Controller {
     if (!this.deferRewardValue) return
     if (this.queuesTodayBattleWin()) return
 
-    this.finishWinSubmit(winSubmitHostFromForm(event.target), turboSubmitOk(event))
+    this.finishWinSubmit(
+      winSubmitHostFromForm(event.target),
+      turboSubmitOk(event),
+      turboSubmitNetworkFailed(event)
+    )
   }
 
   queuesTodayBattleWin() {
@@ -131,7 +145,7 @@ export default class extends Controller {
     enqueueTodayWin({
       ...snapshot,
       onSuccess: () => this.finishWinSubmit(rowHost, true),
-      onFailure: () => this.finishWinSubmit(rowHost, false),
+      onFailure: (info) => this.finishWinSubmit(rowHost, false, info?.networkFailed),
       onAbort: () => {
         lockWinSubmit(rowHost, false)
         this.playing = false
@@ -139,7 +153,7 @@ export default class extends Controller {
     })
   }
 
-  finishWinSubmit(rowHost, ok) {
+  finishWinSubmit(rowHost, ok, networkFailed = false) {
     lockWinSubmit(rowHost, false)
     this.playing = false
 
@@ -155,7 +169,7 @@ export default class extends Controller {
     }
 
     rollbackTodayWinRow(rowHost)
-    const message = this.winNotSavedValue
+    const message = networkFailed ? noInternetWinNote() : this.winNotSavedValue
     if (message && rowHost) showWinSaveNotice(rowHost, message)
   }
 

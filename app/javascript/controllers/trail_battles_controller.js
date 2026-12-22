@@ -5,8 +5,10 @@ import {
   lockWinSubmit,
   rollbackTrailWinRow,
   showWinSaveNotice,
-  turboSubmitOk
+  turboSubmitOk,
+  turboSubmitNetworkFailed
 } from "lib/battle_win_feedback"
+import { hasNoInternet, noInternetWinNote } from "lib/no_internet"
 import { RESTORE_EVENT } from "controllers/trail_camp_finish_controller"
 // Daily toggle + title parsing + camp rename + session win toasts inside trail battle sheet.
 export default class extends Controller {
@@ -339,6 +341,13 @@ export default class extends Controller {
     const row = form.closest?.(".lp-trail-battles__row")
     if (!row) return
 
+    if (hasNoInternet()) {
+      event.preventDefault()
+      const note = noInternetWinNote()
+      if (note) showWinSaveNotice(row, note)
+      return
+    }
+
     if (row.dataset.winInFlight === "1") {
       event.preventDefault()
       return
@@ -356,6 +365,13 @@ export default class extends Controller {
 
     const row = form.closest(".lp-trail-battles__row.is-open")
     if (!row) return
+
+    if (hasNoInternet()) {
+      event.preventDefault()
+      const note = noInternetWinNote()
+      if (note) showWinSaveNotice(row, note)
+      return
+    }
 
     if (row.dataset.winInFlight === "1") {
       event.preventDefault()
@@ -376,7 +392,7 @@ export default class extends Controller {
 
     if (!turboSubmitOk(event)) {
       rollbackTrailWinRow(row)
-      const message = this.winNotSavedValue
+      const message = turboSubmitNetworkFailed(event) ? noInternetWinNote() : this.winNotSavedValue
       if (message && row) showWinSaveNotice(row, message)
       return
     }

@@ -6,31 +6,42 @@ import {
   saveNoInternetPageForUser,
   withOfflinePageCacheClearTimeout
 } from "offline_page_cache"
+import { isNoInternetPage, isSavedOfflinePage } from "lib/no_internet"
+import {
+  clearInternetBackMark,
+  internetBackMarkIsFresh,
+  pageHasTypedTextOrOpenSheet,
+  shouldWatchSavedPage,
+  startInternetWatch,
+  stopInternetWatch
+} from "lib/internet_check"
+import { prefersReducedMotion } from "lib/lp_feedback"
+
+const BACK_SHOW_MS = 2000
+const BACK_FADE_MS = 320
 
 export default class extends Controller {
-  static targets = ["banner", "message"]
-
-  static values = {
-    snapshotBanner: String,
-    snapshotBannerYesterday: String,
-    snapshotBannerDated: String
-  }
+  static targets = [ "banner", "saved", "back" ]
 
   connect() {
     const userMeta = document.querySelector('meta[name="lp-user-id"]')
     if (userMeta?.content) this.prepareOfflinePages(userMeta.content)
 
     this.showSnapshotBannerIfNeeded()
-    this.onlineHandler = () => {
-      if (document.querySelector('meta[name="lp-offline-snapshot-at"]')) {
-        window.location.reload()
-      }
+    this.showYouAreBackIfNeeded()
+
+    if (shouldWatchSavedPage()) {
+      startInternetWatch({
+        canOpen: () => !pageHasTypedTextOrOpenSheet(),
+        checkAfterNote: true
+      })
     }
-    window.addEventListener("online", this.onlineHandler)
   }
 
   disconnect() {
-    window.removeEventListener("online", this.onlineHandler)
+    stopInternetWatch()
+    window.clearTimeout(this.backHideTimer)
+    window.clearTimeout(this.backFadeTimer)
   }
 
   async prepareOfflinePages(userId) {
@@ -68,45 +79,52 @@ export default class extends Controller {
   }
 
   showSnapshotBannerIfNeeded() {
-    if (!this.hasBannerTarget || !this.hasMessageTarget) return
+    if (!this.hasBannerTarget) return
+    if (!isSavedOfflinePage()) return
 
-    const meta = document.querySelector('meta[name="lp-offline-snapshot-at"]')
-    if (!meta?.content) return
-
-    const snapshotAt = new Date(meta.content)
-    if (Number.isNaN(snapshotAt.getTime())) return
-
-    this.messageTarget.textContent = this.formatBannerMessage(snapshotAt)
     this.bannerTarget.hidden = false
     this.bannerTarget.removeAttribute("hidden")
+    this.bannerTarget.classList.remove("is-youre-back")
+    if (this.hasSavedTarget) this.savedTarget.hidden = false
+    if (this.hasBackTarget) this.backTarget.hidden = true
   }
 
-  formatBannerMessage(snapshotAt) {
-    const now = new Date()
-    const time = new Intl.DateTimeFormat(undefined, {
-      hour: "numeric",
-      minute: "2-digit"
-    }).format(snapshotAt)
-
-    const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
-    const dayDiff = Math.round((startOfDay(now) - startOfDay(snapshotAt)) / 86400000)
-
-    if (dayDiff === 0) {
-      return this.interpolate(this.snapshotBannerValue, { time })
-    }
-    if (dayDiff === 1) {
-      return this.interpolate(this.snapshotBannerYesterdayValue, { time })
+  showYouAreBackIfNeeded() {
+    if (!this.hasBannerTarget) return
+    if (isSavedOfflinePage() || isNoInternetPage()) return
+    if (!internetBackMarkIsFresh()) {
+      clearInternetBackMark()
+      return
     }
 
-    const date = new Intl.DateTimeFormat(undefined, {
-      day: "numeric",
-      month: "short"
-    }).format(snapshotAt)
-    return this.interpolate(this.snapshotBannerDatedValue, { date, time })
+    clearInternetBackMark()
+    this.bannerTarget.hidden = false
+    this.bannerTarget.removeAttribute("hidden")
+    this.bannerTarget.classList.add("is-youre-back")
+    if (this.hasSavedTarget) this.savedTarget.hidden = true
+    if (this.hasBackTarget) this.backTarget.hidden = false
+
+    this.backHideTimer = window.setTimeout(() => {
+      this.backHideTimer = null
+      if (prefersReducedMotion()) {
+        this.hideYouAreBack()
+        return
+      }
+      this.bannerTarget.classList.add("is-fading")
+      this.backFadeTimer = window.setTimeout(() => {
+        this.backFadeTimer = null
+        this.hideYouAreBack()
+      }, BACK_FADE_MS)
+    }, BACK_SHOW_MS)
   }
 
-  interpolate(template, vars) {
-    return template.replace(/%\{(\w+)\}/g, (_match, key) => vars[key] ?? "")
+  hideYouAreBack() {
+    if (!this.hasBannerTarget) return
+    this.bannerTarget.classList.remove("is-youre-back", "is-fading")
+    this.bannerTarget.hidden = true
+    this.bannerTarget.setAttribute("hidden", "")
+    if (this.hasSavedTarget) this.savedTarget.hidden = false
+    if (this.hasBackTarget) this.backTarget.hidden = true
   }
 
   submitForm(form) {

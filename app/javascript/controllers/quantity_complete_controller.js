@@ -7,6 +7,7 @@ import {
   winSubmitHostFromForm
 } from "lib/battle_win_feedback"
 import { enqueueTodayWin, snapshotTodayWinForm } from "lib/today_win_queue"
+import { hasNoInternet, noInternetWinNote } from "lib/no_internet"
 
 // Intercepts checkbox complete for quantified battles, asks for an amount, then submits.
 export default class extends Controller {
@@ -17,6 +18,15 @@ export default class extends Controller {
   }
 
   intercept(event) {
+    if (hasNoInternet()) {
+      event.preventDefault()
+      event.stopPropagation()
+      const rowHost = winSubmitHostFromForm(this.formTarget || this.element)
+      const note = noInternetWinNote()
+      if (note && rowHost) showWinSaveNotice(rowHost, note)
+      return
+    }
+
     if (this.readyToSubmit) {
       if (this.formTarget?.closest(".lp-today-v2-row")) {
         event.preventDefault()
@@ -92,10 +102,11 @@ export default class extends Controller {
     enqueueTodayWin({
       ...snapshot,
       onSuccess: () => lockWinSubmit(rowHost, false),
-      onFailure: () => {
+      onFailure: (info) => {
         lockWinSubmit(rowHost, false)
         rollbackTodayWinRow(rowHost)
-        if (message && rowHost) showWinSaveNotice(rowHost, message)
+        const notice = info?.networkFailed ? noInternetWinNote() : message
+        if (notice && rowHost) showWinSaveNotice(rowHost, notice)
       },
       onAbort: () => lockWinSubmit(rowHost, false)
     })

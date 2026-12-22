@@ -44,6 +44,8 @@ class NoInternetControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav.lp-dash-nav a", text: /You/
     assert_select "link[rel=stylesheet][data-turbo-track=reload]"
     assert_select ".lp-dash.is-today-v2.is-today-photo.lp-no-internet"
+    assert_select "img.lp-today-photo-bg__img[decoding=sync]"
+    assert_select "img.lp-today-top__animal-img[decoding=sync]"
     refute_includes response.body, "Find a job"
     refute_includes response.body, "Become a Ruby on Rails developer"
   end
