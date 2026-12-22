@@ -1,6 +1,7 @@
 <% content_for :title, t("settings.title") %>
 <% content_for :lp_game, true %>
 <% content_for :lp_hide_top_nav, true %>
+<% turbo_exempts_page_from_cache %>
 <% highlight = params[:highlight].to_s %>
 <% open_panel = highlight == "name" ? highlight : nil %>
 

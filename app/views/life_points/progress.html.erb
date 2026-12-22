@@ -1,6 +1,7 @@
 <% content_for :title, t("progress.title") %>
 <% content_for :lp_game, true %>
 <% content_for :lp_hide_top_nav, true %>
+<% turbo_exempts_page_from_cache %>
 
 <div class="lp-progress lp-stats is-calm">
   <%= render "life_points/stats_simple_hero",

@@ -23,4 +23,25 @@ class TodayMountainTurboNoCacheTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "meta[name=turbo-cache-control][content=?]", "no-cache"
   end
+
+  test "GET Stats tells Turbo not to cache the page" do
+    get life_points_path
+
+    assert_response :success
+    assert_select "meta[name=turbo-cache-control][content=?]", "no-cache"
+  end
+
+  test "GET More stats tells Turbo not to cache the page" do
+    get more_life_points_path
+
+    assert_response :success
+    assert_select "meta[name=turbo-cache-control][content=?]", "no-cache"
+  end
+
+  test "GET You tells Turbo not to cache the page" do
+    get settings_path
+
+    assert_response :success
+    assert_select "meta[name=turbo-cache-control][content=?]", "no-cache"
+  end
 end
