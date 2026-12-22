@@ -26,14 +26,40 @@ class LpDashNavStylesTest < ActiveSupport::TestCase
     assert_match(/transition:\s*transform/, link)
   end
 
-  test "v4 active tab has ink label and no background wash" do
+  test "v4 active tab has ink label and bordered square marker" do
     active = @mountain_css[/\.lp-dash-nav\.is-v4 \.lp-dash-nav__link\.is-active\s*\{[^}]+\}/m]
     assert active, "expected v4 active link block"
 
     assert_match(/color:\s*var\(--lp-ink\)/, active)
     assert_match(/font-weight:\s*800/, active)
     assert_match(/background:\s*transparent/, active)
-    refute_match(/rgba\(87,\s*211,\s*91/, active)
+
+    square = @mountain_css[/\.lp-dash-nav\.is-v4 \.lp-dash-nav__link\.is-active::before\s*\{[^}]+\}/m]
+    assert square, "expected active tab square marker"
+    assert_match(/border:\s*2px solid color-mix/, square)
+    assert_match(/var\(--lp-muted\)/, square)
+    assert_match(/var\(--lp-border\)/, square)
+    assert_match(/var\(--lp-surface\)/, square)
+    refute_match(/#[0-9a-fA-F]{3,8}/, square)
+  end
+
+  test "v4 tab icons use one picker token per tab" do
+    assert_match(
+      /\.lp-dash-nav\.is-v4 \.lp-dash-nav__link--today \.lp-dash-nav__icon\s*\{[^}]*var\(--lp-picker-amber\)/m,
+      @mountain_css
+    )
+    assert_match(
+      /\.lp-dash-nav\.is-v4 \.lp-dash-nav__link--mountain \.lp-dash-nav__icon\s*\{[^}]*var\(--lp-picker-green\)/m,
+      @mountain_css
+    )
+    assert_match(
+      /\.lp-dash-nav\.is-v4 \.lp-dash-nav__link--journey \.lp-dash-nav__icon\s*\{[^}]*var\(--lp-picker-blue\)/m,
+      @mountain_css
+    )
+    assert_match(
+      /\.lp-dash-nav\.is-v4 \.lp-dash-nav__link--you \.lp-dash-nav__icon\s*\{[^}]*var\(--lp-picker-purple\)/m,
+      @mountain_css
+    )
   end
 
   test "global dash nav active rule does not set a green background" do

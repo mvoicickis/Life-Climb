@@ -4800,9 +4800,68 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
 }
 
 .lp-dash-nav.is-v4 .lp-dash-nav__link.is-active {
+  position: relative;
   color: var(--lp-ink);
   font-weight: 800;
   background: transparent;
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__link--today .lp-dash-nav__icon {
+  color: color-mix(in srgb, var(--lp-picker-amber) 82%, var(--lp-ink));
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__link--mountain .lp-dash-nav__icon {
+  color: color-mix(in srgb, var(--lp-picker-green) 77%, var(--lp-ink));
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__link--journey .lp-dash-nav__icon {
+  color: color-mix(in srgb, var(--lp-picker-blue) 90%, var(--lp-ink));
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__link--you .lp-dash-nav__icon {
+  color: color-mix(in srgb, var(--lp-picker-purple) 94%, var(--lp-ink));
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__icon svg {
+  fill: none;
+  stroke: currentColor;
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__link--today .lp-dash-nav__icon svg circle {
+  fill: color-mix(in srgb, var(--lp-picker-amber) 25%, var(--lp-surface));
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__link--mountain .lp-dash-nav__icon svg path:first-child {
+  fill: color-mix(in srgb, var(--lp-picker-green) 25%, var(--lp-surface));
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__link--journey .lp-dash-nav__icon svg path {
+  fill: none;
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__link--you .lp-dash-nav__icon svg circle {
+  fill: color-mix(in srgb, var(--lp-picker-purple) 25%, var(--lp-surface));
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__link.is-active::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  box-sizing: border-box;
+  width: 3.5rem;
+  height: 3rem;
+  border: 2px solid color-mix(in srgb, var(--lp-muted) 14%, var(--lp-border));
+  border-radius: var(--lp-radius-field);
+  background: color-mix(in srgb, var(--lp-muted) 10%, var(--lp-surface));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.lp-dash-nav.is-v4 .lp-dash-nav__link.is-active > * {
+  position: relative;
+  z-index: 1;
 }
 
 .lp-dash-nav__fab-slot {
