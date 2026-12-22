@@ -24,6 +24,11 @@ en:
     snapshot_banner: "You're offline. Last updated at %{time}."
     snapshot_banner_yesterday: "You're offline. Last updated yesterday at %{time}."
     snapshot_banner_dated: "You're offline. Last updated %{date} at %{time}."
+    no_internet_title: "No internet right now"
+    no_internet_body: "Your wins are safe."
+    try_again: "Try again"
+    looking: "Looking…"
+    keeps_looking: "I keep looking too. The page opens by itself."
   title_limit:
     at_max: "%{count} of %{max} letters used"
   companion:

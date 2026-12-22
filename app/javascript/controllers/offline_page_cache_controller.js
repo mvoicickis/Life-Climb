@@ -3,6 +3,7 @@ import {
   clearOfflinePageCache,
   clearOfflinePageCacheUserBinding,
   bindOfflinePageCacheForUser,
+  saveNoInternetPageForUser,
   withOfflinePageCacheClearTimeout
 } from "offline_page_cache"
 
@@ -17,7 +18,7 @@ export default class extends Controller {
 
   connect() {
     const userMeta = document.querySelector('meta[name="lp-user-id"]')
-    if (userMeta?.content) bindOfflinePageCacheForUser(userMeta.content)
+    if (userMeta?.content) this.prepareOfflinePages(userMeta.content)
 
     this.showSnapshotBannerIfNeeded()
     this.onlineHandler = () => {
@@ -30,6 +31,11 @@ export default class extends Controller {
 
   disconnect() {
     window.removeEventListener("online", this.onlineHandler)
+  }
+
+  async prepareOfflinePages(userId) {
+    await bindOfflinePageCacheForUser(userId)
+    await saveNoInternetPageForUser(userId)
   }
 
   async clearBeforeSignOut(event) {

@@ -57,7 +57,7 @@ class ServiceWorkerActionsContractTest < ActiveSupport::TestCase
   end
 
   test "cache version bumped for high_five push visibility" do
-    assert_includes @source, 'CACHE_VERSION = "v48"'
+    assert_includes @source, 'CACHE_VERSION = "v50"'
     assert_includes @source, "PAGE_CACHE_NAME"
     assert_includes @source, "-pages"
   end
@@ -126,6 +126,78 @@ class ServiceWorkerActionsContractTest < ActiveSupport::TestCase
   test "clear page cache message handler" do
     assert_includes @source, "CLEAR_PAGE_CACHE"
     assert_includes @source, "caches.delete(PAGE_CACHE_NAME)"
+  end
+
+  test "unsaved full pages fall back to saved no-internet then offline.html" do
+    document_fn = @source[/async function networkOnlyDocument[\s\S]*?(?=async function unsavedPageFallback)/]
+    assert document_fn.present?, "expected networkOnlyDocument in the service worker"
+    assert_includes document_fn, "unsavedPageFallback()"
+    refute_includes document_fn, "cache.put"
+
+    saved_fn = @source[/async function networkFirstOfflinePage[\s\S]*?(?=function isOneShotCheerBackRequest)/]
+    assert saved_fn.present?, "expected networkFirstOfflinePage in the service worker"
+    assert_includes saved_fn, "matchPageCache(pageCacheLookupPath(url.pathname), url)"
+    assert_includes saved_fn, "unsavedPageFallback()"
+
+    fallback_fn = @source[/async function unsavedPageFallback[\s\S]*?(?=async function offlineDocumentFallback)/]
+    assert fallback_fn.present?, "expected unsavedPageFallback in the service worker"
+    assert_includes fallback_fn, "matchNoInternetPage()"
+    assert_includes fallback_fn, "offlineDocumentFallback()"
+
+    match_fn = @source[/async function matchNoInternetPage[\s\S]*?(?=async function saveNoInternetPage)/]
+    assert match_fn.present?, "expected matchNoInternetPage in the service worker"
+    assert_includes match_fn, "PAGE_CACHE_NAME"
+    assert_includes match_fn, "NO_INTERNET_URL"
+    assert_includes match_fn, "status: 200"
+  end
+
+  test "no-internet page is stored in the page cache after assets are ready" do
+    save_fn = @source[/async function saveNoInternetPage[\s\S]*?(?=function collectNoInternetAssetUrls)/]
+    assert save_fn.present?, "expected saveNoInternetPage in the service worker"
+    assert_includes save_fn, "NO_INTERNET_URL"
+    assert_includes save_fn, "isStorableNoInternetResponse"
+    assert_includes save_fn, "cacheNoInternetPageAssets"
+    assert_includes save_fn, "putPageCache(NO_INTERNET_URL, response)"
+    assert_includes save_fn, "pageCacheEpoch"
+    assert_includes save_fn, 'cache: "no-store"'
+
+    asset_fn = @source[/async function cacheOneNoInternetAsset[\s\S]*?(?=async function networkOnlyNoStore)/]
+    assert asset_fn.present?, "expected cacheOneNoInternetAsset in the service worker"
+    refute_includes asset_fn, "no-store"
+
+    store_fn = @source[/function isStorableNoInternetResponse[\s\S]*?(?=async function matchNoInternetPage)/]
+    assert store_fn.present?, "expected isStorableNoInternetResponse in the service worker"
+    assert_includes store_fn, "response.status === 200"
+    assert_includes store_fn, "!response.redirected"
+    assert_includes store_fn, "X-LP-No-Page-Cache"
+    assert_includes store_fn, "isCacheableHtmlDocument"
+
+    assets_fn = @source[/async function cacheNoInternetPageAssets[\s\S]*?(?=async function cacheOneNoInternetAsset)/]
+    assert assets_fn.present?, "expected cacheNoInternetPageAssets in the service worker"
+    assert_includes assets_fn, "NO_INTERNET_ASSET_CONCURRENCY"
+    assert_includes @source, "SAVE_NO_INTERNET_PAGE"
+  end
+
+  test "sign-out still clears the page cache and a running save cannot put it back" do
+    handler = @source[/self\.addEventListener\("message"[\s\S]*?(?=self\.addEventListener\("push")/]
+    assert handler.present?, "expected message listener in the service worker"
+    assert_includes handler, "CLEAR_PAGE_CACHE"
+    assert_includes handler, "pageCacheEpoch += 1"
+    assert_includes handler, "caches.delete(PAGE_CACHE_NAME)"
+    assert_includes handler, "SAVE_NO_INTERNET_PAGE"
+
+    save_fn = @source[/async function saveNoInternetPage[\s\S]*?(?=function collectNoInternetAssetUrls)/]
+    assert save_fn.present?, "expected saveNoInternetPage in the service worker"
+    assert_includes save_fn, "epoch !== pageCacheEpoch"
+    assert_includes save_fn, "cache.delete(pageCacheRequestForPath(NO_INTERNET_URL))"
+  end
+
+  test "auth pages stay untouched by the no-internet fallback" do
+    fetch_handler = @source[/self\.addEventListener\("fetch"[\s\S]*?(?=let pageCacheEpoch)/]
+    assert fetch_handler.present?, "expected fetch listener in the service worker"
+    assert_includes fetch_handler, "isAuthDocumentPath(url.pathname)"
+    refute_includes fetch_handler, "unsavedPageFallback"
+    refute_includes fetch_handler, "NO_INTERNET_URL"
   end
 
   test "install skipWaiting runs even if precache fails" do
