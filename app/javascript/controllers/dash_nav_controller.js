@@ -1,0 +1,114 @@
+import { Controller } from "@hotwired/stimulus"
+
+const TAB_LINK = "a.lp-dash-nav__link"
+const RESTORE_MS = 500
+
+// Lights the tapped bottom tab on pointerdown so the Android still-picture
+// already shows the new tab. Pressable still owns the buzz.
+export default class extends Controller {
+  connect() {
+    this.original = this.element.querySelector(`${TAB_LINK}.is-active`)
+    this.pendingVisit = false
+    this.restoreTimer = null
+    this.boundBeforeCache = this.restoreOriginal.bind(this)
+    this.boundPageShow = this.onPageShow.bind(this)
+    this.boundFetchError = this.onFetchError.bind(this)
+    document.addEventListener("turbo:before-cache", this.boundBeforeCache)
+    window.addEventListener("pageshow", this.boundPageShow)
+    document.addEventListener("turbo:fetch-request-error", this.boundFetchError)
+  }
+
+  disconnect() {
+    this.clearRestoreTimer()
+    document.removeEventListener("turbo:before-cache", this.boundBeforeCache)
+    window.removeEventListener("pageshow", this.boundPageShow)
+    document.removeEventListener("turbo:fetch-request-error", this.boundFetchError)
+  }
+
+  down(event) {
+    if (!this.isPrimaryPointer(event)) return
+    const link = this.tabLink(event)
+    if (!link) return
+    this.clearRestoreTimer()
+    this.light(link)
+  }
+
+  up(event) {
+    if (!this.isPrimaryPointer(event)) return
+    this.clearRestoreTimer()
+    this.restoreTimer = window.setTimeout(() => {
+      this.restoreTimer = null
+      this.pendingVisit = false
+      this.restoreOriginal()
+    }, RESTORE_MS)
+  }
+
+  cancel() {
+    this.clearRestoreTimer()
+    this.pendingVisit = false
+    this.restoreOriginal()
+  }
+
+  click(event) {
+    this.clearRestoreTimer()
+    if (this.isModifiedClick(event)) {
+      this.pendingVisit = false
+      this.restoreOriginal()
+      return
+    }
+    const link = this.tabLink(event)
+    if (link) this.light(link)
+    this.pendingVisit = true
+  }
+
+  onPageShow(event) {
+    if (event.persisted) this.restoreOriginal()
+  }
+
+  onFetchError() {
+    if (!this.pendingVisit) return
+    this.pendingVisit = false
+    this.restoreOriginal()
+  }
+
+  restoreOriginal() {
+    this.clearRestoreTimer()
+    this.links().forEach((link) => {
+      link.classList.toggle("is-active", link === this.original)
+    })
+  }
+
+  light(link) {
+    this.links().forEach((other) => {
+      other.classList.toggle("is-active", other === link)
+    })
+  }
+
+  links() {
+    return Array.from(this.element.querySelectorAll(TAB_LINK))
+  }
+
+  tabLink(event) {
+    const fromCurrent = event.currentTarget?.closest?.(TAB_LINK)
+    const fromTarget = event.target?.closest?.(TAB_LINK)
+    const link = fromCurrent || fromTarget
+    if (!link || !this.element.contains(link)) return null
+    return link
+  }
+
+  isPrimaryPointer(event) {
+    if (event.isPrimary === false) return false
+    if (typeof event.button === "number" && event.button !== 0) return false
+    return true
+  }
+
+  isModifiedClick(event) {
+    return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey
+  }
+
+  clearRestoreTimer() {
+    if (this.restoreTimer == null) return
+    window.clearTimeout(this.restoreTimer)
+    this.restoreTimer = null
+  }
+}

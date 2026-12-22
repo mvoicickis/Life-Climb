@@ -7,7 +7,8 @@
 <%
   strategy_journey = current_user&.primary_focused_journey || current_user&.life_journeys&.active&.order(:id)&.first
   pressable_action = "pointerdown->pressable#press pointerup->pressable#release pointercancel->pressable#release pointerleave->pressable#release"
-  pressable_data = { controller: "pressable", action: pressable_action }
+  tab_action = "#{pressable_action} pointerdown->dash-nav#down pointerup->dash-nav#up pointercancel->dash-nav#cancel click->dash-nav#click"
+  pressable_data = { controller: "pressable", action: tab_action }
 %>
 
 <% mountain_link = capture do %>
@@ -70,7 +71,7 @@
   <% end %>
 <% end %>
 
-<nav class="lp-dash-nav is-v4" aria-label="Primary">
+<nav class="lp-dash-nav is-v4" aria-label="Primary" data-controller="dash-nav">
   <%= today_link %>
   <%= mountain_link %>
   <% if show_plant_fab %>
