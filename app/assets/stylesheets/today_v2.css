@@ -1479,7 +1479,8 @@ body:has(.lp-today-v2-eod-takeover.is-flow) #today-battle-surface {
 /* Today and Mountain: pill floats over the photo. Page keeps full height. */
 .lp-game:has(.lp-dash.is-today-v2.is-today-photo) .lp-offline-snapshot-banner:not([hidden]),
 .lp-game:has(.lp-rpg.is-focus-phase) .lp-offline-snapshot-banner:not([hidden]),
-.lp-offline-snapshot-banner.is-youre-back:not([hidden]) {
+.lp-offline-snapshot-banner.is-youre-back:not([hidden]),
+.lp-offline-snapshot-banner:not([hidden]) {
   position: fixed;
   top: calc(0.5rem + var(--lp-safe-top));
   left: 1rem;
@@ -1515,14 +1516,12 @@ html.is-hotwire-native-android .lp-game:has(.lp-offline-snapshot-banner.is-youre
 }
 
 /* Other saved pages still move content down so the pill covers nothing. */
-.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):not(:has(.lp-dash.is-today-v2.is-today-photo)):not(:has(.lp-rpg.is-focus-phase)) {
-  display: flex;
-  flex-direction: column;
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):not(:has(.lp-dash.is-today-v2.is-today-photo)):not(:has(.lp-rpg.is-focus-phase)):not(:has(.lp-offline-snapshot-banner.is-short-note)) {
+  padding-top: 3.5rem;
 }
 
-.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):not(:has(.lp-dash.is-today-v2.is-today-photo)):not(:has(.lp-rpg.is-focus-phase)) > .lp-main {
-  flex: 1 1 auto;
-  min-height: 0;
+html:has(meta[name="lp-offline-snapshot-at"][content]) .lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):not(:has(.lp-dash.is-today-v2.is-today-photo)):not(:has(.lp-rpg.is-focus-phase)) {
+  padding-top: 3.5rem;
 }
 
 .lp-legacy-host-banner {

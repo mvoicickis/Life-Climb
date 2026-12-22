@@ -10,6 +10,8 @@ class NoInternetStatsYouContractTest < ActiveSupport::TestCase
     @trail = Rails.root.join("app/assets/stylesheets/mountain_trail.css").read
     @banner = Rails.root.join("app/views/shared/_offline_snapshot_banner.html.erb").read
     @en = Rails.root.join("config/locales/en.yml").read
+    @sound = Rails.root.join("app/javascript/controllers/sound_setting_controller.js").read
+    @vibration = Rails.root.join("app/javascript/controllers/vibration_setting_controller.js").read
   end
 
   test "turbo-false forms stop before sign-out clearing, and only when there is no internet" do
@@ -53,15 +55,57 @@ class NoInternetStatsYouContractTest < ActiveSupport::TestCase
   end
 
   test "try-again note uses the pill, lasts 3 seconds, and starts the saved-page internet check" do
-    note = @cache[/  showTryAgainNote\(\) \{[\s\S]*?\n  \}/]
+    note = @cache[/  showTryAgainNote\(message\) \{[\s\S]*?\n  \}/]
     assert note.present?, "showTryAgainNote() missing"
     assert_includes note, 'meta[name="lp-no-internet-try-note"]'
     assert_includes note, "isSavedOfflinePage()"
     assert_includes note, "lp:no-internet-note"
     assert_includes note, "TRY_NOTE_MS"
+    assert_includes note, 'classList.add("is-short-note")'
     assert_includes @cache, "TRY_NOTE_MS = 3000"
     assert_includes @banner, 'data-offline-page-cache-target="savedText"'
     assert_includes @en, "No internet yet. Try this again when you're back."
+
+    restore = @cache[/  restoreTryAgainNote\(\) \{[\s\S]*?\n  \}/]
+    assert restore.present?, "restoreTryAgainNote() missing"
+    assert_includes restore, 'classList.remove("is-short-note")'
+
+    hide = @cache[/  hideYouAreBack\(\) \{[\s\S]*?\n  \}/]
+    assert hide.present?, "hideYouAreBack() missing"
+    assert_includes hide, 'classList.remove("is-youre-back", "is-fading", "is-short-note")'
+  end
+
+  test "pill is fixed on every page and saved Stats or You use padding-top" do
+    fixed = @css[/\.lp-offline-snapshot-banner:not\(\[hidden\]\) \{[\s\S]*?\n\}/]
+    assert fixed, "expected fixed pill rule for all visible banners"
+    assert_includes fixed, "position: fixed"
+    assert_includes fixed, "z-index: 120"
+    other_saved = @css[/\/\* Other saved pages[\s\S]*?\.lp-legacy-host-banner/]
+    assert other_saved.present?, "expected Other saved pages block"
+    refute_includes other_saved, "display: flex"
+    refute_includes other_saved, "flex: 1 1 auto"
+    assert_includes other_saved, "padding-top: 3.5rem"
+    assert_includes other_saved, ":not(:has(.lp-offline-snapshot-banner.is-short-note))"
+    assert_includes other_saved, 'html:has(meta[name="lp-offline-snapshot-at"][content])'
+  end
+
+  test "sound and vibration use lp:short-note instead of window.alert" do
+    [ @sound, @vibration ].each do |source|
+      toggle = source[/  async toggle\(event\) \{[\s\S]*?\n  \}/]
+      assert toggle.present?, "toggle() missing"
+      refute_includes toggle, "window.alert"
+      assert_includes toggle, "hasNoInternet()"
+      assert_includes toggle, 'meta[name="lp-no-internet-try-note"]'
+      assert_includes toggle, "notSavedValue"
+      assert_includes toggle, '"lp:short-note"'
+    end
+
+    connect = @cache[/  connect\(\) \{[\s\S]*?\n  \}/]
+    assert_includes connect, '"lp:short-note"'
+    assert_includes @cache, 'window.removeEventListener("lp:short-note", this.boundShortNote)'
+    handler = @cache[/this\.boundShortNote = \(event\) => \{[\s\S]*?\n    \}/]
+    assert handler.present?, "boundShortNote handler missing"
+    assert_includes handler, "showTryAgainNote(message)"
   end
 
   test "You're back keeps Today content down until it fades" do

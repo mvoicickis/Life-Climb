@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { setEnabled } from "lib/lp_sound"
+import { hasNoInternet } from "lib/no_internet"
 
 // You → App → Sound toggle. Patches users.sound_enabled and updates lp_sound.
 export default class extends Controller {
@@ -46,7 +47,11 @@ export default class extends Controller {
       this.enabledValue = !next
       this.syncSwitch()
       setEnabled(this.enabledValue)
-      window.alert(this.notSavedValue)
+      const tryNote = document.querySelector('meta[name="lp-no-internet-try-note"]')?.content
+      const message = hasNoInternet() ? tryNote : this.notSavedValue
+      if (message) {
+        window.dispatchEvent(new CustomEvent("lp:short-note", { detail: { message } }))
+      }
     } finally {
       this.saving = false
     }
