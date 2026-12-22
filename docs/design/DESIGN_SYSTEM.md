@@ -69,6 +69,9 @@ No dark mode in product settings. Do not add dark sheets, dark settings panels, 
 
 ## Product rules (UI)
 
+- Bottom tab icons (`.lp-dash-nav.is-v4`) keep fixed hues: Today `--lp-picker-amber`, Mountain `--lp-picker-green`, Stats `--lp-picker-blue`, You `--lp-picker-purple`. Colour means **which page**, not “tap me” or “done”.
+- The active tab gets a light grey bordered square behind icon and label; green stays for Mountain’s plant button and battle CTAs only.
+
 - No streak UI; mountain % and next step carry progress emotion.
 - One mountain % across Today / Strategy / Journey (project-gated).
 - AP totals: ink on white/mist chips; gold only for `+AP` celebration, not standing digits.

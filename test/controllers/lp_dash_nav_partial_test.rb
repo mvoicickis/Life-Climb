@@ -40,6 +40,32 @@ class LpDashNavPartialTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "each primary tab link has its own colour class" do
+    get dashboard_path
+    assert_select "a.lp-dash-nav__link--today", count: 1
+    assert_select "a.lp-dash-nav__link--mountain", count: 1
+    assert_select "a.lp-dash-nav__link--journey", count: 1
+    assert_select "a.lp-dash-nav__link--you", count: 1
+
+    get life_journey_path(@journey)
+    assert_select "a.lp-dash-nav__link--today"
+    assert_select "a.lp-dash-nav__link--mountain"
+    assert_select "a.lp-dash-nav__link--journey"
+    assert_select "a.lp-dash-nav__link--you"
+
+    get life_points_path
+    assert_select "a.lp-dash-nav__link--today"
+    assert_select "a.lp-dash-nav__link--mountain"
+    assert_select "a.lp-dash-nav__link--journey"
+    assert_select "a.lp-dash-nav__link--you"
+
+    get settings_path
+    assert_select "a.lp-dash-nav__link--today"
+    assert_select "a.lp-dash-nav__link--mountain"
+    assert_select "a.lp-dash-nav__link--journey"
+    assert_select "a.lp-dash-nav__link--you"
+  end
+
   test "plant button keeps pressable and does not light a tab" do
     get life_journey_path(@journey)
 
