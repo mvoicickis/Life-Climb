@@ -4,5 +4,20 @@
      aria-live="polite"
      hidden
      data-offline-page-cache-target="banner">
-  <p class="lp-offline-snapshot-banner__text" data-offline-page-cache-target="message"></p>
+  <div class="lp-offline-snapshot-banner__saved" data-offline-page-cache-target="saved">
+    <svg class="lp-offline-snapshot-banner__icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 4 L20 20"></path>
+      <path d="M8.6 15.2 a5 5 0 0 1 6.2 -.4"></path>
+      <path d="M5.2 11.8 a10 10 0 0 1 4.6 -2.5"></path>
+      <path d="M13.6 9 a10 10 0 0 1 5.2 2.8"></path>
+      <path d="M12 19 h.01"></path>
+    </svg>
+    <p class="lp-offline-snapshot-banner__text"><%= t("offline.saved_page") %></p>
+  </div>
+  <div class="lp-offline-snapshot-banner__back" data-offline-page-cache-target="back" hidden>
+    <span class="lp-offline-snapshot-banner__tick" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17.5 L19 7"></path></svg>
+    </span>
+    <p class="lp-offline-snapshot-banner__text is-back"><%= t("offline.youre_back") %></p>
+  </div>
 </div>

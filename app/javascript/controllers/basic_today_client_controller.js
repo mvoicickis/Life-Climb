@@ -8,6 +8,8 @@ import {
   habitTodayRowState,
   ROW_STATE_CLASSES
 } from "lib/basic_today_save_queue"
+import { hasNoInternet, noInternetWinNote } from "lib/no_internet"
+import { clearWinSaveNotice, showWinSaveNotice } from "lib/battle_win_feedback"
 
 export default class extends Controller {
   static targets = [
@@ -50,6 +52,12 @@ export default class extends Controller {
 
   addQuick(event) {
     event.preventDefault()
+    if (hasNoInternet()) {
+      const note = noInternetWinNote()
+      if (note) showWinSaveNotice(this.element, note)
+      return
+    }
+    clearWinSaveNotice(this.element)
     bump(this.habitIdValue, this.quickValue, { debounceMs: 400, setUrl: this.setUrlValue })
     const popEl = this.popTarget()
     if (!this.prefersReducedMotion && popEl) {

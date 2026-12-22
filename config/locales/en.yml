@@ -21,9 +21,9 @@ en:
     open: "Open lifeclimb.app"
     later: "Later"
   offline:
-    snapshot_banner: "You're offline. Last updated at %{time}."
-    snapshot_banner_yesterday: "You're offline. Last updated yesterday at %{time}."
-    snapshot_banner_dated: "You're offline. Last updated %{date} at %{time}."
+    saved_page: "No internet. This is your last saved page."
+    win_when_back: "No internet yet. Win it when you're back."
+    youre_back: "You're back! Your page is fresh."
     no_internet_title: "No internet right now"
     no_internet_body: "Your wins are safe."
     try_again: "Try again"

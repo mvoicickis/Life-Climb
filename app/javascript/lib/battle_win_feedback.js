@@ -4,6 +4,12 @@ export function turboSubmitOk(event) {
   return event.detail?.success === true
 }
 
+// Turbo puts fetchResponse on submit-end when the server answered.
+// A missing fetchResponse means the request itself failed.
+export function turboSubmitNetworkFailed(event) {
+  return event?.detail?.success !== true && !event?.detail?.fetchResponse
+}
+
 // Points still store on win; never float "+N Battle strength" / "+50 AP" on the row.
 export function floatBattleStrength(_host, _amount, _label) {
   // no-op — PR2 flies "+1" into the goal bar instead
@@ -128,6 +134,10 @@ export function showWinSaveNotice(host, message) {
   notice.textContent = message
   host.classList.add("has-win-save-notice")
   host.appendChild(notice)
+
+  if (document.querySelector('meta[name="lp-offline-snapshot-at"]')) {
+    window.dispatchEvent(new Event("lp:no-internet-note"))
+  }
 }
 
 export function clearWinSaveNotice(host) {

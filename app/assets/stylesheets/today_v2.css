@@ -1412,26 +1412,119 @@ body:has(.lp-today-v2-eod-takeover.is-flow) #today-battle-surface {
 }
 
 .lp-offline-snapshot-banner {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 120;
-  padding: calc(0.45rem + var(--lp-safe-top)) 0.75rem 0.45rem;
-  background: var(--lp-paper);
-  border-bottom: 1px solid var(--lp-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 2.5rem;
+  margin: calc(0.5rem + var(--lp-safe-top)) 1rem 0.5rem;
+  padding: 0.5rem 0.875rem;
+  box-sizing: border-box;
+  border-radius: var(--lp-radius-pill);
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
   box-shadow: var(--lp-shadow-card);
+  color: var(--lp-muted);
+}
+
+.lp-offline-snapshot-banner[hidden] {
+  display: none !important;
+}
+
+.lp-offline-snapshot-banner__saved,
+.lp-offline-snapshot-banner__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.lp-offline-snapshot-banner__saved[hidden],
+.lp-offline-snapshot-banner__back[hidden] {
+  display: none !important;
+}
+
+.lp-offline-snapshot-banner__icon {
+  flex: none;
 }
 
 .lp-offline-snapshot-banner__text {
-  margin: 0 auto;
-  max-width: 22.5rem;
+  margin: 0;
+  min-width: 0;
   font-family: var(--lp-font-ui);
-  font-size: var(--lp-type-sm, 0.8125rem);
+  font-size: var(--lp-type-ui-md);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3;
   text-align: center;
   color: var(--lp-muted);
+}
+
+.lp-offline-snapshot-banner__text.is-back {
+  font-weight: 800;
+  color: var(--lp-ink);
+}
+
+.lp-offline-snapshot-banner__tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--lp-green);
+  color: var(--lp-surface);
+}
+
+/* Today and Mountain: pill floats over the photo. Page keeps full height. */
+.lp-game:has(.lp-dash.is-today-v2.is-today-photo) .lp-offline-snapshot-banner:not([hidden]),
+.lp-game:has(.lp-rpg.is-focus-phase) .lp-offline-snapshot-banner:not([hidden]),
+.lp-offline-snapshot-banner.is-youre-back:not([hidden]) {
+  position: fixed;
+  top: calc(0.5rem + var(--lp-safe-top));
+  left: 1rem;
+  right: 1rem;
+  z-index: 120;
+  margin: 0;
+}
+
+.lp-offline-snapshot-banner.is-youre-back {
+  pointer-events: none;
+  transition: opacity 320ms var(--lp-ease-out);
+}
+
+.lp-offline-snapshot-banner.is-youre-back.is-fading {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-offline-snapshot-banner.is-youre-back {
+    transition: none;
+  }
+}
+
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)) .lp-dash.is-today-v2.is-today-photo .lp-today-scroll__pad {
+  padding-top: calc(0.5rem + var(--lp-safe-top) + 3.5rem);
+}
+
+/* One place: Mountain top buttons already sit on --lp-safe-top. */
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-main {
+  --lp-safe-top: calc(max(env(safe-area-inset-top, 0px), var(--lp-native-safe-top, 0px)) + 3.5rem);
+}
+
+html.is-hotwire-native-android .lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):has(.lp-rpg.is-focus-phase) .lp-main {
+  --lp-safe-top: calc(var(--lp-native-safe-top, 0px) + 3.5rem);
+}
+
+/* Other saved pages still move content down so the pill covers nothing. */
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):not(:has(.lp-dash.is-today-v2.is-today-photo)):not(:has(.lp-rpg.is-focus-phase)) {
+  display: flex;
+  flex-direction: column;
+}
+
+.lp-game:has(.lp-offline-snapshot-banner:not([hidden]):not(.is-youre-back)):not(:has(.lp-dash.is-today-v2.is-today-photo)):not(:has(.lp-rpg.is-focus-phase)) > .lp-main {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .lp-legacy-host-banner {

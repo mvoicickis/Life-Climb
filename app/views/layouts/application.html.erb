@@ -31,6 +31,9 @@
     <%= render "shared/social_meta" %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <% if authenticated? && content_for?(:lp_game) %>
+      <%= tag.meta name: "lp-no-internet-win-note", content: t("offline.win_when_back") %>
+    <% end %>
 
     <%= yield :head %>
 
@@ -58,11 +61,6 @@
   <body class="lp-min-h-screen antialiased <%= authenticated? ? (content_for?(:lp_game) ? 'lp-game text-[var(--lp-ink)]' : 'studio-app text-[var(--studio-ink)]') : 'lp-auth text-[var(--lp-ink)]' %>"
         <% if authenticated? %>
           data-controller="offline-page-cache"
-          <% if content_for?(:lp_game) %>
-            data-offline-page-cache-snapshot-banner-value="<%= t("offline.snapshot_banner") %>"
-            data-offline-page-cache-snapshot-banner-yesterday-value="<%= t("offline.snapshot_banner_yesterday") %>"
-            data-offline-page-cache-snapshot-banner-dated-value="<%= t("offline.snapshot_banner_dated") %>"
-          <% end %>
         <% end %>>
     <% if content_for?(:app_welcome) %>
       <%= render "shared/app_welcome" %>
