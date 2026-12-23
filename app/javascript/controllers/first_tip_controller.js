@@ -7,6 +7,9 @@ const VIEWPORT_PAD = 10
 const NAV_CLEARANCE = 76
 const RING_INSET = 8
 const GUIDE_FACE_ZONE = 52
+const BATTLE_BOX_OPEN = ".lp-today-add-battle__row:not([hidden])"
+// After a battle is added the box closes for a moment and opens again.
+const BATTLE_BOX_SETTLE_MS = 500
 
 export default class extends Controller {
   static targets = ["hole", "ring", "bubble", "capture", "guide", "copy"]
@@ -32,6 +35,8 @@ export default class extends Controller {
     this.boundScrollReposition = this.onScrollReposition.bind(this)
     this.boundOverlaySync = this.syncShowingOverlay.bind(this)
     this.scrollRaf = null
+    this.followRaf = null
+    this.lastTargetRect = null
     this.layoutObserver = null
     this.observedTarget = null
     this.showingOverlayObserver = null
@@ -55,8 +60,15 @@ export default class extends Controller {
   }
 
   async startWhenReady() {
+    const waitsForBattleBox = this.battleBoxInUse()
     const overlaysReady = await this.waitForOverlaysIdle()
     if (!overlaysReady || this.dismissed) return
+
+    if (waitsForBattleBox) {
+      await new Promise((resolve) => window.setTimeout(resolve, BATTLE_BOX_SETTLE_MS))
+      if (this.dismissed || !this.element.isConnected) return
+      if (!this.overlaysIdle()) return this.startWhenReady()
+    }
 
     const found = await this.waitForTarget()
     if (!found || this.dismissed) return
@@ -86,6 +98,26 @@ export default class extends Controller {
       this.layoutObserver.observe(document.body)
       this.observeLayoutTarget()
     }
+
+    this.followTarget()
+  }
+
+  // Observers only report size changes. When something above the target opens,
+  // the target just moves, so check its place on every frame while the tip is up.
+  followTarget() {
+    this.followRaf = requestAnimationFrame(() => {
+      if (!this.element.isConnected) return
+      if (!this.element.hidden && this.targetMoved()) this.reposition()
+      this.followTarget()
+    })
+  }
+
+  targetMoved() {
+    if (!this.targetEl?.isConnected) return true
+    const last = this.lastTargetRect
+    if (!last) return true
+    const rect = this.targetEl.getBoundingClientRect()
+    return Math.abs(rect.top - last.top) > 0.5 || Math.abs(rect.left - last.left) > 0.5
   }
 
   teardownLayoutTracking() {
@@ -97,6 +129,10 @@ export default class extends Controller {
     if (this.scrollRaf) {
       cancelAnimationFrame(this.scrollRaf)
       this.scrollRaf = null
+    }
+    if (this.followRaf) {
+      cancelAnimationFrame(this.followRaf)
+      this.followRaf = null
     }
     this.layoutObserver?.disconnect()
     this.layoutObserver = null
@@ -221,10 +257,17 @@ export default class extends Controller {
     if (document.querySelector('[data-controller~="streak-moment"]:not([hidden])')) return false
     if (this.keyValue !== "camp_sheet" && document.querySelector(".lp-trail-sheet.is-open")) return false
 
+    if (this.battleBoxInUse()) return false
+
     const climbDialog = document.querySelector("#climb-reward-host dialog[open]")
     if (climbDialog) return false
 
     return true
+  }
+
+  // One next step at a time: the battle comes first, the Habits tip after it.
+  battleBoxInUse() {
+    return this.keyValue === "habit" && document.querySelector(BATTLE_BOX_OPEN) !== null
   }
 
   async waitForTarget() {
@@ -260,6 +303,7 @@ export default class extends Controller {
     this.observeLayoutTarget()
 
     const rect = this.targetEl.getBoundingClientRect()
+    this.lastTargetRect = rect
     if (rect.width < 1 && rect.height < 1) return
 
     const rawBox = this.spotlightBox(rect)
