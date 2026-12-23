@@ -37,7 +37,8 @@ module Climb
       on = streak_on
       days = streak_days
 
-      if on == today
+      # A win saved on the UTC day can sit one day ahead of the climber's own day.
+      if on.present? && on >= today
         return Result.new(days: days, changed: false, earned_freeze: false, reset: false)
       end
 

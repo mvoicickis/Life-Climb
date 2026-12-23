@@ -3,6 +3,7 @@ class ApplicationController < ActionController::Base
   include ReferralCapture
   include Authentication
   include SetLocale
+  include UserTimeZone
   include RequireOnboarding
   include AdminImpersonationReadOnly
   include OfflinePageCacheHeaders

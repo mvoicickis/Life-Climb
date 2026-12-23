@@ -4,6 +4,11 @@ require "test_helper"
 
 class DailyTodosFirstTipStreamTest < ActionDispatch::IntegrationTest
   setup do
+    @zone = "Europe/Berlin"
+    # Noon, so the UTC day and the Berlin day are the same whenever this runs.
+    today = Date.current
+    travel_to Time.find_zone!(@zone).local(today.year, today.month, today.day, 12, 0, 0)
+
     @user = User.create!(
       name: "Alex",
       email_address: "first-tip-stream-#{SecureRandom.hex(4)}@example.com",
@@ -25,7 +30,6 @@ class DailyTodosFirstTipStreamTest < ActionDispatch::IntegrationTest
       journey: @journey,
       battle_titles: [ "Battle one", "Battle two" ]
     )
-    @zone = "Europe/Berlin"
     @user.create_notification_preference!(time_zone: @zone) unless @user.notification_preference
     @user.notification_preference.update!(time_zone: @zone)
     sign_in_as(@user)
