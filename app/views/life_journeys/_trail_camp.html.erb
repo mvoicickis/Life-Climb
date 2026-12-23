@@ -41,7 +41,9 @@
         <% if current %>
           <%= mountain_trail_camp_ring_svg(progress_ratio) %>
         <% end %>
-        <span class="lp-trail-camp__tent" aria-hidden="true"></span>
+        <span class="lp-trail-camp__tent"
+              style="--lp-tent-image: url('<%= mountain_trail_tent_image_path(project) %>')"
+              aria-hidden="true"></span>
         <% if current %>
           <span class="lp-trail-camp__fire" aria-hidden="true"></span>
         <% end %>

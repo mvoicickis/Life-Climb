@@ -40,7 +40,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
   test "map tents use css markup not webp images" do
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
-    assert_select "#trail-map-camps .lp-trail-camp.is-map-tent .lp-trail-camp__tent", minimum: 1
+    assert_select "#trail-map-camps .lp-trail-camp.is-map-tent .lp-trail-camp__tent[style*='camp_tent_blue']", minimum: 1
     assert_select "#trail-map-camps img.lp-trail-camp__tent-img", count: 0
     assert_select "#trail-map-camps img.lp-trail-camp__fire", count: 0
     assert_select "#trail-map-camps .lp-trail-camp.is-current .lp-trail-camp__ring", minimum: 1
