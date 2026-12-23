@@ -51,7 +51,19 @@ module MountainTrailHelper
   BUILTIN_DAY_PHOTO = "mountain_trail_day.webp"
   BUILTIN_NIGHT_PHOTO = "mountain_trail_night.webp"
 
-  # Curve map photo aspect (mountain_trail_day.webp).
+  # Mountain page art: Karen's campfire view. Onboarding still uses the BUILTIN_* photo above.
+  MAP_DAY_PHOTO = "mountain_trail_day_v2.webp"
+  MAP_NIGHT_PHOTO = "mountain_trail_night_v2.webp"
+  MAP_PEAK_X = 0.500
+  MAP_PEAK_Y = 0.156
+  # Tent centre (x), base (y), width as fraction of frame width, bottom camp first.
+  MAP_TENT_SLOTS = [
+    { x: 0.569, y: 0.666, width: 0.220 },
+    { x: 0.405, y: 0.519, width: 0.200 },
+    { x: 0.560, y: 0.366, width: 0.180 }
+  ].freeze
+
+  # Map photo aspect (day and night, old and new art).
   MAP_ASPECT_WIDTH = 1024
   MAP_ASPECT_HEIGHT = 1536
   MAP_ZOOM = 1.0
@@ -130,6 +142,11 @@ module MountainTrailHelper
     PICKER_FILL_VAR.fetch(key)
   end
 
+  # Karen's tent in the camp's colour.
+  def mountain_trail_tent_image_path(project_or_tag)
+    image_path("camp_tent_#{picker_key_for_fill(project_or_tag)}.webp")
+  end
+
   def picker_key_for_fill(project_or_tag)
     tagged = project_or_tag.is_a?(StrategyGoal) ? project_or_tag.tagged_color_key : project_or_tag
     mountain_trail_picker_color_key(tagged)
@@ -169,27 +186,27 @@ module MountainTrailHelper
     return nil if goal.blank?
     return nil if mountain_trail_custom_photo?(journey)
 
-    { x: PEAK_X, y: PEAK_Y }
+    { x: MAP_PEAK_X, y: MAP_PEAK_Y }
   end
 
   def mountain_trail_photo_url(journey)
     if journey&.mountain_photo&.attached?
       url_for(journey.mountain_photo.variant(resize_to_limit: [ 1200, 1800 ]))
     else
-      image_path(BUILTIN_DAY_PHOTO)
+      image_path(MAP_DAY_PHOTO)
     end
   rescue StandardError
     if journey&.mountain_photo&.attached?
       url_for(journey.mountain_photo)
     else
-      image_path(BUILTIN_DAY_PHOTO)
+      image_path(MAP_DAY_PHOTO)
     end
   end
 
   def mountain_trail_night_photo_url(journey)
     return nil if mountain_trail_custom_photo?(journey)
 
-    image_path(BUILTIN_NIGHT_PHOTO)
+    image_path(MAP_NIGHT_PHOTO)
   end
 
   # true = day, false = night, nil = unknown (use browser clock on first paint).
@@ -289,7 +306,7 @@ module MountainTrailHelper
     index = nodes.index { |candidate| candidate.id == node.id } || 0
 
     if builtin_map
-      slot = BUILTIN_TENT_SLOTS[index] || BUILTIN_TENT_SLOTS.last
+      slot = MAP_TENT_SLOTS[index] || MAP_TENT_SLOTS.last
       {
         x: slot[:x].to_f.round(4),
         y: slot[:y].to_f.round(4),

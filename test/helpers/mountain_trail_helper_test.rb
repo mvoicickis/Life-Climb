@@ -290,8 +290,8 @@ class MountainTrailHelperTest < ActionView::TestCase
       life_area: area, title: "Day", ideal_scene: "Done", current_reality: "Building"
     )
 
-    assert_includes mountain_trail_photo_url(journey), "mountain_trail_day.webp"
-    assert_includes mountain_trail_night_photo_url(journey), "mountain_trail_night.webp"
+    assert_includes mountain_trail_photo_url(journey), "mountain_trail_day_v2"
+    assert_includes mountain_trail_night_photo_url(journey), "mountain_trail_night_v2"
   end
 
   test "custom mountain photo url does not use builtin day or night assets" do
@@ -306,7 +306,7 @@ class MountainTrailHelperTest < ActionView::TestCase
       content_type: "image/jpeg"
     )
 
-    assert_not_includes mountain_trail_photo_url(journey), "mountain_trail_day.webp"
+    assert_not_includes mountain_trail_photo_url(journey), "mountain_trail_day"
     assert_nil mountain_trail_night_photo_url(journey)
   end
 
@@ -340,8 +340,8 @@ class MountainTrailHelperTest < ActionView::TestCase
     )
     anchor = mountain_trail_summit_anchor(goal: goal, journey: journey)
 
-    assert_in_delta MountainTrailHelper::PEAK_X, anchor[:x], 0.001
-    assert_in_delta MountainTrailHelper::PEAK_Y, anchor[:y], 0.001
+    assert_in_delta MountainTrailHelper::MAP_PEAK_X, anchor[:x], 0.001
+    assert_in_delta MountainTrailHelper::MAP_PEAK_Y, anchor[:y], 0.001
   end
 
   test "summit anchor is nil for custom mountain photo" do
@@ -1100,7 +1100,7 @@ class MountainTrailHelperTest < ActionView::TestCase
       Strategy::Trail::Node.new(id: 3, title: "C", state: :locked, pct: 0, position: 2, record: nil, y: 20)
     ]
     slots = nodes.map { |node| mountain_trail_map_layout_slot(node, nodes, builtin_map: true) }
-    MountainTrailHelper::BUILTIN_TENT_SLOTS.each_with_index do |expected, index|
+    MountainTrailHelper::MAP_TENT_SLOTS.each_with_index do |expected, index|
       assert_in_delta expected[:y], slots[index][:y], 0.001
       assert_in_delta expected[:x], slots[index][:x], 0.001
       assert_in_delta expected[:width], slots[index][:width_frac], 0.001
@@ -1159,11 +1159,30 @@ class MountainTrailHelperTest < ActionView::TestCase
     end
   end
 
+  test "map camps shrink towards the peak and stay above the campfire" do
+    bottom, middle, top = MountainTrailHelper::MAP_TENT_SLOTS
+    assert_operator bottom[:width], :>, middle[:width]
+    assert_operator middle[:width], :>, top[:width]
+    assert_operator bottom[:y], :<, 0.70
+    assert_operator top[:y], :>, MountainTrailHelper::MAP_PEAK_Y + 0.1
+    [ [ bottom, middle ], [ middle, top ] ].each do |lower, upper|
+      assert_operator (lower[:y] - upper[:y]) * 540, :>=, 75
+    end
+  end
+
+  test "every camp colour has its own tent picture" do
+    StrategyGoal::PICKER_COLOR_KEYS.each do |key|
+      assert Rails.root.join("app/assets/images/camp_tent_#{key}.webp").exist?
+      assert_includes mountain_trail_tent_image_path(key), "camp_tent_#{key}"
+    end
+    assert_includes mountain_trail_tent_image_path(nil), "camp_tent_green"
+  end
+
   test "builtin map single camp uses nearest bottom slot" do
     one = [ Strategy::Trail::Node.new(id: 1, title: "A", state: :current, pct: 0, position: 0, record: nil, y: 0) ]
     slot = mountain_trail_map_layout_slot(one.first, one, builtin_map: true)
-    assert_in_delta MountainTrailHelper::BUILTIN_TENT_SLOTS[0][:y], slot[:y], 0.001
-    assert_in_delta MountainTrailHelper::BUILTIN_TENT_SLOTS[0][:width], slot[:width_frac], 0.001
+    assert_in_delta MountainTrailHelper::MAP_TENT_SLOTS[0][:y], slot[:y], 0.001
+    assert_in_delta MountainTrailHelper::MAP_TENT_SLOTS[0][:width], slot[:width_frac], 0.001
   end
 
   test "custom map layout uses lower slots of the four-peg ladder" do
@@ -1225,8 +1244,8 @@ class MountainTrailHelperTest < ActionView::TestCase
     ]
     current_w = mountain_trail_map_tent_width_frac(nodes[0], nodes, builtin_map: true)
     locked_w = mountain_trail_map_tent_width_frac(nodes[1], nodes, builtin_map: true)
-    assert_in_delta MountainTrailHelper::BUILTIN_TENT_SLOTS[0][:width], current_w, 0.001
-    assert_in_delta MountainTrailHelper::BUILTIN_TENT_SLOTS[1][:width], locked_w, 0.001
+    assert_in_delta MountainTrailHelper::MAP_TENT_SLOTS[0][:width], current_w, 0.001
+    assert_in_delta MountainTrailHelper::MAP_TENT_SLOTS[1][:width], locked_w, 0.001
     assert_equal 1.0, mountain_trail_map_peg_scale(nodes[0], nodes, builtin_map: true)
   end
 

@@ -2029,11 +2029,21 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
   white-space: nowrap;
 }
 
+.lp-trail.is-v4.is-builtin-mountain-photos.is-day .lp-trail__my-world-corner__label {
+  color: var(--lp-ink);
+  text-shadow: none;
+}
+
 .lp-trail.is-v4.is-night .lp-trail__my-world-corner {
   color: var(--lp-surface, #ffffff);
 }
 
 /* Keep camps-ahead map clear of the corner button (≥8px gap) */
+/* The peak sits higher on the campfire photo: keep long goals clear of the planet. */
+.lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail__summit {
+  max-width: min(var(--lp-summit-glass-max-w), calc(100vw - 10.5rem));
+}
+
 .lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail-map-sign-stack,
 .lp-trail.is-v4:has(.lp-trail__my-world-corner) .lp-trail-map-sign {
   top: 4.75rem;
@@ -2252,15 +2262,15 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
   position: relative;
   display: grid;
   place-items: end center;
-  width: calc(62px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
+  width: calc(78px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
   max-width: 100%;
   transform-origin: bottom center;
   scale: 1;
 }
 
 .lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__ring {
-  width: calc(62px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
-  height: calc(62px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
+  width: calc(78px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
+  height: calc(78px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
 }
 
 .lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__ring-bg,
@@ -2269,33 +2279,25 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
 }
 
 .lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__tent {
-  width: calc(28px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
-  height: calc(24px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
-  background: var(--lp-trail-accent, #0f9488);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--lp-trail-accent, #0f9488) 78%, var(--lp-surface, #fff)) 0%,
-      var(--lp-trail-accent, #0f9488) 55%,
-      color-mix(in srgb, var(--lp-trail-accent, #0f9488) 70%, var(--lp-ink, #0f172a)) 100%
-    );
+  width: calc(52px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
+  height: calc(36.6px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
+  background: var(--lp-tent-image) center bottom / contain no-repeat;
+  clip-path: none;
 }
 
 .lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__tent::after {
-  width: calc(10px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
-  height: calc(10px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
-  background: color-mix(in srgb, var(--lp-trail-accent, #0f9488) 40%, var(--lp-ink, #0f172a));
+  display: none;
 }
 
 .lp-trail.is-v4 .lp-trail-camp.is-map-tent.is-current .lp-trail-camp__tent {
-  width: calc(34px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
-  height: calc(30px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
+  width: calc(56px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
+  height: calc(39.4px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
   animation: lp-trail-camp-pulse 2.4s ease-in-out infinite;
 }
 
-.lp-trail.is-v4 .lp-trail-camp.is-map-tent.is-current .lp-trail-camp__tent::after {
-  width: calc(12px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
-  height: calc(12px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
+/* The campfire belongs to Base camp now. The dot keeps its box for layout only. */
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__fire {
+  visibility: hidden;
 }
 
 .lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__fire {
@@ -2311,7 +2313,7 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
 }
 
 .lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__shadow {
-  width: calc(62px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) * 0.72);
+  width: calc(78px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) * 0.72);
   height: calc(0.45rem * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
 }
 
@@ -2321,18 +2323,18 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
   --lp-tent-emblem-anchor-y: 0.7;
   right: auto;
   top: auto;
-  width: calc(28px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) * var(--lp-done-badge-frac));
-  height: calc(28px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) * var(--lp-done-badge-frac));
+  width: calc(44px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) * var(--lp-done-badge-frac));
+  height: calc(44px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) * var(--lp-done-badge-frac));
   min-width: 10px;
   min-height: 10px;
-  font-size: calc(28px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) * var(--lp-done-badge-frac) * 0.42);
+  font-size: calc(44px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) * var(--lp-done-badge-frac) * 0.42);
   border: 2px solid var(--lp-surface, #fff);
   left: calc(
-    50% + 28px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) *
+    50% + 52px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) *
     (var(--lp-tent-emblem-anchor-x) - 0.5)
   );
   bottom: calc(
-    24px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) *
+    36.6px * var(--lp-camp-scale, var(--lp-tent-scale, 1)) *
     (1 - var(--lp-tent-emblem-anchor-y))
   );
   transform: translate(-50%, -50%);
@@ -2347,16 +2349,24 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
   font-size: max(12px, calc(0.52rem * var(--lp-tent-scale, 1)));
 }
 
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__caption {
+  width: max-content;
+  max-width: calc(var(--lp-trail-caption-max, 9rem) * 1.32);
+  padding: 0.14rem 0.5rem 0.16rem;
+  border: 1px solid var(--lp-border);
+  border-radius: 0.6rem;
+  background: var(--lp-surface);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--lp-ink) 22%, transparent);
+}
+
 .lp-trail.is-v4 .lp-trail-camp.is-map-tent.is-current .lp-trail-camp__caption {
   margin-top: max(0.12rem, 0.42rem);
-  padding:
-    calc(0.12rem * var(--lp-tent-scale, 1))
-    calc(0.4rem * var(--lp-tent-scale, 1))
-    calc(0.14rem * var(--lp-tent-scale, 1));
-  border-radius: var(--lp-radius-pill, 999px);
-  background: color-mix(in srgb, var(--lp-paper, #f8fafc) 94%, var(--lp-gold, #d4a017));
-  border: 1px solid color-mix(in srgb, var(--lp-gold, #d4a017) 28%, var(--lp-muted, #475569));
-  box-shadow: var(--lp-shadow-card, 0 14px 36px rgba(15, 23, 42, 0.08));
+}
+
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__title {
+  font-weight: 800;
+  text-shadow: none;
+  color: var(--lp-ink);
 }
 
 .lp-trail.is-v4 .lp-trail-camp.is-map-tent.is-current .lp-trail-camp__title {
