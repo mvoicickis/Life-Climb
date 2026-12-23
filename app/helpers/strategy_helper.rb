@@ -279,7 +279,7 @@ module StrategyHelper
 
     current = format_strategy_quantity(project.current_amount)
     unit = project.unit.to_s.strip
-    if project.target_amount.present? && project.target_amount.to_d.positive?
+    if !project.quantity_range? && project.target_amount.present? && project.target_amount.to_d.positive?
       "#{current} / #{format_strategy_quantity(project.target_amount)} #{unit}".strip
     else
       [ current, unit.presence ].compact.join(" ")
@@ -292,7 +292,7 @@ module StrategyHelper
 
     if project.quantified?
       target = project.target_amount.to_d
-      ratio = target.positive? ? (project.current_amount.to_d / target).clamp(0, 1).to_f : nil
+      ratio = target.positive? && !project.quantity_range? ? (project.current_amount.to_d / target).clamp(0, 1).to_f : nil
       return { label: strategy_quantity_progress_label(project), ratio: ratio }
     end
 

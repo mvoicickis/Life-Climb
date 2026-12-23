@@ -43,16 +43,20 @@ module Strategy
             logged_on: @logged_on
           )
 
-          new_total = @project.current_amount.to_d + @amount
+          # A range is a number for each day (hours of sleep), so days never add up.
+          new_total =
+            if @project.quantity_range?
+              StrategyQuantityLog.latest_amount_for(@project)
+            else
+              @project.current_amount.to_d + @amount
+            end
           @project.update!(current_amount: new_total)
 
           # Daily battles stay open after a log — they come back tomorrow.
           should_complete =
-            if @project.day?
+            if @project.day? || @project.quantity_range?
+              # Range camps: one good day is not the end. The climber decides.
               false
-            elsif @project.quantity_range?
-              max = @project.range_max.to_d
-              max.positive? && new_total >= max
             elsif @project.quantity_down?
               # Down camps do not auto-complete on sum — climber decides.
               false

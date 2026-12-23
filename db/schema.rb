@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_230000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -608,10 +608,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
     t.date "logged_on", null: false
     t.integer "practice_task_id"
     t.integer "source_day_id"
-    t.integer "strategy_goal_id", null: false
+    t.integer "strategy_goal_id"
     t.string "unit", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.json "goal_snapshot"
     t.index ["daily_todo_id"], name: "index_strategy_quantity_logs_on_daily_todo_id"
     t.index ["practice_task_id"], name: "index_strategy_quantity_logs_on_practice_task_id"
     t.index ["practice_task_id"], name: "index_strategy_quantity_logs_on_practice_task_id_unique", unique: true, where: "practice_task_id IS NOT NULL"

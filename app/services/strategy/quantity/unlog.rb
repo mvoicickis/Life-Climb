@@ -27,11 +27,18 @@ module Strategy
         ActiveRecord::Base.transaction do
           amount = entry.amount.to_d
           entry.destroy!
+          # The camp was deleted: its number is kept, but there is no total left to change.
+          next if project.blank?
 
-          new_total = [ project.current_amount.to_d - amount, BigDecimal("0") ].max
+          new_total =
+            if project.quantity_range?
+              StrategyQuantityLog.latest_amount_for(project)
+            else
+              [ project.current_amount.to_d - amount, BigDecimal("0") ].max
+            end
           project.update!(current_amount: new_total)
 
-          if project.quantified? && new_total < project.target_amount.to_d
+          if project.quantified? && !project.quantity_range? && new_total < project.target_amount.to_d
             project.reopen!
             Strategy::SyncCompletion.call(project: project)
           end
