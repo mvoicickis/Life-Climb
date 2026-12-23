@@ -738,6 +738,29 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_match(%r{\A/assets/page_open-\w+\.mp3\z}, sounds["page_open"])
   end
 
+  test "new camp is the same page as edit camp, with ideas and more folded away" do
+    get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
+    assert_response :success
+    assert_select "#trail-plant-home .lp-trail-plant[hidden]", count: 1
+    assert_select ".lp-trail-plant input[name='title'][maxlength='120']", count: 1
+    assert_select ".lp-trail-plant .lp-trail-camp-edit__tent img[src*='camp_tent_']", count: 4
+    assert_select ".lp-trail-plant #trail-plant-ideas[hidden] .lp-trail-plant__starter--icon", minimum: 4
+    assert_select ".lp-trail-plant #trail-plant-more[hidden] textarea[name='description']", count: 1
+    assert_select ".lp-trail-plant button[type='submit']", text: "Plant camp", count: 1
+    assert_no_match(/translation[_ ]missing/i, css_select(".lp-trail-plant").to_s)
+  end
+
+  test "a new camp can be edited right away" do
+    post strategy_goals_path, params: {
+      life_area_id: @area.id, life_journey_id: @journey.id, parent_id: @plan.id,
+      horizon: "project", title: "Run my first 5K", color_key: "blue"
+    }, as: :turbo_stream
+
+    assert_response :success
+    camp = @plan.reload.children.for_kind("project").find_by!(title: "Run my first 5K")
+    assert_match(/id="trail-sheet-camp-#{camp.id}"[^>]*data-camp-id="#{camp.id}"/m, response.body)
+  end
+
   test "saving edit camp refreshes tents, next card and camps page without a reload" do
     patch strategy_goal_path(@project), params: {
       camp_edit: "1", title: "Run my first 5K", description: "Feel strong",

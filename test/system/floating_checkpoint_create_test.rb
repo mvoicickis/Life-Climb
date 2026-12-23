@@ -80,7 +80,7 @@ class FloatingCheckpointCreateTest < ApplicationSystemTestCase
 
     open_v4_plant_composer!
     within(".lp-trail-plant.is-open") do
-      find("input.lp-trail-plant__field").set("Notifications camp")
+      fill_in "title", with: "Notifications camp"
       find(".lp-trail-plant__submit").click
     end
 

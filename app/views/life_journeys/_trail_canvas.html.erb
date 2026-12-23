@@ -19,8 +19,6 @@
 <% today_card = mountain_trail_dock_card(projects: projects, open_battles: base_due_battles, won_today: won_today, journey: journey) %>
 <% peak_title = goal&.title.presence || journey.title %>
 <% mountain_nav = t("dashboard.nav.mountain") %>
-<% category = Onboarding::Categories.id_for_journey(journey) rescue "other" %>
-<% plant_starters = Array(I18n.t("strategy.first_climb.examples.#{category}.plan", default: [])).first(5) unless destination_overlay %>
 <% summit_glow = (camps_done.to_f / [ all_projects.size, 1 ].max) %>
 <% climb_frac = mountain_trail_climb_fraction(all_projects) %>
 <% current_project = mountain_trail_current_project(projects) %>
@@ -69,6 +67,7 @@
          data-trail-canvas-life-area-id-value="<%= area.id %>"
          data-trail-canvas-quantity-log-url-value="<%= strategy_quantity_logs_path %>"
          data-trail-canvas-plant-failed-value="<%= t('strategy.rpg.trail.arrange.add_camp_failed') %>"
+         data-trail-canvas-plant-need-name-value="<%= t('strategy.rpg.trail.camp_edit.need_name') %>"
          data-trail-camp-sheet-base-title-fallback-value="<%= t('strategy.rpg.trail.base_camp.kicker') %>"
          data-trail-camp-sheet-base-tagline-value="<%= t('strategy.rpg.trail.base_camp.header_tagline') %>"
          data-trail-camp-sheet-win-not-saved-value="<%= t('dash.battlefield.win_not_saved') %>"
@@ -224,127 +223,11 @@
       </div>
 
       <div id="trail-plant-home">
-        <div class="lp-trail-plant"
-             data-trail-canvas-target="plantForm"
-             data-action="click->trail-canvas#stop"
-             hidden
-             aria-hidden="true">
-          <button type="button"
-                  class="lp-trail-plant__backdrop"
-                  data-action="click->trail-canvas#closePlant"
-                  aria-label="<%= t('strategy.rpg.cancel') %>"></button>
-          <form class="lp-trail-plant__panel"
-                action="<%= strategy_goals_path %>"
-                method="post"
-                data-turbo="false"
-                data-action="submit->trail-canvas#submitPlant">
-            <input type="hidden" name="accent_hex" value="" data-trail-canvas-target="accentHex">
-            <input type="hidden" name="camp_mode" value="battles" data-trail-canvas-target="campMode">
-            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <input type="hidden" name="life_area_id" value="<%= area.id %>">
-            <input type="hidden" name="life_journey_id" value="<%= journey.id %>">
-            <input type="hidden" name="parent_id" value="<%= plan&.id %>">
-            <input type="hidden" name="horizon" value="project">
-            <input type="hidden"
-                   name="new_terrace_stage"
-                   value=""
-                   data-trail-canvas-target="newTerraceStage">
-            <h3 class="lp-trail-plant__title"><%= t("strategy.rpg.trail.plant_kicker") %></h3>
-            <p class="lp-trail-plant__sub"><%= t("strategy.rpg.trail.plant_hint", destination: peak_title) %></p>
-            <p class="lp-trail-plant__error"
-               role="alert"
-               hidden
-               data-trail-canvas-target="plantError"></p>
-            <input type="text"
-                   name="title"
-                   required
-                   maxlength="120"
-                   class="lp-trail-plant__field"
-                   placeholder="<%= t('strategy.rpg.trail.plant_placeholder') %>"
-                   autocomplete="off"
-                   data-trail-canvas-target="plantTitle">
-            <label class="lp-trail-plant__field-label">
-              <span class="sr-only"><%= t('strategy.rpg.trail.plant_description_placeholder') %></span>
-              <textarea name="description"
-                        rows="2"
-                        maxlength="200"
-                        class="lp-trail-plant__field is-note"
-                        placeholder="<%= t('strategy.rpg.trail.plant_description_placeholder') %>"
-                        autocomplete="off"
-                        data-trail-canvas-target="plantDescription"></textarea>
-            </label>
-            <% if icon_starters.any? && !destination_overlay %>
-              <div class="lp-trail-plant__starters lp-trail-plant__starters--icons" role="group" aria-label="<%= t('strategy.rpg.trail.starters_label') %>">
-                <% icon_starters.each do |starter| %>
-                  <button type="button"
-                          class="lp-trail-plant__starter lp-trail-plant__starter--icon"
-                          style="--starter-color: <%= starter[:color] %>"
-                          data-action="click->trail-canvas#pickStarter"
-                          data-starter="<%= starter[:label] %>">
-                    <span aria-hidden="true"><%= starter[:icon] %></span>
-                    <span><%= starter[:label] %></span>
-                  </button>
-                <% end %>
-              </div>
-            <% elsif plant_starters&.any? %>
-              <div class="lp-trail-plant__starters" role="group" aria-label="<%= t('strategy.rpg.trail.starters_label') %>">
-                <% plant_starters.each do |starter| %>
-                  <button type="button"
-                          class="lp-trail-plant__starter"
-                          data-action="click->trail-canvas#pickStarter"
-                          data-starter="<%= starter %>">
-                    <%= starter %>
-                  </button>
-                <% end %>
-              </div>
-            <% end %>
-            <p class="lp-trail-plant__flag-label"><%= t("strategy.rpg.trail.flag_colour") %></p>
-            <div class="lp-trail__plant-colors" role="radiogroup" aria-label="<%= t('strategy.rpg.quest_color_label') %>">
-              <% StrategyGoal::PICKER_COLOR_KEYS.each do |key| %>
-                <label class="lp-trail__swatch is-<%= key %>">
-                  <input type="radio"
-                         name="color_key"
-                         value="<%= key %>"
-                         class="sr-only"
-                         data-action="change->trail-canvas#colorPicked"
-                         data-hex="<%= MountainTrailHelper::ACCENT_HEX[key] %>"
-                         data-picker-fill="<%= MountainTrailHelper::PICKER_FILL_VAR[key] %>"
-                         <%= "checked" if key == "green" %>>
-                  <span class="lp-trail__swatch-dot" aria-hidden="true"></span>
-                  <span class="lp-trail__swatch-check" aria-hidden="true">✓</span>
-                  <span class="sr-only"><%= t("strategy.rpg.quest_colors.#{key}") %></span>
-                </label>
-              <% end %>
-            </div>
-            <button type="button"
-                    class="lp-trail-plant__advanced-toggle"
-                    data-action="click->trail-canvas#toggleAdvanced"
-                    aria-expanded="false">
-              <span aria-hidden="true">⚙</span>
-              <span class="lp-trail-plant__advanced-copy">
-                <strong><%= t("strategy.rpg.trail.count_something") %></strong>
-                <small><%= t("strategy.rpg.trail.count_something_hint") %></small>
-              </span>
-              <span class="lp-trail-plant__advanced-chev" aria-hidden="true">⌄</span>
-            </button>
-            <div class="lp-trail-plant__advanced" data-trail-canvas-target="advanced" hidden>
-              <%= render "life_journeys/trail_plant_metrics", form_id: "trail-plant-qty" %>
-            </div>
-            <div class="lp-trail-plant__actions">
-              <button type="button"
-                      class="lp-trail-plant__cancel"
-                      data-action="click->trail-canvas#closePlant">
-                <%= t("strategy.rpg.cancel") %>
-              </button>
-              <button type="button"
-                      class="lp-trail-plant__submit"
-                      data-trail-canvas-target="plantSubmit"
-                      data-action="click->trail-canvas#submitPlant">
-                <%= t("strategy.rpg.trail.plant_submit") %>
-              </button>
-            </div>
-          </form>
-        </div>
+        <%= render "life_journeys/trail_plant_form",
+              journey: journey,
+              area: area,
+              plan: plan,
+              starters: destination_overlay ? [] : icon_starters %>
       </div>
     </div>
     <%= render "life_journeys/trail_dock_anchor",
