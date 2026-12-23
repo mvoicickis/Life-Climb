@@ -563,7 +563,7 @@ en:
       week_battles:
         one: "1 battle won"
         other: "%{count} battles won"
-      best_day: "Your best day: %{weekday}"
+      best_day: "Your best day in the last 4 weeks: %{weekday}"
       camps_title: "Camps"
       camp_wins:
         one: "1 won"
