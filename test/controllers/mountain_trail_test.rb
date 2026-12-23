@@ -296,9 +296,9 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "#trail-map-camps #trail-camp-#{camps[2].id}.is-locked:not(.is-fogged)"
     assert_select "#trail-map-camps #trail-camp-#{camps[2].id}[data-action*='trail-camp-sheet#open']"
     assert_select "#trail-map-camps #trail-camp-#{camps[3].id}.is-locked:not(.is-fogged)"
-    assert_select "#trail-map-camps #trail-camp-#{camps[4].id}", count: 0
+    assert_select "#trail-map-camps #trail-camp-#{camps[4].id}.is-locked"
     assert_select "#trail-map-camps #trail-camp-#{camps[5].id}", count: 0
-    assert_select "#trail-map-camps .lp-trail-camp", count: 3
+    assert_select "#trail-map-camps .lp-trail-camp", count: 4
     assert_select ".lp-trail-map-sign__pill", text: "4 camps ahead"
     assert_select ".lp-trail-map-sign__pill--finished", text: /1 camp finished/
     assert_select ".lp-trail-more", count: 0
@@ -318,12 +318,12 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
 
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
-    assert_select "#trail-map-camps .lp-trail-camp", count: 3
+    assert_select "#trail-map-camps .lp-trail-camp", count: 4
     assert_select ".lp-trail-map-sign__pill", text: "3 camps ahead"
     assert_select ".lp-trail-more", count: 0
   end
 
-  test "plant add fourth camp shifts map window to include new tent" do
+  test "plant add fourth camp fits on the map with the other three" do
     [ "Beta", "Gamma" ].each_with_index do |title, index|
       @plan.children.create!(
         user: @user, life_area: @area, life_journey: @journey,
@@ -344,7 +344,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     beta = @plan.children.for_kind("project").find_by!(title: "Beta")
     gamma = @plan.children.for_kind("project").find_by!(title: "Gamma")
     trail = Strategy::Trail.for(plan: @plan, ensure_visible_id: delta.id)
-    assert_equal [ beta.id, gamma.id, delta.id ], trail.visible_nodes.map(&:id)
+    assert_equal [ @project.id, beta.id, gamma.id, delta.id ], trail.visible_nodes.map(&:id)
 
     assert_select "turbo-stream[action='replace'][target='trail-map-camps']" do
       assert_select "#trail-camp-#{delta.id}"
@@ -890,7 +890,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "#trail-map-camps #trail-camp-#{cleared.id}", count: 0
     assert_select "#trail-map-camps #trail-camp-#{still_open.id}.is-current[aria-label=?]", "Ridge camp"
     assert_select "#trail-map-camps #trail-camp-#{fogged.id}.is-locked:not(.is-fogged)"
-    assert_select "#trail-map-camps [id^=trail-camp-]", count: 3
+    assert_select "#trail-map-camps [id^=trail-camp-]", count: 4
     assert_select ".lp-trail-map-sign__pill", text: "3 camps ahead"
     assert_select ".lp-trail-map-sign__pill--finished", text: /2 camps finished/
     assert_select ".lp-trail-more", count: 0

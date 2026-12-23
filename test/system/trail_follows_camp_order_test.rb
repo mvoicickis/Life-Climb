@@ -96,10 +96,10 @@ class TrailFollowsCampOrderTest < ApplicationSystemTestCase
     assert_selector "#trail-map-camps #trail-camp-#{@camp_b.id}"
     assert_selector "#trail-map-camps #trail-camp-#{@camp_c.id}"
     assert_selector "#trail-map-camps #trail-camp-#{@camp_d.id}"
-    assert_no_selector "#trail-map-camps #trail-camp-#{@camp_e.id}"
+    assert_selector "#trail-map-camps #trail-camp-#{@camp_e.id}"
 
     assert_equal @camp_b.id.to_s, bottom_slot_camp_id
     trail = Strategy::Trail.for(plan: @plan.reload)
-    assert_equal @camp_d.id, trail.visible_nodes.last.id
+    assert_equal @camp_e.id, trail.visible_nodes.last.id
   end
 end

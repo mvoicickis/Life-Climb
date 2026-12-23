@@ -26,7 +26,7 @@ module MountainTrailHelper
 
   TRAIL_Y_MIN = 0.26
   TRAIL_Y_MAX = 0.93
-  # Four peg positions on the map; three tents use the lower slots on custom photos.
+  # Four peg positions on the map, one per visible camp on custom photos.
   MAP_LAYOUT_SLOTS = 4
   # Built-in day/night art — tent centre (x), base (y), width as fraction of frame width.
   BUILTIN_TENT_SLOTS = [
@@ -58,9 +58,10 @@ module MountainTrailHelper
   MAP_PEAK_Y = 0.156
   # Tent centre (x), base (y), width as fraction of frame width, bottom camp first.
   MAP_TENT_SLOTS = [
-    { x: 0.569, y: 0.666, width: 0.220 },
-    { x: 0.405, y: 0.519, width: 0.200 },
-    { x: 0.560, y: 0.366, width: 0.180 }
+    { x: 0.530, y: 0.672, width: 0.220 },
+    { x: 0.415, y: 0.532, width: 0.200 },
+    { x: 0.550, y: 0.392, width: 0.180 },
+    { x: 0.509, y: 0.280, width: 0.165 }
   ].freeze
 
   # Map photo aspect (day and night, old and new art).
@@ -227,7 +228,7 @@ module MountainTrailHelper
     mountain_trail_all_projects(trail).reject(&:completed?)
   end
 
-  # Camps drawn on the photo: Strategy::Trail visible window (up to three along the path).
+  # Camps drawn on the photo: Strategy::Trail visible window (up to four along the path).
   def mountain_trail_map_nodes(trail)
     Array(trail&.visible_nodes)
   end

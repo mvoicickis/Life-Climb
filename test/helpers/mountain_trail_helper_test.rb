@@ -1035,7 +1035,7 @@ class MountainTrailHelperTest < ActionView::TestCase
 
     trail = Strategy::Trail.for(plan: plan.reload)
     nodes = mountain_trail_map_nodes(trail)
-    assert_operator nodes.size, :<=, 3
+    assert_operator nodes.size, :<=, 4
     assert_includes nodes.map(&:state), :current
     refute_includes nodes.map(&:state), :done
     refute_includes nodes.map(&:id), camps[0].id
@@ -1097,7 +1097,8 @@ class MountainTrailHelperTest < ActionView::TestCase
     nodes = [
       Strategy::Trail::Node.new(id: 1, title: "A", state: :done, pct: 100, position: 0, record: nil, y: 80),
       Strategy::Trail::Node.new(id: 2, title: "B", state: :current, pct: 10, position: 1, record: nil, y: 50),
-      Strategy::Trail::Node.new(id: 3, title: "C", state: :locked, pct: 0, position: 2, record: nil, y: 20)
+      Strategy::Trail::Node.new(id: 3, title: "C", state: :locked, pct: 0, position: 2, record: nil, y: 20),
+      Strategy::Trail::Node.new(id: 4, title: "D", state: :locked, pct: 0, position: 3, record: nil, y: 10)
     ]
     slots = nodes.map { |node| mountain_trail_map_layout_slot(node, nodes, builtin_map: true) }
     MountainTrailHelper::MAP_TENT_SLOTS.each_with_index do |expected, index|
@@ -1160,13 +1161,13 @@ class MountainTrailHelperTest < ActionView::TestCase
   end
 
   test "map camps shrink towards the peak and stay above the campfire" do
-    bottom, middle, top = MountainTrailHelper::MAP_TENT_SLOTS
-    assert_operator bottom[:width], :>, middle[:width]
-    assert_operator middle[:width], :>, top[:width]
-    assert_operator bottom[:y], :<, 0.70
-    assert_operator top[:y], :>, MountainTrailHelper::MAP_PEAK_Y + 0.1
-    [ [ bottom, middle ], [ middle, top ] ].each do |lower, upper|
-      assert_operator (lower[:y] - upper[:y]) * 540, :>=, 75
+    slots = MountainTrailHelper::MAP_TENT_SLOTS
+    assert_equal Strategy::Trail::VISIBLE_MAX, slots.size
+    assert_operator slots.first[:y], :<, 0.70
+    assert_operator slots.last[:y], :>, MountainTrailHelper::MAP_PEAK_Y + 0.1
+    slots.each_cons(2) do |lower, upper|
+      assert_operator lower[:width], :>, upper[:width]
+      assert_operator (lower[:y] - upper[:y]) * 540, :>=, 58
     end
   end
 
