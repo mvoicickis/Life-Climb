@@ -472,6 +472,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select ".lp-trail-base-card__base-label", text: I18n.t("strategy.rpg.trail.base_camp.kicker")
     assert_select ".lp-trail-base-card__pill.is-add", text: I18n.t("strategy.rpg.trail.base_camp.dock_add_pill")
     assert_select ".lp-trail-base-card__title", text: "Pitch the tent"
+    assert_select ".lp-trail-base-card__main > img.lp-trail-base-card__animal[src*='avatars/'][alt='']", count: 1
     assert_select ".lp-trail-base-card__kicker", text: /Next in/i
     assert_select ".lp-trail-base-card form[action*='battle_win'] input[name=source][value=camp_sheet]"
     assert_select ".lp-trail-base-card[data-action*='openBase']", count: 0
