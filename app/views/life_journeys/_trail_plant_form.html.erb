@@ -1,0 +1,151 @@
+<%# Full-screen "New camp" page, the same look as "Edit camp". trail-canvas opens, saves and closes it.
+    locals: journey, area, plan, starters (ideas to tap) %>
+<% journey = local_assigns.fetch(:journey) %>
+<% plan = local_assigns[:plan] %>
+<% starters = Array(local_assigns[:starters]) %>
+<div class="lp-trail-plant"
+     style="<%= mountain_trail_arrange_photo_style(journey) %>"
+     data-trail-canvas-target="plantForm"
+     data-action="click->trail-canvas#stop"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="trail-plant-title"
+     hidden
+     aria-hidden="true">
+  <header class="lp-trail-arrange__top">
+    <div class="lp-trail-arrange__title-row">
+      <button type="button"
+              class="lp-trail-arrange__back lp-trail-plant__cancel"
+              data-action="click->trail-canvas#closePlant"
+              aria-label="<%= t('strategy.rpg.trail.arrange.back') %>">
+        <span aria-hidden="true">‹</span>
+      </button>
+      <h3 class="lp-trail-arrange__title lp-trail-plant__title" id="trail-plant-title"><%= t("strategy.rpg.trail.plant_kicker") %></h3>
+    </div>
+  </header>
+
+  <form class="lp-trail-camp-edit__scroll"
+        action="<%= strategy_goals_path %>"
+        method="post"
+        novalidate
+        data-turbo="false"
+        data-action="submit->trail-canvas#submitPlant">
+    <input type="hidden" name="accent_hex" value="" data-trail-canvas-target="accentHex">
+    <input type="hidden" name="camp_mode" value="battles" data-trail-canvas-target="campMode">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+    <input type="hidden" name="life_area_id" value="<%= local_assigns.fetch(:area).id %>">
+    <input type="hidden" name="life_journey_id" value="<%= journey.id %>">
+    <input type="hidden" name="parent_id" value="<%= plan&.id %>">
+    <input type="hidden" name="horizon" value="project">
+    <input type="hidden" name="new_terrace_stage" value="" data-trail-canvas-target="newTerraceStage">
+
+    <div class="lp-trail-camp-edit__card">
+      <label class="lp-trail-camp-edit__label" for="trail-plant-name"><%= t("strategy.rpg.trail.plant_name") %></label>
+      <input type="text"
+             id="trail-plant-name"
+             name="title"
+             maxlength="120"
+             class="lp-trail-camp-edit__field"
+             placeholder="<%= t('strategy.rpg.trail.plant_placeholder') %>"
+             autocomplete="off"
+             enterkeyhint="done"
+             data-trail-canvas-target="plantTitle"
+             data-action="input->trail-canvas#plantTyped">
+
+      <p class="lp-trail-camp-edit__label" id="trail-plant-tent-label"><%= t("strategy.rpg.trail.camp_edit.tent") %></p>
+      <div class="lp-trail-camp-edit__tents lp-trail__plant-colors"
+           role="radiogroup"
+           aria-labelledby="trail-plant-tent-label"
+           data-trail-canvas-target="plantTents">
+        <% StrategyGoal::PICKER_COLOR_KEYS.each do |key| %>
+          <label class="lp-trail-camp-edit__tent">
+            <input type="radio"
+                   name="color_key"
+                   value="<%= key %>"
+                   class="sr-only"
+                   data-hex="<%= MountainTrailHelper::ACCENT_HEX[key] %>"
+                   data-action="change->trail-canvas#colorPicked"
+                   <%= "checked" if key == "green" %>>
+            <img src="<%= mountain_trail_tent_image_path(key) %>" alt="" decoding="async">
+            <span class="sr-only"><%= t("strategy.rpg.quest_colors.#{key}") %></span>
+          </label>
+        <% end %>
+        <span class="lp-trail-camp-edit__pick" aria-hidden="true"><span class="lp-trail-camp-edit__tick">✓</span></span>
+      </div>
+
+      <p class="lp-trail-camp-edit__error" role="alert" hidden data-trail-canvas-target="plantError"></p>
+      <button type="submit"
+              class="lp-trail-camp-edit__save lp-trail-plant__submit"
+              data-trail-canvas-target="plantSubmit"><%= t("strategy.rpg.trail.plant_submit") %></button>
+    </div>
+
+    <% if starters.any? %>
+      <div class="lp-trail-camp-edit__more" data-plant-fold>
+        <button type="button"
+                class="lp-trail-camp-edit__more-toggle"
+                aria-expanded="false"
+                aria-controls="trail-plant-ideas"
+                data-action="click->trail-canvas#togglePlantFold">
+          <span>
+            <strong><%= t("strategy.rpg.trail.plant_ideas") %></strong>
+            <small><%= starters.first(3).map { |starter| starter[:label] }.join(", ") %>...</small>
+          </span>
+          <span class="lp-trail-camp-edit__chevron" aria-hidden="true">›</span>
+        </button>
+        <div id="trail-plant-ideas"
+             class="lp-trail-plant__starters"
+             role="group"
+             aria-label="<%= t('strategy.rpg.trail.starters_label') %>"
+             hidden>
+          <% starters.each do |starter| %>
+            <button type="button"
+                    class="lp-trail-plant__starter lp-trail-plant__starter--icon"
+                    data-action="click->trail-canvas#pickStarter"
+                    data-starter="<%= starter[:label] %>">
+              <span aria-hidden="true"><%= starter[:icon] %></span>
+              <span><%= starter[:label] %></span>
+            </button>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="lp-trail-camp-edit__more" data-plant-fold>
+      <button type="button"
+              class="lp-trail-camp-edit__more-toggle"
+              aria-expanded="false"
+              aria-controls="trail-plant-more"
+              data-action="click->trail-canvas#togglePlantFold">
+        <span>
+          <strong><%= t("strategy.rpg.trail.camp_edit.more") %></strong>
+          <small><%= t("strategy.rpg.trail.plant_more_hint") %></small>
+        </span>
+        <span class="lp-trail-camp-edit__chevron" aria-hidden="true">›</span>
+      </button>
+      <div id="trail-plant-more" class="lp-trail-plant__more" hidden>
+        <textarea name="description"
+                  rows="3"
+                  maxlength="<%= StrategyGoal::SUMMARY_MAX %>"
+                  class="lp-trail-camp-edit__field is-note"
+                  aria-label="<%= t('strategy.rpg.trail.camp_edit.why') %>"
+                  placeholder="<%= t('strategy.rpg.trail.plant_description_placeholder') %>"
+                  autocomplete="off"
+                  data-trail-canvas-target="plantDescription"
+                  data-action="input->trail-canvas#plantTyped"></textarea>
+        <button type="button"
+                class="lp-trail-plant__advanced-toggle"
+                data-action="click->trail-canvas#toggleAdvanced"
+                aria-expanded="false">
+          <span class="lp-trail-plant__advanced-copy">
+            <strong><%= t("strategy.rpg.trail.count_something") %></strong>
+            <small><%= t("strategy.rpg.trail.count_something_hint") %></small>
+          </span>
+          <span class="lp-trail-camp-edit__chevron" aria-hidden="true">›</span>
+        </button>
+        <div class="lp-trail-plant__advanced" data-trail-canvas-target="advanced" hidden>
+          <%= render "life_journeys/trail_plant_metrics", form_id: "trail-plant-qty" %>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

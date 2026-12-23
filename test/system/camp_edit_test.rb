@@ -55,4 +55,23 @@ class CampEditTest < ApplicationSystemTestCase
     assert_no_selector "dialog#trail-camp-edit[open]", wait: 5
     assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Alpha"
   end
+
+  test "a new camp from an idea, with a blue tent, is planted once and opens" do
+    visit life_journey_path(@user.primary_focused_journey, goal_id: @plan.root_goal.id, plan_id: @plan.id)
+    assert_selector "#mountain-trail", wait: 10
+    open_v4_plant_composer!
+
+    within(".lp-trail-plant.is-open") do
+      click_button "Need an idea?"
+      find(".lp-trail-plant__starter", text: "Read more").click
+      assert_field "title", with: "Read more"
+      find(".lp-trail-camp-edit__tent:has(input[value='blue'])").click
+      click_button "Plant camp"
+    end
+
+    assert_no_selector ".lp-trail-plant.is-open", wait: 10
+    camps = @plan.reload.children.for_kind("project").where(title: "Read more")
+    assert_equal [ "blue" ], camps.map(&:color_key)
+    assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Read more", wait: 8
+  end
 end

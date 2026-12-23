@@ -433,8 +433,9 @@
   stroke: rgba(255, 255, 255, 0.45);
 }
 
+/* Won battles are green on every tent, whatever its colour. */
 .lp-trail-camp__ring-fg {
-  stroke: var(--lp-trail-accent, #0f8a80);
+  stroke: var(--lp-green, #57d35b);
 }
 
 .lp-trail-camp__tent {
@@ -679,60 +680,6 @@
   text-shadow: none;
 }
 
-/* ——— Plant composer ——— */
-.lp-trail-plant {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  display: none;
-  pointer-events: none;
-}
-
-.lp-trail-plant.is-open {
-  display: block;
-  pointer-events: auto;
-}
-
-.lp-trail-plant__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(18, 32, 26, 0.4);
-  animation: lp-trail-toast-in 0.16s ease both;
-}
-
-.lp-trail-plant__panel {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 78px;
-  max-height: calc(100% - 100px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  background: #fff;
-  border-radius: 20px;
-  padding: 16px;
-  box-shadow: 0 16px 40px rgba(18, 32, 26, 0.3);
-  animation: lp-trail-toast-in 0.2s ease both;
-  color: var(--lp-trail-ink);
-  box-sizing: border-box;
-  max-width: 100%;
-}
-
-.lp-trail-plant__title {
-  font-family: var(--lp-trail-display);
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--lp-trail-ink-soft);
-  margin: 0;
-}
-
-.lp-trail-plant__sub {
-  font-size: 11.5px;
-  color: #7d8278;
-  margin-top: 2px;
-  font-weight: 500;
-}
-
 .lp-trail-plant__field {
   width: 100%;
   box-sizing: border-box;
@@ -751,41 +698,6 @@
   outline: none;
   border-color: color-mix(in srgb, var(--lp-trail-accent) 55%, var(--lp-trail-line));
   box-shadow: 0 0 0 3px var(--lp-trail-accent-soft);
-}
-
-.lp-trail-plant__actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.lp-trail-plant__cancel {
-  padding: 13px 16px;
-  border-radius: 15px;
-  background: #f3f1eb;
-  color: #5a635b;
-  font-size: 13.5px;
-  font-weight: 700;
-  border: 0;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.lp-trail-plant__submit {
-  flex: 1;
-  text-align: center;
-  padding: 13px 0;
-  border-radius: 15px;
-  background: var(--lp-trail-accent);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  border: 0;
-  cursor: pointer;
-}
-
-.lp-trail-plant__submit:hover {
-  filter: brightness(1.06);
 }
 
 .lp-trail-plant__marker {
@@ -990,10 +902,8 @@
     transition: none !important;
   }
 
-  .lp-trail-plant__backdrop,
-  .lp-trail-plant__panel,
   .lp-trail-sheet__backdrop,
-  .lp-trail-sheet__panel {
+.lp-trail-sheet__panel {
     animation: none !important;
   }
 }
@@ -1129,21 +1039,6 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
 }
 .lp-trail__photo-item:hover { background: rgba(28,36,32,0.06); }
 .lp-trail__photo-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-.lp-trail__plant-colors, .lp-trail__swatch { display: inline-flex; gap: 0.35rem; flex-wrap: wrap; }
-.lp-trail__swatch { cursor: pointer; }
-.lp-trail__swatch-dot {
-  width: 1.1rem; height: 1.1rem; border-radius: 999px; display: block;
-  border: 2px solid rgba(255,255,255,0.8); box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
-}
-.lp-trail__swatch.is-teal .lp-trail__swatch-dot { background: #0f766e; }
-.lp-trail__swatch.is-coral .lp-trail__swatch-dot { background: #c2410c; }
-.lp-trail__swatch.is-amber .lp-trail__swatch-dot { background: #b45309; }
-.lp-trail__swatch.is-purple .lp-trail__swatch-dot { background: #7c3aed; }
-.lp-trail__swatch.is-blue .lp-trail__swatch-dot { background: #2563eb; }
-.lp-trail__swatch.is-green .lp-trail__swatch-dot { background: #15803d; }
-.lp-trail__swatch.is-pink .lp-trail__swatch-dot { background: #db2777; }
-.lp-trail__swatch.is-gray .lp-trail__swatch-dot { background: #57534e; }
-.lp-trail__swatch:has(input:checked) .lp-trail__swatch-dot { outline: 2px solid var(--lp-trail-ink); outline-offset: 2px; }
 
 .lp-trail-battles {
   --lp-trail-add-dock: 7.5rem;
@@ -2524,39 +2419,6 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
   color: var(--lp-muted);
   overflow-wrap: anywhere;
   word-break: break-word;
-}
-
-.lp-trail.is-v4 .lp-trail-plant__field.is-note {
-  min-height: 3.25rem;
-  resize: vertical;
-  margin-top: 0;
-  border: 1px solid #e6e3da;
-  background: #fbfaf7;
-  border-radius: 12px;
-  padding: 12px 13px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: #12201a;
-  color-scheme: light;
-  font-family: inherit;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.lp-trail.is-v4 .lp-trail-plant__field.is-note:focus {
-  outline: none;
-  border-color: color-mix(in srgb, var(--lp-trail-accent) 55%, #e6e3da);
-  box-shadow: 0 0 0 3px var(--lp-trail-accent-soft);
-}
-
-.lp-trail.is-v4 .lp-trail-plant__field.is-note::placeholder {
-  color: #9aa096;
-  font-weight: 500;
-}
-
-.lp-trail.is-v4 .lp-trail-plant__field-label {
-  display: block;
-  margin-top: 0.45rem;
 }
 
 .lp-trail.is-v4 .lp-trail-sheet__header {
@@ -5079,39 +4941,6 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
   }
 }
 
-/* Plant composer — mockup white card */
-.lp-trail-plant.is-open,
-.lp-trail-plant:not([hidden]) {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-}
-
-.lp-trail-plant__backdrop {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  background: rgba(18,32,26,.4);
-  cursor: pointer;
-}
-
-.lp-trail-plant__panel {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 78px;
-  max-height: calc(100% - 100px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  z-index: 16;
-  background: #fff;
-  border-radius: 20px;
-  padding: 16px;
-  box-shadow: 0 16px 40px rgba(18,32,26,.3);
-  box-sizing: border-box;
-  max-width: 100%;
-}
-
 /*
  * V4 native sheet: pin to the viewport (not the tall mountain box).
  * Absolute-inside-mountain inherits a wide containing block on some Android
@@ -5136,98 +4965,17 @@ body.is-trail-plant-open {
 }
 
 body:has(.lp-trail.is-v4 .lp-trail-plant.is-open) .lp-dash-nav,
-body:has(.lp-trail.is-v4 .lp-trail-plant:not([hidden]):not([aria-hidden="true"])) .lp-dash-nav,
 body.is-trail-plant-open .lp-dash-nav {
   visibility: hidden;
   pointer-events: none;
 }
 
-.lp-trail.is-v4 .lp-trail-plant__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(12, 18, 14, 0.55);
-  backdrop-filter: blur(2px);
-}
-
-.lp-trail.is-v4 .lp-trail-plant__panel {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  top: auto;
-  width: 100%;
-  max-width: 100%;
-  max-height: min(92dvh, calc(100dvh - var(--lp-safe-top) - 0.75rem));
-  margin: 0;
-  padding: 1rem 1rem calc(1rem + var(--lp-safe-bottom));
-  border-radius: 22px 22px 0 0;
-  box-sizing: border-box;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  box-shadow: 0 -12px 40px rgba(18, 32, 26, 0.28);
-}
-
-.lp-trail.is-v4 .lp-trail-plant__panel > * {
-  min-width: 0;
-  max-width: 100%;
-}
-
 .lp-trail.is-v4 .lp-trail-plant__field,
 .lp-trail.is-v4 .lp-trail-plant__advanced,
-.lp-trail.is-v4 .lp-trail-plant__advanced-toggle,
-.lp-trail.is-v4 .lp-trail-plant__starters,
-.lp-trail.is-v4 .lp-trail-plant__actions {
+.lp-trail.is-v4 .lp-trail-plant__advanced-toggle {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-}
-
-.lp-trail.is-v4 .lp-trail__plant-colors {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(40px, 1fr));
-  gap: 0.55rem;
-  width: 100%;
-  max-width: 100%;
-  margin-top: 0.65rem;
-  align-items: center;
-  box-sizing: border-box;
-}
-
-@media (min-width: 380px) {
-  .lp-trail.is-v4 .lp-trail__plant-colors {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
-}
-
-.lp-trail.is-v4 .lp-trail__swatch {
-  flex: none;
-  width: auto;
-  min-width: 40px;
-  min-height: 40px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-
-.lp-trail.is-v4 .lp-trail-plant__actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  margin-top: 0.85rem;
-  padding-top: 0.75rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 28%);
-}
-
-.lp-trail.is-v4 .lp-trail-plant__starters--icons {
-  width: 100%;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.lp-trail.is-v4 .lp-trail-plant__starter--icon {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .lp-trail.is-v4 .lp-trail-plant__metric-cards,
@@ -5235,29 +4983,6 @@ body.is-trail-plant-open .lp-dash-nav {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-}
-
-.lp-trail-plant__title {
-  margin: 0;
-  font-family: var(--lp-trail-display);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #12201a;
-}
-
-.lp-trail-plant__sub {
-  margin: 2px 0 0;
-  font-size: 0.72rem;
-  color: #7d8278;
-  font-weight: 500;
-}
-
-.lp-trail-plant__error {
-  margin: 0.5rem 0 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--lp-ink, #0f172a);
 }
 
 .lp-trail-plant__field {
@@ -5313,51 +5038,6 @@ body.is-trail-plant-open .lp-dash-nav {
   color: #166534;
 }
 
-.lp-trail-plant__wheel-wrap {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.65rem;
-}
-
-.lp-trail-plant__wheel {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  border: 3px solid #fff;
-  box-shadow: 0 2px 10px rgba(18, 32, 26, 0.18);
-  background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
-  cursor: crosshair;
-  flex: none;
-  padding: 0;
-}
-
-.lp-trail-plant__tones {
-  display: flex;
-  gap: 0.4rem;
-}
-
-.lp-trail-plant__tone {
-  width: 1.55rem;
-  height: 1.55rem;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: var(--lp-trail-accent, #0f9488);
-  opacity: 0.55;
-  cursor: pointer;
-  padding: 0;
-}
-
-.lp-trail-plant__tone[data-tone="soft"] { filter: brightness(1.25); }
-.lp-trail-plant__tone[data-tone="mid"] { filter: none; opacity: 0.85; }
-.lp-trail-plant__tone[data-tone="bold"] { filter: brightness(0.78); }
-
-.lp-trail-plant__tone.is-active {
-  opacity: 1;
-  border-color: #12201a;
-  box-shadow: 0 0 0 2px #fff;
-}
-
 .lp-quantity-track__kinds {
   display: flex;
   gap: 0.35rem;
@@ -5399,89 +5079,6 @@ body.is-trail-plant-open .lp-dash-nav {
   gap: 0.5rem;
 }
 
-
-.lp-trail-plant__starter {
-  display: inline-flex;
-  align-items: center;
-  padding: 7px 11px;
-  border-radius: 99px;
-  background: #fbfaf7;
-  border: 1.5px solid #e6e3da;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #5a635b;
-  cursor: pointer;
-}
-
-.lp-trail-plant__flag-label {
-  margin: 14px 0 0;
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #9aa096;
-  font-weight: 700;
-}
-
-.lp-trail.is-v4 .lp-trail__swatch-dot {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.lp-trail.is-v4 .lp-trail__swatch {
-  cursor: pointer;
-  position: relative;
-}
-
-.lp-trail.is-v4 .lp-trail__swatch.is-teal { color: #0f9488; }
-.lp-trail.is-v4 .lp-trail__swatch.is-coral { color: #e8590c; }
-.lp-trail.is-v4 .lp-trail__swatch.is-amber { color: var(--lp-picker-amber); }
-.lp-trail.is-v4 .lp-trail__swatch.is-purple { color: var(--lp-picker-purple); }
-.lp-trail.is-v4 .lp-trail__swatch.is-blue { color: var(--lp-picker-blue); }
-.lp-trail.is-v4 .lp-trail__swatch.is-green { color: var(--lp-picker-green); }
-.lp-trail.is-v4 .lp-trail__swatch.is-pink { color: #d6336c; }
-.lp-trail.is-v4 .lp-trail__swatch.is-gray { color: #57534e; }
-
-.lp-trail.is-v4 .lp-trail__swatch-check {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 900;
-  opacity: 0;
-  text-shadow: 0 1px 2px rgba(0,0,0,.35);
-  pointer-events: none;
-}
-
-.lp-trail.is-v4 .lp-trail__swatch:has(input:checked) .lp-trail__swatch-check {
-  opacity: 1;
-}
-
-.lp-trail.is-v4 .lp-trail__swatch:has(input:checked) {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 5px currentColor;
-}
-
-.lp-trail-plant__hue {
-  display: block;
-  margin-top: 11px;
-}
-
-.lp-trail-plant__hue-range {
-  width: 100%;
-  height: 26px;
-  -webkit-appearance: none;
-  appearance: none;
-  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
-  border-radius: 99px;
-  outline: none;
-  cursor: pointer;
-}
-
 .lp-trail-plant__advanced-toggle {
   display: flex;
   align-items: center;
@@ -5514,11 +5111,6 @@ body.is-trail-plant-open .lp-dash-nav {
   font-size: 0.66rem;
   color: #8a8f86;
   line-height: 1.35;
-}
-
-.lp-trail-plant__advanced-chev {
-  color: #b7bcb2;
-  flex-shrink: 0;
 }
 
 .lp-trail-plant__advanced {
@@ -5623,48 +5215,6 @@ body.is-trail-plant-open .lp-dash-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
-}
-
-@media (max-width: 360px) {
-  .lp-trail-plant__panel {
-    left: 0;
-    right: 0;
-    bottom: 0;
-  }
-
-  .lp-trail.is-v4 .lp-trail-plant__panel {
-    padding: 0.85rem 0.85rem calc(0.85rem + var(--lp-safe-bottom));
-  }
-}
-
-.lp-trail-plant__actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.lp-trail-plant__cancel {
-  padding: 13px 16px;
-  border-radius: 15px;
-  background: #f3f1eb;
-  color: #5a635b;
-  border: 0;
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.lp-trail-plant__submit {
-  flex: 1;
-  text-align: center;
-  padding: 13px 0;
-  border-radius: 15px;
-  background: #16a34a;
-  color: #fff;
-  border: 0;
-  font-size: 0.88rem;
-  font-weight: 800;
-  cursor: pointer;
 }
 
 .lp-trail-placing {
@@ -6399,24 +5949,6 @@ html:has(.lp-rpg.is-focus-phase.is-first-climb.is-v4-phone) body,
 .lp-trail-log__verdict[data-tone="bad"] { color: #dc2626; }
 .lp-trail-log__verdict[data-tone="warn"] { color: #d97706; }
 .lp-trail-log__verdict[data-tone="neutral"] { color: #5a635b; }
-
-.lp-trail-plant__starters--icons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
-}
-
-.lp-trail-plant__starter--icon {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-color: color-mix(in srgb, var(--starter-color, #0f9488) 35%, #e6e3da);
-  background: color-mix(in srgb, var(--starter-color, #0f9488) 8%, #fbfaf7);
-}
-
-.lp-trail-plant__starter--icon span:first-child {
-  font-size: 1rem;
-}
 
 .lp-trail-destination {
   position: absolute;
@@ -7208,7 +6740,8 @@ body.is-trail-plant-open #mountain-trail .lp-trail-plant.is-open {
 
 /* The mountain photo, close to the campfire, dark enough for white words on top. */
 .lp-trail-arrange,
-.lp-trail-camp-edit {
+.lp-trail-camp-edit,
+.lp-trail-plant {
   background-color: var(--lp-ink);
   background-image:
     linear-gradient(
@@ -7224,14 +6757,16 @@ body.is-trail-plant-open #mountain-trail .lp-trail-plant.is-open {
 }
 
 body:has(.lp-trail.is-night) .lp-trail-arrange,
-body:has(.lp-trail.is-night) .lp-trail-camp-edit {
+body:has(.lp-trail.is-night) .lp-trail-camp-edit,
+.lp-trail.is-night .lp-trail-plant {
   background-image:
     linear-gradient(180deg, color-mix(in srgb, var(--lp-ink) 45%, transparent), color-mix(in srgb, var(--lp-ink) 25%, transparent)),
     var(--lp-arrange-night);
 }
 
 body:has(.lp-trail.is-custom-mountain-photo) .lp-trail-arrange,
-body:has(.lp-trail.is-custom-mountain-photo) .lp-trail-camp-edit {
+body:has(.lp-trail.is-custom-mountain-photo) .lp-trail-camp-edit,
+.lp-trail.is-custom-mountain-photo .lp-trail-plant {
   background-position: center;
   background-size: 100% 100%, cover;
 }
@@ -7996,12 +7531,97 @@ body.is-arrange-open #trail-toast-host .lp-toast {
   transition: transform 0.2s ease;
 }
 
-.lp-trail-camp-edit__more-toggle[aria-expanded="true"] .lp-trail-camp-edit__chevron {
+.lp-trail-camp-edit__more-toggle[aria-expanded="true"] .lp-trail-camp-edit__chevron,
+.lp-trail-plant__advanced-toggle[aria-expanded="true"] .lp-trail-camp-edit__chevron {
   transform: rotate(90deg);
 }
 
 #trail-camp-edit-more {
   padding: 0 0.75rem 0.75rem;
+}
+
+/* "New camp": the same page inside the mountain, so it also covers the tabs. */
+.lp-trail-plant {
+  display: none;
+  color: var(--lp-ink, #0f172a);
+  font-family: var(--lp-font-ui, "Nunito", system-ui, sans-serif);
+}
+
+.lp-trail-plant.is-open {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  animation: lp-camp-edit-in 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.lp-trail-plant.is-closing {
+  animation: lp-camp-edit-out 0.38s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.lp-trail-camp-edit__field::placeholder {
+  color: var(--lp-muted, #475569);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.lp-trail-plant__starters:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0 0.75rem 0.75rem;
+}
+
+.lp-trail-plant__starter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--lp-tap, 2.75rem);
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--lp-ink) 9%, var(--lp-surface, #fff));
+  color: var(--lp-ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lp-trail-plant__starter:active {
+  transform: scale(0.96);
+}
+
+.lp-trail-plant__more {
+  padding: 0 0.75rem 0.75rem;
+}
+
+/* "Count something": big enough to read, in the same ink as the rest of the page. */
+.lp-trail-plant .lp-trail-plant__advanced-toggle,
+.lp-trail-plant .lp-trail-plant__advanced {
+  border-color: var(--lp-border);
+  background: var(--lp-surface, #fff);
+  color: var(--lp-ink);
+}
+
+.lp-trail-plant .lp-trail-plant__advanced-copy strong,
+.lp-trail-plant .lp-trail-plant__metric-title,
+.lp-trail-plant .lp-trail-plant__metrics-kicker,
+.lp-trail-plant .lp-trail-plant__ask-btn {
+  color: var(--lp-ink);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.lp-trail-plant .lp-trail-plant__advanced-copy small,
+.lp-trail-plant .lp-trail-plant__metric-sub,
+.lp-trail-plant .lp-trail-plant__metrics-lead {
+  color: var(--lp-muted, #475569);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .lp-trail-sheet__title[data-action] {
@@ -8011,6 +7631,8 @@ body.is-arrange-open #trail-toast-host .lp-toast {
 @media (prefers-reduced-motion: reduce) {
   .lp-trail-camp-edit[open],
   .lp-trail-camp-edit.is-closing,
+  .lp-trail-plant.is-open,
+  .lp-trail-plant.is-closing,
   .lp-trail-camp-edit__tent.is-picked img {
     animation: none;
   }

@@ -1,5 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
+import { bounceTent, calmTents, placeTentFrame, typeClick } from "lib/camp_form_feel"
+import { hapticTap, prefersReducedMotion, sound } from "lib/lp_feedback"
 import { attachTitleLimit } from "lib/title_limit"
+
+const PLANT_CLOSE_MS = 380
 
 // Mountain terraced trail: FAB opens composer, camps land on stage ledges.
 export default class extends Controller {
@@ -10,6 +14,7 @@ export default class extends Controller {
     "camps",
     "plantForm",
     "plantTitle",
+    "plantTents",
     "plantDescription",
     "plantSubmit",
     "newTerraceStage",
@@ -48,7 +53,8 @@ export default class extends Controller {
     curve: { type: Array, default: [] },
     quantityLogUrl: String,
     atMaxTemplate: { type: String, default: "%{count} of %{max} letters used" },
-    plantFailed: String
+    plantFailed: String,
+    plantNeedName: String
   }
 
   connect() {
@@ -71,6 +77,8 @@ export default class extends Controller {
     this.unbindPeakMenuDismiss()
     this.teardownGoalTitleEdit()
     this.unbindPlantEscape()
+    window.clearTimeout(this._plantCloseTimer)
+    document.body.classList.remove("is-trail-plant-open")
   }
 
   bindFab() {
@@ -100,7 +108,7 @@ export default class extends Controller {
   }
 
   isPlantOpen() {
-    return this.hasPlantFormTarget && this.plantFormTarget.classList.contains("is-open")
+    return this.hasPlantFormTarget && this.plantFormTarget.classList.contains("is-open") && !this._plantClosing
   }
 
   bindPlantEscape() {
@@ -321,14 +329,19 @@ export default class extends Controller {
     event.preventDefault()
     event.stopPropagation()
 
-    if (!this.hasPlantFormTarget) return
+    if (!this.isPlantOpen() || this._planting) return
 
     const form = this.plantFormTarget
     const title = this.hasPlantTitleTarget ? this.plantTitleTarget.value.trim() : ""
     if (!title) {
+      this.showPlantError(this.plantNeedNameValue)
       this.plantTitleTarget?.focus()
       return
     }
+
+    hapticTap()
+    this.clearPlantError()
+    this.setPlanting(true)
 
     const description = this.hasPlantDescriptionTarget ? this.plantDescriptionTarget.value.trim() : ""
 
@@ -340,6 +353,44 @@ export default class extends Controller {
     const quantity = this.readQuantityFields(form)
 
     await this.postPlant({ title, description, color, quantity })
+    this.setPlanting(false)
+  }
+
+  // One tap plants one camp, also when the net is slow.
+  setPlanting(on) {
+    this._planting = on
+    if (!this.hasPlantSubmitTarget) return
+    this.plantSubmitTarget.disabled = on
+    this.plantSubmitTarget.classList.toggle("is-saving", on)
+  }
+
+  plantTyped() {
+    this.clearPlantError()
+    typeClick()
+  }
+
+  // "Need an idea?" and "More": one open at a time, and the keyboard makes room for it.
+  togglePlantFold(event) {
+    event.preventDefault()
+    event.stopPropagation()
+    const fold = event.currentTarget.closest("[data-plant-fold]")
+    const open = event.currentTarget.getAttribute("aria-expanded") !== "true"
+    this.closePlantFolds()
+    hapticTap()
+    if (!open) return
+
+    if (this.plantFormTarget.contains(document.activeElement)) document.activeElement.blur()
+    this.setPlantFold(fold, true)
+    fold.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" })
+  }
+
+  closePlantFolds() {
+    this.plantFormTarget.querySelectorAll("[data-plant-fold]").forEach((fold) => this.setPlantFold(fold, false))
+  }
+
+  setPlantFold(fold, open) {
+    fold.querySelector("[aria-controls]").setAttribute("aria-expanded", open ? "true" : "false")
+    fold.lastElementChild.hidden = !open
   }
 
   pickStarter(event) {
@@ -348,7 +399,10 @@ export default class extends Controller {
     const starter = event.currentTarget?.dataset?.starter
     if (!starter || !this.hasPlantTitleTarget) return
     this.plantTitleTarget.value = starter
-    this.plantTitleTarget.focus()
+    this.clearPlantError()
+    this.closePlantFolds()
+    hapticTap()
+    sound("tent_pick")
   }
 
   toggleAdvanced(event) {
@@ -446,25 +500,15 @@ export default class extends Controller {
   colorPicked(event) {
     const input = event.currentTarget
     const hex = input?.dataset?.hex
-    const pickerFill = input?.dataset?.pickerFill
     if (hex && this.hasAccentHexTarget) this.accentHexTarget.value = hex
-    this.applyTrailAccentPreview(pickerFill || hex)
+    bounceTent(input, this.plantTentsTarget)
   }
 
   syncAccentFromSwatch() {
-    const checked = this.plantFormTarget?.querySelector("input[name='color_key']:checked")
+    if (!this.hasPlantFormTarget) return
+    const checked = this.plantFormTarget.querySelector("input[name='color_key']:checked")
     const hex = checked?.dataset?.hex
-    const pickerFill = checked?.dataset?.pickerFill
     if (hex && this.hasAccentHexTarget) this.accentHexTarget.value = hex
-    this.applyTrailAccentPreview(pickerFill || hex)
-  }
-
-  applyTrailAccentPreview(accent) {
-    if (!accent) return
-    this.element.querySelectorAll("#trail-map-camps .lp-trail-camp").forEach((camp) => {
-      camp.style.setProperty("--lp-trail-accent", accent)
-      camp.dataset.accent = accent
-    })
   }
 
   readQuantityFields(form) {
@@ -570,11 +614,8 @@ export default class extends Controller {
       }
       window.location.reload()
     } catch (_error) {
-      if (fromArrange) {
-        this.showPlantError(this.plantFailedValue || "Could not add camp. Try again.")
-        return
-      }
-      window.location.reload()
+      // No net: keep the page and the words, so nothing has to be typed again.
+      this.showPlantError(this.plantFailedValue || "Could not add camp. Try again.")
     }
   }
 
@@ -840,8 +881,13 @@ export default class extends Controller {
   }
 
   openPlant({ syncFocus = false } = {}) {
-    if (!this.hasPlantFormTarget) return
+    if (!this.hasPlantFormTarget || this.isPlantOpen()) return
+    if (this._plantClosing) this.finishHidePlant()
     this.clearPlantError()
+    this.setPlanting(false)
+    calmTents(this.plantTentsTarget)
+    placeTentFrame(this.plantTentsTarget)
+    sound("page_open")
     document.body.classList.add("is-trail-plant-open")
     this.plantFormTarget.classList.add("is-open")
     this.plantFormTarget.hidden = false
@@ -857,17 +903,28 @@ export default class extends Controller {
   }
 
   hidePlant() {
-    if (!this.hasPlantFormTarget) return
+    if (!this.isPlantOpen()) return
+    this._plantClosing = true
+    if (this.plantFormTarget.contains(document.activeElement)) document.activeElement.blur()
+    sound("page_close")
+    this.plantFormTarget.classList.add("is-closing")
+    this._plantCloseTimer = window.setTimeout(() => this.finishHidePlant(), prefersReducedMotion() ? 0 : PLANT_CLOSE_MS)
+  }
+
+  finishHidePlant() {
+    window.clearTimeout(this._plantCloseTimer)
+    this._plantClosing = false
     this._plantFromArrange = false
+    document.body.classList.remove("is-trail-plant-open")
     if (this.hasNewTerraceStageTarget) this.newTerraceStageTarget.value = ""
     this.clearPlantError()
-    this.plantFormTarget.classList.remove("is-open")
+    this.plantFormTarget.classList.remove("is-open", "is-closing")
     this.plantFormTarget.hidden = true
     this.plantFormTarget.setAttribute("aria-hidden", "true")
-    document.body.classList.remove("is-trail-plant-open")
     if (this.hasPlantTitleTarget) this.plantTitleTarget.value = ""
     if (this.hasPlantDescriptionTarget) this.plantDescriptionTarget.value = ""
     this.resetMetricFlow()
+    this.closePlantFolds()
     if (this.hasAdvancedTarget) this.advancedTarget.hidden = true
     this.plantFormTarget.querySelector(".lp-trail-plant__advanced-toggle")?.setAttribute("aria-expanded", "false")
   }

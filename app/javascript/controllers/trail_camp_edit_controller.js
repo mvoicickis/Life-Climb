@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { hapticTap, prefersReducedMotion, sound } from "lib/lp_feedback"
+import { bounceTent, calmTents, placeTentFrame, typeClick } from "lib/camp_form_feel"
 
 const CLOSE_MS = 380
-const KEY_SOUND_GAP_MS = 45
 
 // "Edit camp": one full-screen page for the name, the tent and why it matters.
 // Opened by trail-camp-sheet#editCamp. Saving never reloads the page.
@@ -32,11 +32,9 @@ export default class extends Controller {
     this._tent = camp.dataset.projectTent
     this.nameTarget.value = camp.dataset.projectTitle || ""
     this.descriptionTarget.value = camp.dataset.projectDescription || ""
-    this.tentTargets.forEach((input) => {
-      input.checked = input.value === this._tent
-      input.parentElement.classList.remove("is-picked")
-    })
-    this.placePick()
+    this.tentTargets.forEach((input) => { input.checked = input.value === this._tent })
+    calmTents(this.tentsTarget)
+    placeTentFrame(this.tentsTarget)
     this.showError("")
     this.setSaving(false)
     this.setMore(more)
@@ -114,25 +112,11 @@ export default class extends Controller {
 
   typed() {
     this.showError("")
-    const now = performance.now()
-    if (now - (this._lastKeySound || 0) < KEY_SOUND_GAP_MS) return
-    this._lastKeySound = now
-    sound("key")
+    typeClick()
   }
 
   pickTent(event) {
-    const tile = event.currentTarget.parentElement
-    this.tentTargets.forEach((input) => input.parentElement.classList.remove("is-picked"))
-    void tile.offsetWidth
-    tile.classList.add("is-picked")
-    this.placePick()
-    hapticTap()
-    sound("tent_pick")
-  }
-
-  placePick() {
-    const index = this.tentTargets.findIndex((input) => input.checked)
-    this.tentsTarget.style.setProperty("--pick", Math.max(0, index))
+    bounceTent(event.currentTarget, this.tentsTarget)
   }
 
   toggleMore() {

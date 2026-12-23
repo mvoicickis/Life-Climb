@@ -64,7 +64,7 @@ class CampArrangeAddTest < ApplicationSystemTestCase
     assert page.evaluate_script("document.body.classList.contains('is-arrange-open')")
 
     within(".lp-trail-plant.is-open") do
-      fill_in placeholder: /What do you want to get better at/i, with: "Delta camp"
+      fill_in "title", with: "Delta camp"
       find(".lp-trail-plant__submit").click
     end
 
@@ -89,7 +89,7 @@ class CampArrangeAddTest < ApplicationSystemTestCase
     click_button "+ Add a camp"
     assert_selector ".lp-trail-plant.is-open", wait: 3
 
-    fill_in placeholder: /What do you want to get better at/i, with: "Ghost camp"
+    within(".lp-trail-plant.is-open") { fill_in "title", with: "Ghost camp" }
     find("body").send_keys(:escape)
 
     assert_no_selector ".lp-trail-plant.is-open", wait: 3
