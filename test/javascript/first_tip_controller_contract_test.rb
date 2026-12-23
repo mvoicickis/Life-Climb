@@ -126,6 +126,24 @@ class FirstTipControllerContractTest < ActiveSupport::TestCase
     assert_includes teardown, "cancelAnimationFrame(this.followRaf)"
   end
 
+  test "habit tip scrolls its target out from behind the tabs in both stages" do
+    bring = @source[/bringHabitIntoView\(\) \{[\s\S]*?\n  \}/m]
+    assert bring
+    assert_includes bring, 'keyValue !== "habit"'
+    assert_includes bring, "scrollIntoView"
+
+    [ /async startWhenReady\(\) \{[\s\S]*?\n  \}/m, /async advanceHabitStage\(\) \{[\s\S]*?\n  \}/m ].each do |pattern|
+      stage = @source[pattern]
+      assert stage
+      scroll_at = stage.index("this.bringHabitIntoView()")
+      assert scroll_at
+      assert_operator scroll_at, :<, stage.index("this.reposition()")
+    end
+
+    css = Rails.root.join("app/assets/stylesheets/today_v2.css").read
+    assert_match(/\.is-today-photo \.lp-today-scroll__pad \{[^}]*scroll-padding-bottom/m, css)
+  end
+
   test "habit tip waits while the battle box is open" do
     idle = @source[/overlaysIdle\(\) \{[\s\S]*?\n  \}/m]
     assert_includes idle, "battleBoxInUse()"
