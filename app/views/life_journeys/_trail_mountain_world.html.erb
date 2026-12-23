@@ -102,6 +102,10 @@
           first_camp_reveal: first_camp_reveal %>
   <% end %>
 
+  <% if !destination_overlay && mountain_trail_base_camp_on_map?(journey) %>
+    <%= render "life_journeys/trail_base_sign", journey: journey %>
+  <% end %>
+
   <%= render "life_journeys/trail_map_camps",
         trail: trail,
         current_project: current_project,

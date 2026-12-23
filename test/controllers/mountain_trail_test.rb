@@ -467,10 +467,11 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select ".lp-trail-base-card.is-battle.is-busy"
     assert_select ".lp-trail-base-card.has-battle-tick"
     assert_select ".lp-trail-base-card__main[data-action*='openFromDock'][data-camp-id=?]", @project.id.to_s
-    assert_select ".lp-trail-base-card.has-base-row"
-    assert_select ".lp-trail-base-card__base-row[data-action*='openBase']"
-    assert_select ".lp-trail-base-card__base-label", text: I18n.t("strategy.rpg.trail.base_camp.kicker")
-    assert_select ".lp-trail-base-card__pill.is-add", text: I18n.t("strategy.rpg.trail.base_camp.dock_add_pill")
+    assert_select ".lp-trail-base-card.is-next-only"
+    assert_select ".lp-trail-base-card__base-row", count: 0
+    assert_select "#trail-mountain-world button#trail-base-sign[data-action*='openBase']", text: /#{I18n.t("strategy.rpg.trail.base_camp.kicker")}/
+    assert_select "#trail-base-sign .lp-trail-base-sign__add", text: I18n.t("strategy.rpg.trail.base_camp.dock_add_pill")
+    assert_select "#trail-base-sign .lp-trail-base-sign__done", count: 0
     assert_select ".lp-trail-base-card__title", text: "Pitch the tent"
     assert_select ".lp-trail-base-card__main > img.lp-trail-base-card__animal[src*='avatars/'][alt='']", count: 1
     assert_select ".lp-trail-base-card__kicker", text: /Next in/i
@@ -1148,8 +1149,9 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
     assert_select ".lp-trail-base-card.is-add-battle"
-    assert_select ".lp-trail-base-card.has-base-row"
-    assert_select ".lp-trail-base-card__base-row[data-action*='openBase']"
+    assert_select ".lp-trail-base-card.is-next-only"
+    assert_select "#trail-base-sign[data-action*='openBase']"
+    assert_select "#trail-base-sign .lp-trail-base-sign__add", count: 0
     assert_select ".lp-trail-base-card__main[data-action*='openFromDock']"
     assert_select ".lp-trail-base-card__main[data-action*='openBase']", count: 0
     assert_select ".lp-trail-base-card[data-action*='openComposerFromFab']", count: 0
@@ -1203,11 +1205,31 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "#trail-battle-#{battle.id} .lp-trail-battles__kebab[data-controller='tcard-menu']"
     assert_select ".lp-trail-base-card.is-battle"
     assert_select ".lp-trail-base-card__main[data-action*='openFromDock']"
-    assert_select ".lp-trail-base-card__base-row[data-action*='openBase']"
+    assert_select "#trail-base-sign[data-action*='openBase']"
     assert_select ".lp-trail-base-card[data-action*='openComposerFromFab']", count: 0
   end
 
-  test "battle dock base row shows Base camp and one full habit name plus two for three trackers" do
+  test "base camp sign counts the habits done today" do
+    @user.habits.destroy_all
+    ticked, counted, _open = %w[Stretch Read Water].map.with_index do |name, index|
+      @user.habits.create!(
+        name: name, unit: "times", points: 5, frequency: "daily", active: true, show_on_home: true,
+        stat_type: "growth", quantity_checkin: name == "Read", life_journey_id: @journey.id, position: index
+      )
+    end
+
+    get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
+    assert_select "#trail-base-sign .lp-trail-base-sign__done", count: 0
+    assert_select "#trail-base-sign .lp-trail-base-sign__add", count: 0
+
+    ticked.completions.create!(user: @user, completed_on: @user.local_today)
+    counted.daily_logs.create!(logged_on: @user.local_today, amount: 4)
+
+    get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
+    assert_select "#trail-base-sign .lp-trail-base-sign__done", text: "2 done today"
+  end
+
+  test "custom photo dock base row shows Base camp and one full habit name plus two for three trackers" do
     @user.habits.destroy_all
     [ "Do a Lecture", "Do german clases", "Read philosophy chapters" ].each_with_index do |name, index|
       @user.habits.create!(
@@ -1227,9 +1249,15 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
       horizon: "day", title: "Pitch the tent", scheduled_on: Date.current,
       position: 0, repeat: "daily"
     )
+    patch life_journey_path(@journey), params: {
+      mountain_photo_intent: "upload",
+      life_journey: { mountain_photo: fixture_file_upload("mountain_trail_default.jpg", "image/jpeg") }
+    }
 
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
+    assert_select "#trail-base-sign", count: 0
+    assert_select ".lp-trail-base-card.has-base-row"
     assert_select ".lp-trail-base-card.is-battle"
     assert_select ".lp-trail-base-card__base-label", text: I18n.t("strategy.rpg.trail.base_camp.kicker")
     assert_select ".lp-trail-base-card__base-row[data-action*='openBase']"

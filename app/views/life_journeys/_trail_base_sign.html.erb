@@ -1,0 +1,22 @@
+<%# Base camp at the campfire: opens the daily habits. locals: journey %>
+<% status = mountain_trail_base_camp_status(journey: journey) %>
+<% open_action =
+     if current_user.needs_base_camp_intro?
+       "click->base-camp-intro#interceptOpen"
+     else
+       "click->trail-camp-sheet#openBase"
+     end %>
+<button type="button"
+        class="lp-trail-base-sign"
+        id="trail-base-sign"
+        data-trail-ignore
+        data-action="<%= open_action %>">
+  <span class="lp-trail-base-sign__label">
+    <span><%= t("strategy.rpg.trail.base_camp.kicker") %></span>
+    <% if status[:done].positive? %>
+      <span class="lp-trail-base-sign__done"><%= t("strategy.rpg.trail.base_camp.done_today", count: status[:done]) %></span>
+    <% elsif status[:total].zero? %>
+      <span class="lp-trail-base-sign__add"><%= t("strategy.rpg.trail.base_camp.dock_add_pill") %></span>
+    <% end %>
+  </span>
+</button>

@@ -4,7 +4,8 @@
 <% projects = local_assigns[:projects] || [] %>
 <% mode = today_card[:mode].to_s %>
 <% plant_mode = mode.start_with?("plant") %>
-<% pills = mountain_trail_base_pills(journey: journey, projects: projects) %>
+<% show_base_row = !mountain_trail_base_camp_on_map?(journey) %>
+<% pills = show_base_row ? mountain_trail_base_pills(journey: journey, projects: projects) : { items: [], extra: 0, total: 0 } %>
 <% main_camp_id = today_card[:camp_id].presence || mountain_trail_dock_open_stage_camp(projects)&.id %>
 <% dock_main_action =
      if plant_mode
@@ -25,11 +26,12 @@
 <% base_open_label = t("strategy.rpg.trail.base_camp.kicker") %>
 
 <div id="trail-dock" class="lp-trail__dock" data-trail-ignore data-controller="trail-dock">
-  <div class="lp-trail-base-card has-base-row is-<%= mode.tr('_', '-') %> <%= 'is-busy' if today_card[:busy] %> <%= 'has-battle-tick' if today_card[:battle].present? %>"
+  <div class="lp-trail-base-card <%= show_base_row ? "has-base-row" : "is-next-only" %> is-<%= mode.tr('_', '-') %> <%= 'is-busy' if today_card[:busy] %> <%= 'has-battle-tick' if today_card[:battle].present? %>"
        data-base-title="<%= t('strategy.rpg.trail.base_camp.kicker') %>">
     <%= render "life_journeys/trail_base_card_inner",
           today_card: today_card,
           pills: pills,
+          show_base_row: show_base_row,
           plant_mode: plant_mode,
           dock_main_action: dock_main_action,
           base_open_action: base_open_action,

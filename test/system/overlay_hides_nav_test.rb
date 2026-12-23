@@ -70,9 +70,9 @@ class OverlayHidesNavTest < ApplicationSystemTestCase
     visit life_journey_path(journey)
     assert_selector "#mountain-trail", wait: 8
     assert_selector ".lp-dash-nav", wait: 8
-    assert_selector ".lp-trail-base-card__base-row", wait: 8
+    assert_selector ".lp-trail-base-sign", wait: 8
 
-    find(".lp-trail-base-card__base-row").click
+    find(".lp-trail-base-sign").click
     assert_selector ".lp-base-camp-intro:not([hidden])", wait: 8
     assert_selector ".lp-base-camp-intro .lp-cta", wait: 8
 

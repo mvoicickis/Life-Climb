@@ -1,5 +1,6 @@
 <% today_card = local_assigns.fetch(:today_card) %>
 <% pills = local_assigns.fetch(:pills) %>
+<% show_base_row = local_assigns.fetch(:show_base_row) %>
 <% plant_mode = local_assigns.fetch(:plant_mode) %>
 <% dock_main_action = local_assigns.fetch(:dock_main_action) %>
 <% base_open_action = local_assigns.fetch(:base_open_action) %>
@@ -46,6 +47,7 @@
     <%= render "life_journeys/trail_battle_check", battle: today_card[:battle] %>
   </span>
 <% end %>
+<% if show_base_row %>
 <button type="button"
         class="lp-trail-base-card__base-row"
         data-action="<%= base_open_action %>"
@@ -69,3 +71,4 @@
     <% end %>
   </span>
 </button>
+<% end %>

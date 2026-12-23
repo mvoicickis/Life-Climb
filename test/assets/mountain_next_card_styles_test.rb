@@ -20,4 +20,18 @@ class MountainNextCardStylesTest < ActiveSupport::TestCase
     refute_match(/max-height/, main)
     assert_match(/min-height:\s*3rem/, main)
   end
+
+  test "the photo keeps its size and the card fills the space below it" do
+    surface = @css[/\.lp-trail\.is-v4 \.lp-trail__surface\s*\{[^}]+\}/m]
+    dock = @css[/\.lp-trail\.is-v4 \.lp-trail__dock\s*\{[^}]+\}/m]
+
+    assert_match(/flex:\s*none/, surface)
+    assert_match(/flex:\s*1 0 auto/, dock)
+  end
+
+  test "the planet hides while the New camp page is open" do
+    rule = @css[/:has\(\.lp-trail-plant\.is-open\) \.lp-trail__my-world-corner\s*\{[^}]+\}/m]
+
+    assert_match(/visibility:\s*hidden/, rule)
+  end
 end
