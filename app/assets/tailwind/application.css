@@ -11543,7 +11543,17 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
+  height: 100%;
   min-width: 0;
+}
+
+.lp-stats-week-bars__track {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
 }
 
 .lp-stats-week-bars__bar {
@@ -11552,6 +11562,13 @@ input[type="number"].lp-rpg-input::-webkit-inner-spin-button {
   border-radius: 0.35rem 0.35rem 0.15rem 0.15rem;
   background: var(--lp-green);
   min-height: 4px;
+}
+
+.lp-stats-week-bars__dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--lp-track);
 }
 
 .lp-stats-week-bars__label {
