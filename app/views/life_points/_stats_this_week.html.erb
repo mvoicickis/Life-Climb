@@ -7,7 +7,13 @@
   <div class="lp-stats-week-bars" aria-hidden="true">
     <% week[:days].each_with_index do |day, index| %>
       <div class="lp-stats-week-bars__col">
-        <div class="lp-stats-week-bars__bar" style="height: <%= heights[index] %>%;"></div>
+        <div class="lp-stats-week-bars__track">
+          <% if heights[index].positive? %>
+            <div class="lp-stats-week-bars__bar" style="height: <%= heights[index] %>%;"></div>
+          <% else %>
+            <div class="lp-stats-week-bars__dot"></div>
+          <% end %>
+        </div>
         <span class="lp-stats-week-bars__label"><%= l(day, format: "%a") %></span>
       </div>
     <% end %>
