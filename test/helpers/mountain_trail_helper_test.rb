@@ -1163,12 +1163,19 @@ class MountainTrailHelperTest < ActionView::TestCase
   test "map camps shrink towards the peak and stay above the campfire" do
     slots = MountainTrailHelper::MAP_TENT_SLOTS
     assert_equal Strategy::Trail::VISIBLE_MAX, slots.size
-    assert_operator slots.first[:y], :<, 0.70
+    assert_operator slots.first[:y], :<, 0.62
     assert_operator slots.last[:y], :>, MountainTrailHelper::MAP_PEAK_Y + 0.1
     slots.each_cons(2) do |lower, upper|
       assert_operator lower[:width], :>, upper[:width]
-      assert_operator (lower[:y] - upper[:y]) * 540, :>=, 58
+      photo_h = 360.0 * MountainTrailHelper::MAP_PHOTO_HEIGHT / MountainTrailHelper::MAP_PHOTO_WIDTH
+      assert_operator (lower[:y] - upper[:y]) * photo_h, :>=, 58
     end
+  end
+
+  test "the map frame has the shape of the photo it shows" do
+    own_photo = Struct.new(:attached?).new(true)
+    assert_equal "1080 / 1830", mountain_trail_map_aspect(nil)
+    assert_equal "1024 / 1536", mountain_trail_map_aspect(Struct.new(:mountain_photo).new(own_photo))
   end
 
   test "every camp colour has its own tent picture" do

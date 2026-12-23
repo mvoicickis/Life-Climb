@@ -55,16 +55,19 @@ module MountainTrailHelper
   MAP_DAY_PHOTO = "mountain_trail_day_v2.webp"
   MAP_NIGHT_PHOTO = "mountain_trail_night_v2.webp"
   MAP_PEAK_X = 0.500
-  MAP_PEAK_Y = 0.156
+  MAP_PEAK_Y = 0.131
+  # Taller than the old art, so her painted map shows in front of the campfire.
+  MAP_PHOTO_WIDTH = 1080
+  MAP_PHOTO_HEIGHT = 1830
   # Tent centre (x), base (y), width as fraction of frame width, bottom camp first.
   MAP_TENT_SLOTS = [
-    { x: 0.530, y: 0.672, width: 0.220 },
-    { x: 0.415, y: 0.532, width: 0.200 },
-    { x: 0.550, y: 0.392, width: 0.180 },
-    { x: 0.509, y: 0.280, width: 0.165 }
+    { x: 0.530, y: 0.587, width: 0.220 },
+    { x: 0.415, y: 0.464, width: 0.200 },
+    { x: 0.550, y: 0.340, width: 0.180 },
+    { x: 0.509, y: 0.241, width: 0.165 }
   ].freeze
 
-  # Map photo aspect (day and night, old and new art).
+  # Frame of people's own mountain photo, and of the old art.
   MAP_ASPECT_WIDTH = 1024
   MAP_ASPECT_HEIGHT = 1536
   MAP_ZOOM = 1.0
@@ -188,6 +191,13 @@ module MountainTrailHelper
     return nil if mountain_trail_custom_photo?(journey)
 
     { x: MAP_PEAK_X, y: MAP_PEAK_Y }
+  end
+
+  # Width / height of the mountain frame, for CSS aspect-ratio.
+  def mountain_trail_map_aspect(journey)
+    return "#{MAP_ASPECT_WIDTH} / #{MAP_ASPECT_HEIGHT}" if mountain_trail_custom_photo?(journey)
+
+    "#{MAP_PHOTO_WIDTH} / #{MAP_PHOTO_HEIGHT}"
   end
 
   def mountain_trail_photo_url(journey)

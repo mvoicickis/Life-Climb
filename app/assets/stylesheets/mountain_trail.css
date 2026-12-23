@@ -4262,14 +4262,15 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
 
 .lp-trail-base-sign {
   position: absolute;
-  left: 53.4%;
-  top: 76%;
-  bottom: 1.2%;
-  z-index: 4;
+  left: 69%;
+  top: 70%;
+  bottom: 12.5%;
+  /* Above the camps layer: the tap area of the painted map reaches under this sign. */
+  z-index: 5;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: 46%;
+  width: 60%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -4307,18 +4308,16 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
   outline-offset: 2px;
 }
 
-/* Karen's painted map on the ground, between the backpack and the fire. */
+/* Tap area over Karen's painted map in the photo, with its name above the paper. */
 .lp-trail-camps-sign {
   position: absolute;
-  left: 18.3%;
-  top: 79.4%;
-  bottom: 6.4%;
-  z-index: 5;
+  left: 2%;
+  top: 81.5%;
+  bottom: 4%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  width: 27.8%;
+  align-items: flex-start;
+  justify-content: center;
+  width: 50%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -4328,9 +4327,6 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
 }
 
 .lp-trail-camps-sign__label {
-  position: relative;
-  z-index: 1;
-  margin-bottom: -0.3rem;
   padding: 0.2rem 0.55rem;
   border: 1px solid var(--lp-border);
   border-radius: 0.7rem;
@@ -4341,16 +4337,6 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
   font-weight: 800;
   line-height: 1.25;
   white-space: nowrap;
-}
-
-.lp-trail-camps-sign__map {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.lp-trail.is-night .lp-trail-camps-sign__map {
-  filter: brightness(0.62) saturate(0.9) sepia(0.12);
 }
 
 .lp-trail-camps-sign:focus-visible .lp-trail-camps-sign__label {

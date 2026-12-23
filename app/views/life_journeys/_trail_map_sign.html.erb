@@ -1,4 +1,4 @@
-<%# Map that opens the camp arrange overlay: Karen's painted map by the campfire, or the top-left sign on people's own photo. locals: trail, plan, journey, destination_overlay, first_camp_reveal %>
+<%# Map that opens the camp arrange overlay: Karen's painted map in front of the campfire, or the top-left sign on people's own photo. locals: trail, plan, journey, destination_overlay, first_camp_reveal %>
 <% trail = local_assigns.fetch(:trail) %>
 <% plan = local_assigns.fetch(:plan) %>
 <% journey = local_assigns[:journey] %>
@@ -21,12 +21,6 @@
             data-action="click->trail-canvas#openArrangeCamps"
             aria-label="<%= mountain_trail_camps_sign_label(ahead: camps_ahead, finished: camps_finished) %>">
       <span class="lp-trail-camps-sign__label"><%= t("strategy.rpg.trail.camps_sign") %></span>
-      <%= image_tag "camps_map.webp",
-            class: "lp-trail-camps-sign__map",
-            width: 480,
-            height: 256,
-            alt: "",
-            decoding: "async" %>
     </button>
   <% else %>
     <div class="lp-trail-map-sign-stack">

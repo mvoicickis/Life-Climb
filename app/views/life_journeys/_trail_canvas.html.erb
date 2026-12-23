@@ -102,7 +102,7 @@
          data-trail-coach-xp-bar-value="<%= t('strategy.rpg.trail.coach.xp_bar') %>"
          data-trail-coach-journey-stats-value="<%= t('strategy.rpg.trail.coach.journey_stats') %>"
          <% end %>
-         style="--lp-summit-glow: <%= (0.16 + summit_glow * 0.5).round(3) %>; --lp-climb-frac: <%= climb_frac.round(3) %>; --lp-trail-energy: <%= trail_energy.round(3) %>; --map-aspect: <%= MountainTrailHelper::MAP_ASPECT_WIDTH %> / <%= MountainTrailHelper::MAP_ASPECT_HEIGHT %>;">
+         style="--lp-summit-glow: <%= (0.16 + summit_glow * 0.5).round(3) %>; --lp-climb-frac: <%= climb_frac.round(3) %>; --lp-trail-energy: <%= trail_energy.round(3) %>; --map-aspect: <%= mountain_trail_map_aspect(journey) %>;">
 
   <% if builtin_photos && builtin_daytime.nil? %>
     <%= javascript_tag(nonce: true) do %>
