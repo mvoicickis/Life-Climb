@@ -134,6 +134,10 @@
           open_stage: mountain_trail_open_stage(arrange_projects) %>
   <% end %>
 
+  <% if plan.present? %>
+    <%= render "life_journeys/trail_camp_edit", journey: @journey %>
+  <% end %>
+
   <%= render "shared/climb_reward", reward: climb_reward if climb_reward.present? %>
 
   <% if flash[:battle_celebrate].present? || flash[:ap_gained].to_i.positive? %>

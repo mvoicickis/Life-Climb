@@ -12,7 +12,7 @@
       <span aria-hidden="true">‹</span>
     </button>
   <% end %>
-  <h2 class="lp-trail-sheet__title" id="trail-sheet-title" data-trail-camp-sheet-target="title"><% if first_camp_reveal && first_camp %><%= first_camp.title %><% end %></h2>
+  <h2 class="lp-trail-sheet__title" id="trail-sheet-title" data-trail-camp-sheet-target="title" <%= tag.attributes(data: { action: "click->trail-camp-sheet#editCampFromTitle" }) unless first_camp_reveal %>><% if first_camp_reveal && first_camp %><%= first_camp.title %><% end %></h2>
   <% unless first_camp_reveal %>
     <div class="lp-trail-sheet__actions">
       <% sheet_camps.each do |project| %>

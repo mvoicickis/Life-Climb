@@ -204,6 +204,19 @@ export default class extends Controller {
     return camp.dataset.campSheetTitle || camp.dataset.campTitle || camp.getAttribute("aria-label") || ""
   }
 
+  paintHeader(camp) {
+    const accent = camp.dataset.accent || camp.style.getPropertyValue("--lp-trail-accent") || "#0f9488"
+    this.element.style.setProperty("--lp-trail-accent", accent)
+    if (this.hasPanelTarget) this.panelTarget.style.setProperty("--lp-trail-accent", accent)
+    if (this.hasAccentTarget) {
+      this.accentTarget.style.setProperty("--lp-trail-accent", accent)
+      this.accentTarget.dataset.accent = accent
+    }
+
+    if (this.hasTitleTarget) this.titleTarget.textContent = this.campTitleFor(camp)
+    this.setSubtitle(camp.dataset.campDescription || "")
+  }
+
   open(event) {
     if (event?.defaultPrevented) return
     if (this.element.dataset.trailSuppressOpen === "1") return
@@ -220,18 +233,7 @@ export default class extends Controller {
 
     const alreadyOpen = this.sheetTarget.classList.contains("is-open") && !this.sheetTarget.hidden
 
-    const accent = camp.dataset.accent || camp.style.getPropertyValue("--lp-trail-accent") || "#0f9488"
-    this.element.style.setProperty("--lp-trail-accent", accent)
-    if (this.hasPanelTarget) this.panelTarget.style.setProperty("--lp-trail-accent", accent)
-    if (this.hasAccentTarget) {
-      this.accentTarget.style.setProperty("--lp-trail-accent", accent)
-      this.accentTarget.dataset.accent = accent
-    }
-
-    const title = this.campTitleFor(camp)
-    if (this.hasTitleTarget) this.titleTarget.textContent = title
-    this.setSubtitle(camp.dataset.campDescription || "")
-
+    this.paintHeader(camp)
     this.revealBodyFor(camp)
     this._openCampId = camp.dataset.campId || null
     this.showCampMenu(this._openCampId)
@@ -275,6 +277,7 @@ export default class extends Controller {
 
   onPopState() {
     if (!this._pushedHistory) return
+    if (document.getElementById("trail-camp-edit")?.dataset.ownsBack) return
     this.teardown()
   }
 
@@ -404,13 +407,34 @@ export default class extends Controller {
   editCamp(event) {
     event?.preventDefault()
     event?.stopPropagation()
-    this.activeTrailBattlesController()?.editCamp(event)
+    this.openCampEdit()
   }
 
   editCampDescription(event) {
     event?.preventDefault()
     event?.stopPropagation()
-    this.activeTrailBattlesController()?.editCampDescription(event)
+    this.openCampEdit({ more: true })
+  }
+
+  // Tapping the camp's name. Base camp has no name to change.
+  editCampFromTitle(event) {
+    if (this.element.classList.contains("is-first-camp-reveal")) return
+    this.editCamp(event)
+  }
+
+  openCampEdit(options) {
+    if (!this._openCampId || this._openCampId === "base") return
+
+    const page = document.getElementById("trail-camp-edit")
+    const controller = page && this.application.getControllerForElementAndIdentifier(page, "trail-camp-edit")
+    controller?.open(this._openCampId, options)
+  }
+
+  // Name, note and colour of the open camp, right after they were edited.
+  refreshHeader(camp) {
+    if (String(this._openCampId) !== camp.dataset.campId) return
+
+    this.paintHeader(camp)
   }
 
   showCampMenu(campId) {

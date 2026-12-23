@@ -7202,7 +7202,13 @@ body.is-trail-plant-open #mountain-trail .lp-trail-plant.is-open {
   flex-direction: column;
   height: 100dvh;
   max-height: 100dvh;
-  /* The mountain photo, close to the campfire, dark enough for white words on top. */
+  color: var(--lp-ink, #0f172a);
+  font-family: var(--lp-font-ui, "Nunito", system-ui, sans-serif);
+}
+
+/* The mountain photo, close to the campfire, dark enough for white words on top. */
+.lp-trail-arrange,
+.lp-trail-camp-edit {
   background-color: var(--lp-ink);
   background-image:
     linear-gradient(
@@ -7215,17 +7221,17 @@ body.is-trail-plant-open #mountain-trail .lp-trail-plant.is-open {
   background-position: center, 23% 100%;
   background-repeat: no-repeat;
   background-size: 100% 100%, max(172%, 60dvh) auto;
-  color: var(--lp-ink, #0f172a);
-  font-family: var(--lp-font-ui, "Nunito", system-ui, sans-serif);
 }
 
-body:has(.lp-trail.is-night) .lp-trail-arrange {
+body:has(.lp-trail.is-night) .lp-trail-arrange,
+body:has(.lp-trail.is-night) .lp-trail-camp-edit {
   background-image:
     linear-gradient(180deg, color-mix(in srgb, var(--lp-ink) 45%, transparent), color-mix(in srgb, var(--lp-ink) 25%, transparent)),
     var(--lp-arrange-night);
 }
 
-body:has(.lp-trail.is-custom-mountain-photo) .lp-trail-arrange {
+body:has(.lp-trail.is-custom-mountain-photo) .lp-trail-arrange,
+body:has(.lp-trail.is-custom-mountain-photo) .lp-trail-camp-edit {
   background-position: center;
   background-size: 100% 100%, cover;
 }
@@ -7740,4 +7746,278 @@ body.is-arrange-open #trail-toast-host .lp-toast {
 
 .lp-ob-steps__error[hidden] {
   display: none;
+}
+
+/* "Edit camp": one full-screen page with the name, four tents and one green button. */
+.lp-trail-camp-edit {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--lp-ink, #0f172a);
+  font-family: var(--lp-font-ui, "Nunito", system-ui, sans-serif);
+  overflow: hidden;
+}
+
+.lp-trail-camp-edit[open] {
+  display: flex;
+  flex-direction: column;
+  animation: lp-camp-edit-in 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.lp-trail-camp-edit.is-closing {
+  animation: lp-camp-edit-out 0.38s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.lp-trail-camp-edit::backdrop {
+  background: transparent;
+}
+
+@keyframes lp-camp-edit-in {
+  from { transform: translateY(100%); }
+}
+
+@keyframes lp-camp-edit-out {
+  to { transform: translateY(100%); }
+}
+
+.lp-trail-camp-edit .lp-trail-arrange__title {
+  outline: none;
+}
+
+.lp-trail-camp-edit__scroll {
+  flex: 1;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0.75rem 0.875rem calc(1.5rem + var(--lp-safe-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lp-trail-camp-edit__card {
+  padding: 1rem;
+  border-radius: 24px;
+  background: var(--lp-surface, #fff);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--lp-ink) 40%, transparent);
+}
+
+.lp-trail-camp-edit__label {
+  display: block;
+  margin: 0 0.125rem 0.5rem;
+  color: var(--lp-ink);
+  font-size: 0.9375rem;
+  font-weight: 900;
+}
+
+.lp-trail-camp-edit__field {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border: 2px solid var(--lp-ink);
+  border-radius: 16px;
+  background: var(--lp-surface, #fff);
+  color: var(--lp-ink);
+  color-scheme: light;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.lp-trail-camp-edit__field:focus {
+  outline: 3px solid color-mix(in srgb, var(--lp-ink) 22%, transparent);
+  outline-offset: 0;
+}
+
+.lp-trail-camp-edit__field + .lp-trail-camp-edit__label {
+  margin-top: 1rem;
+}
+
+.lp-trail-camp-edit__field.is-note {
+  font-size: 1rem;
+  font-weight: 700;
+  resize: none;
+}
+
+.lp-trail-camp-edit__tents {
+  --pick: 0;
+  --gap: 0.5625rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.lp-trail-camp-edit__tent {
+  display: grid;
+  place-items: center;
+  min-height: 3.75rem;
+  padding: 0.625rem 0.25rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--lp-ink) 6%, var(--lp-surface, #fff));
+  cursor: pointer;
+}
+
+.lp-trail-camp-edit__tent img {
+  width: 3.25rem;
+  max-width: 100%;
+  height: auto;
+}
+
+.lp-trail-camp-edit__tent.is-picked img {
+  animation: lp-camp-edit-tent 0.5s ease-out;
+}
+
+@keyframes lp-camp-edit-tent {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.25); }
+  55% { transform: scale(0.94); }
+  78% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* One frame that slides to the picked tent. */
+.lp-trail-camp-edit__pick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc((100% - 3 * var(--gap)) / 4);
+  border: 3px solid var(--lp-ink);
+  border-radius: 16px;
+  transform: translateX(calc(var(--pick) * (100% + var(--gap))));
+  transition: transform 0.28s cubic-bezier(0.34, 1.5, 0.5, 1);
+  pointer-events: none;
+}
+
+.lp-trail-camp-edit__tick {
+  position: absolute;
+  top: -0.6rem;
+  right: -0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  background: var(--lp-ink);
+  color: var(--lp-surface, #fff);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.lp-trail-camp-edit__tents:has(input:focus-visible) .lp-trail-camp-edit__pick {
+  outline: 3px solid color-mix(in srgb, var(--lp-ink) 30%, transparent);
+  outline-offset: 2px;
+}
+
+.lp-trail-camp-edit__error {
+  margin: 0.875rem 0.125rem 0;
+  color: var(--lp-ink);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.lp-trail-camp-edit__save {
+  display: block;
+  width: 100%;
+  min-height: 3.125rem;
+  margin-top: 1.125rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lp-green, #57d35b);
+  color: var(--lp-ink);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.lp-trail-camp-edit__save:active,
+.lp-trail-camp-edit__save.is-saving {
+  transform: scale(0.96);
+}
+
+.lp-trail-camp-edit__save.is-saving {
+  opacity: 0.7;
+}
+
+.lp-trail-camp-edit__more {
+  margin-top: 0.75rem;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--lp-surface, #fff) 93%, transparent);
+}
+
+.lp-trail-camp-edit__more-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.625rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--lp-ink);
+  font: inherit;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lp-trail-camp-edit__more-toggle strong,
+.lp-trail-camp-edit__more-toggle small {
+  display: block;
+}
+
+.lp-trail-camp-edit__more-toggle strong {
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.lp-trail-camp-edit__more-toggle small {
+  color: var(--lp-muted, #475569);
+  font-size: 0.84375rem;
+  font-weight: 700;
+}
+
+.lp-trail-camp-edit__chevron {
+  font-size: 1.25rem;
+  font-weight: 900;
+  transition: transform 0.2s ease;
+}
+
+.lp-trail-camp-edit__more-toggle[aria-expanded="true"] .lp-trail-camp-edit__chevron {
+  transform: rotate(90deg);
+}
+
+#trail-camp-edit-more {
+  padding: 0 0.75rem 0.75rem;
+}
+
+.lp-trail-sheet__title[data-action] {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-trail-camp-edit[open],
+  .lp-trail-camp-edit.is-closing,
+  .lp-trail-camp-edit__tent.is-picked img {
+    animation: none;
+  }
+
+  .lp-trail-camp-edit__pick,
+  .lp-trail-camp-edit__save,
+  .lp-trail-camp-edit__chevron {
+    transition: none;
+  }
 }

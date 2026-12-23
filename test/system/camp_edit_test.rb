@@ -1,0 +1,58 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+class CampEditTest < ApplicationSystemTestCase
+  setup do
+    page.driver.browser.manage.window.resize_to(360, 800)
+    @user = User.create!(
+      name: "Alex",
+      email_address: "camp-edit@example.com",
+      password: "password12345",
+      planning_version: 2
+    )
+    allow_extra_climbs!(@user)
+    Onboarding::Bootstrap.call(user: @user, goal_title: "Climb goal", camp_titles: [ "Alpha", "Beta" ])
+    @user.primary_focused_journey.clear_first_camp_reveal!
+    @user.update!(
+      support_milestones_shown: [ User::ADVENTURE_GUIDE_KEY ],
+      character: "fox",
+      mountain_trail_tour_ack: 7
+    )
+    @plan = @user.strategy_goals.for_kind("plan").not_holding.first
+    @camp = @plan.children.for_kind("project").find_by!(title: "Alpha")
+
+    visit new_session_path
+    fill_in "Email", with: @user.email_address
+    fill_in "Password", with: "password12345"
+    click_button "Sign in"
+    assert_selector ".lp-dash-nav", wait: 8
+    visit life_journey_path(@user.primary_focused_journey, goal_id: @plan.root_goal.id, plan_id: @plan.id, open_camp: @camp.id)
+    assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Alpha", wait: 10
+  end
+
+  test "tap the name, change name and tent, save, and the camp shows it" do
+    page.execute_script("window.__samePage = true")
+    find("#trail-sheet-title").click
+    assert_selector "dialog#trail-camp-edit[open]", wait: 5
+
+    fill_in "trail-camp-edit-name", with: "Run my first 5K"
+    find("#trail-camp-edit .lp-trail-camp-edit__tent:has(input[value='purple'])").click
+    within("#trail-camp-edit") { click_button "Save" }
+
+    assert_no_selector "dialog#trail-camp-edit[open]", wait: 8
+    assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Run my first 5K"
+    assert_selector "#trail-camp-#{@camp.id} .lp-trail-camp__tent[style*='camp_tent_purple']", visible: :all
+    assert page.evaluate_script("window.__samePage === true"), "the page was reloaded"
+    assert_equal [ "Run my first 5K", "purple" ], @camp.reload.slice(:title, :color_key).values
+  end
+
+  test "back closes the edit page and leaves the camp open" do
+    find("#trail-sheet-title").click
+    assert_selector "dialog#trail-camp-edit[open]", wait: 5
+
+    page.go_back
+    assert_no_selector "dialog#trail-camp-edit[open]", wait: 5
+    assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Alpha"
+  end
+end

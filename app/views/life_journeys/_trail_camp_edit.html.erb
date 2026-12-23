@@ -1,0 +1,85 @@
+<%# Full-screen "Edit camp" page, one for all camps; the controller fills it. locals: journey %>
+<dialog id="trail-camp-edit"
+        class="lp-trail-camp-edit"
+        style="<%= mountain_trail_arrange_photo_style(local_assigns.fetch(:journey)) %>"
+        aria-labelledby="trail-camp-edit-title"
+        data-trail-ignore
+        data-controller="trail-camp-edit"
+        data-trail-camp-edit-not-saved-value="<%= t('strategy.rpg.trail.camp_edit.not_saved') %>"
+        data-trail-camp-edit-need-name-value="<%= t('strategy.rpg.trail.camp_edit.need_name') %>"
+        data-action="cancel->trail-camp-edit#cancel close->trail-camp-edit#closed keydown->trail-camp-edit#keepKeys">
+  <header class="lp-trail-arrange__top">
+    <div class="lp-trail-arrange__title-row">
+      <button type="button"
+              class="lp-trail-arrange__back"
+              data-action="trail-camp-edit#close"
+              aria-label="<%= t('strategy.rpg.trail.arrange.back') %>">
+        <span aria-hidden="true">‹</span>
+      </button>
+      <h1 class="lp-trail-arrange__title" id="trail-camp-edit-title" tabindex="-1" autofocus><%= t("strategy.rpg.trail.camp_edit.title") %></h1>
+    </div>
+  </header>
+
+  <form class="lp-trail-camp-edit__scroll" novalidate data-action="submit->trail-camp-edit#save">
+    <div class="lp-trail-camp-edit__card">
+      <label class="lp-trail-camp-edit__label" for="trail-camp-edit-name"><%= t("strategy.rpg.trail.camp_edit.name") %></label>
+      <input type="text"
+             id="trail-camp-edit-name"
+             class="lp-trail-camp-edit__field"
+             maxlength="120"
+             autocomplete="off"
+             enterkeyhint="done"
+             data-trail-camp-edit-target="name"
+             data-action="input->trail-camp-edit#typed">
+
+      <p class="lp-trail-camp-edit__label" id="trail-camp-edit-tent-label"><%= t("strategy.rpg.trail.camp_edit.tent") %></p>
+      <div class="lp-trail-camp-edit__tents"
+           role="radiogroup"
+           aria-labelledby="trail-camp-edit-tent-label"
+           data-trail-camp-edit-target="tents">
+        <% StrategyGoal::PICKER_COLOR_KEYS.each do |key| %>
+          <label class="lp-trail-camp-edit__tent">
+            <input type="radio"
+                   name="camp_edit_tent"
+                   value="<%= key %>"
+                   class="sr-only"
+                   data-hex="<%= MountainTrailHelper::ACCENT_HEX[key] %>"
+                   data-trail-camp-edit-target="tent"
+                   data-action="change->trail-camp-edit#pickTent">
+            <img src="<%= mountain_trail_tent_image_path(key) %>" alt="" decoding="async">
+            <span class="sr-only"><%= t("strategy.rpg.quest_colors.#{key}") %></span>
+          </label>
+        <% end %>
+        <span class="lp-trail-camp-edit__pick" aria-hidden="true"><span class="lp-trail-camp-edit__tick">✓</span></span>
+      </div>
+
+      <p class="lp-trail-camp-edit__error" role="alert" hidden data-trail-camp-edit-target="error"></p>
+      <button type="submit" class="lp-trail-camp-edit__save" data-trail-camp-edit-target="save"><%= t("strategy.rpg.save") %></button>
+    </div>
+
+    <div class="lp-trail-camp-edit__more">
+      <button type="button"
+              class="lp-trail-camp-edit__more-toggle"
+              aria-expanded="false"
+              aria-controls="trail-camp-edit-more"
+              data-trail-camp-edit-target="moreToggle"
+              data-action="trail-camp-edit#toggleMore">
+        <span>
+          <strong><%= t("strategy.rpg.trail.camp_edit.more") %></strong>
+          <small><%= t("strategy.rpg.trail.camp_edit.why") %></small>
+        </span>
+        <span class="lp-trail-camp-edit__chevron" aria-hidden="true">›</span>
+      </button>
+      <div id="trail-camp-edit-more" hidden data-trail-camp-edit-target="more">
+        <textarea class="lp-trail-camp-edit__field is-note"
+                  rows="3"
+                  maxlength="<%= StrategyGoal::SUMMARY_MAX %>"
+                  autocomplete="off"
+                  aria-label="<%= t('strategy.rpg.trail.camp_edit.why') %>"
+                  placeholder="<%= t('strategy.rpg.trail.plant_description_placeholder') %>"
+                  data-trail-camp-edit-target="description"
+                  data-action="input->trail-camp-edit#typed"></textarea>
+      </div>
+    </div>
+  </form>
+</dialog>
