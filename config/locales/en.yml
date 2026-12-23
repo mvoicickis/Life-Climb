@@ -1193,6 +1193,7 @@ en:
           one: "1 camp finished"
           other: "%{count} camps finished"
         map_sign_aria: "Camp map"
+        camps_sign: "Camps"
         arrange:
           title: "Change camp order"
           hint: "Drag ⠿ to change the order."

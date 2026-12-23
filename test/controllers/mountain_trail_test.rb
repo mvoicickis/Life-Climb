@@ -299,8 +299,8 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "#trail-map-camps #trail-camp-#{camps[4].id}.is-locked"
     assert_select "#trail-map-camps #trail-camp-#{camps[5].id}", count: 0
     assert_select "#trail-map-camps .lp-trail-camp", count: 4
-    assert_select ".lp-trail-map-sign__pill", text: "4 camps ahead"
-    assert_select ".lp-trail-map-sign__pill--finished", text: /1 camp finished/
+    assert_select "#trail-camps-sign[aria-label*='4 camps ahead']"
+    assert_select "#trail-camps-sign[aria-label*='1 camp finished']"
     assert_select ".lp-trail-more", count: 0
     assert_select ".lp-trail__summit"
     assert_select ".trail-terrace", count: 0
@@ -319,7 +319,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
     assert_select "#trail-map-camps .lp-trail-camp", count: 4
-    assert_select ".lp-trail-map-sign__pill", text: "3 camps ahead"
+    assert_select "#trail-camps-sign[aria-label*='3 camps ahead']"
     assert_select ".lp-trail-more", count: 0
   end
 
@@ -349,7 +349,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action='replace'][target='trail-map-camps']" do
       assert_select "#trail-camp-#{delta.id}"
     end
-    assert_select ".lp-trail-map-sign__pill", text: "3 camps ahead"
+    assert_select "#trail-camps-sign[aria-label*='3 camps ahead']"
     assert_select ".lp-trail-more", count: 0
   end
 
@@ -891,8 +891,8 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "#trail-map-camps #trail-camp-#{still_open.id}.is-current[aria-label=?]", "Ridge camp"
     assert_select "#trail-map-camps #trail-camp-#{fogged.id}.is-locked:not(.is-fogged)"
     assert_select "#trail-map-camps [id^=trail-camp-]", count: 4
-    assert_select ".lp-trail-map-sign__pill", text: "3 camps ahead"
-    assert_select ".lp-trail-map-sign__pill--finished", text: /2 camps finished/
+    assert_select "#trail-camps-sign[aria-label*='3 camps ahead']"
+    assert_select "#trail-camps-sign[aria-label*='2 camps finished']"
     assert_select ".lp-trail-more", count: 0
     assert_select "#trail-sheet-camp-#{still_open.id}"
     assert_select ".lp-trail-hud__pill", count: 0
