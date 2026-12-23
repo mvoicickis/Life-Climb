@@ -640,6 +640,7 @@ class StrategyGoalsController < ApplicationController
     session[:last_destroyed_goal] = {
       "user_id" => current_user.id,
       "stamped_at" => Time.current.to_i,
+      "old_id" => goal.id,
       "reparented_battle_ids" => reparented_battle_ids,
       "attrs" => {
         "title" => goal.title,

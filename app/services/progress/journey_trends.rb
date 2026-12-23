@@ -99,13 +99,16 @@ module Progress
             logs = logs_by_goal[project.id] || []
             {
               daily: cumulative_quantity_buckets(
-                logs, daily_dates, ->(date) { I18n.l(date, format: :chart_day) }
+                logs, daily_dates, ->(date) { I18n.l(date, format: :chart_day) },
+                each_day: project.quantity_range?
               ) { |date| date },
               weekly: cumulative_quantity_buckets(
-                logs, week_starts, ->(start) { I18n.l(start, format: "%b %-d") }
+                logs, week_starts, ->(start) { I18n.l(start, format: "%b %-d") },
+                each_day: project.quantity_range?
               ) { |start| start + 6 },
               monthly: cumulative_quantity_buckets(
-                logs, month_starts, ->(start) { I18n.l(start, format: "%b %Y") }
+                logs, month_starts, ->(start) { I18n.l(start, format: "%b %Y") },
+                each_day: project.quantity_range?
               ) { |start| start.end_of_month }
             }
           else
@@ -178,14 +181,16 @@ module Progress
       [ daily_dates.last, week_starts.last + 6, month_starts.last.end_of_month ].max
     end
 
-    def cumulative_quantity_buckets(logs, buckets, label_for, &bucket_end_for)
+    def cumulative_quantity_buckets(logs, buckets, label_for, each_day: false, &bucket_end_for)
       running = 0.to_d
       log_index = 0
 
       buckets.map do |bucket|
         bucket_end = bucket_end_for.call(bucket)
         while log_index < logs.size && logs[log_index].logged_on <= bucket_end
-          running += logs[log_index].amount.to_d
+          amount = logs[log_index].amount.to_d
+          # A range stands for each day alone: show the newest number, never the sum.
+          running = each_day ? amount : running + amount
           log_index += 1
         end
 
@@ -222,7 +227,7 @@ module Progress
       if project.quantified?
         current = format_quantity(project.current_amount)
         unit = project.unit.to_s.strip
-        if project.target_amount.present? && project.target_amount.to_d.positive?
+        if !project.quantity_range? && project.target_amount.present? && project.target_amount.to_d.positive?
           "#{current} / #{format_quantity(project.target_amount)} #{unit}".strip
         else
           [ current, unit.presence ].compact.join(" ")

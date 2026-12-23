@@ -68,4 +68,26 @@ class Strategy::Quantity::UnlogTest < ActiveSupport::TestCase
 
     assert_equal BigDecimal("0"), @project.reload.current_amount
   end
+
+  test "undo on a range goes back to the number before" do
+    @project.update!(quantity_kind: "range", range_min: 7, range_max: 9, target_amount: 9, unit: "hours")
+    Strategy::Quantity::Log.call(project: @project, amount: 7, user: @user, logged_on: Date.current - 1)
+    Strategy::Quantity::Log.call(
+      project: @project, amount: 8, user: @user, source_day: @day, daily_todo: @todo, logged_on: Date.current
+    )
+
+    Strategy::Quantity::Unlog.call(daily_todo: @todo)
+
+    assert_equal BigDecimal("7"), @project.reload.current_amount
+  end
+
+  test "undo still works after the camp was deleted" do
+    Strategy::Quantity::Log.call(
+      project: @project, amount: 100, user: @user, source_day: @day, daily_todo: @todo
+    )
+    @project.strategy_quantity_logs.update_all(strategy_goal_id: nil)
+
+    assert_nothing_raised { Strategy::Quantity::Unlog.call(daily_todo: @todo) }
+    assert_nil StrategyQuantityLog.find_by(daily_todo_id: @todo.id)
+  end
 end

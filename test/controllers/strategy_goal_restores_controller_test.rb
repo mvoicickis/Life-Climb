@@ -71,6 +71,28 @@ class StrategyGoalRestoresControllerTest < ActionDispatch::IntegrationTest
     assert_equal holding.id, loose.reload.parent_id
   end
 
+  test "undo gives a deleted battle its numbers back" do
+    camp = @user.strategy_goals.create!(
+      title: "Read more", horizon: "project", parent: @plan,
+      life_area: @area, life_journey: @journey, position: 1, stage: 1
+    )
+    battle = camp.children.create!(
+      user: @user, life_area: @area, life_journey: @journey, horizon: "day", title: "Read pages",
+      scheduled_on: Date.current, position: 0, quantity_kind: "up", unit: "pages"
+    )
+    log = Strategy::Quantity::Log.call(project: battle, amount: 20, user: @user)
+
+    delete strategy_goal_path(battle)
+    assert_nil log.reload.strategy_goal_id
+    assert_equal "Read pages", log.goal_snapshot["title"]
+
+    post strategy_goal_restores_path
+    restored = @user.strategy_goals.find_by!(title: "Read pages")
+    assert_equal restored.id, log.reload.strategy_goal_id
+    assert_nil log.goal_snapshot
+    assert_equal 20, restored.current_amount.to_i
+  end
+
   test "restored project keeps stage position and completed state" do
     project = @user.strategy_goals.create!(
       title: "Placed camp", horizon: "project", parent: @plan,

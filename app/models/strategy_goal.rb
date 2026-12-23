@@ -35,7 +35,8 @@ class StrategyGoal < ApplicationRecord
   has_many :daily_todos, dependent: :nullify
   # Deleting a battle clears the cheer's goal instead of raising. The cheer stays, with a nil goal.
   has_many :high_fives, class_name: "HighFive", dependent: :nullify
-  has_many :strategy_quantity_logs, dependent: :destroy
+  # Numbers are always kept. keep_quantity_logs stamps them before the link is cleared.
+  has_many :strategy_quantity_logs, dependent: :nullify
   # Quantity logs may point at a day as the battle source without owning the project.
   has_many :sourced_quantity_logs,
            class_name: "StrategyQuantityLog",
@@ -43,6 +44,7 @@ class StrategyGoal < ApplicationRecord
            dependent: :nullify,
            inverse_of: :source_day
 
+  before_destroy :keep_quantity_logs, prepend: true
   before_destroy :destroy_open_daily_todos, prepend: true
   before_destroy :reparent_descendant_battles_to_holding!, prepend: true
   before_destroy :prevent_user_destroy_of_holding, prepend: true
@@ -376,6 +378,16 @@ class StrategyGoal < ApplicationRecord
   # Completed rows keep AP history via dependent: :nullify (strategy_goal_id cleared).
   def destroy_open_daily_todos
     daily_todos.incomplete.find_each(&:destroy!)
+  end
+
+  # Remember what the numbers were about, so Stats can still show them.
+  def keep_quantity_logs
+    strategy_quantity_logs.update_all(
+      goal_snapshot: {
+        id: id, title: title, unit: unit, quantity_kind: quantity_kind_value,
+        target_amount: target_amount&.to_s, range_min: range_min&.to_s, range_max: range_max&.to_s
+      }
+    )
   end
 
   def ancestors_fallback

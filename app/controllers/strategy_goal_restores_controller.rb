@@ -32,6 +32,7 @@ class StrategyGoalRestoresController < ApplicationController
     goal = current_user.strategy_goals.new(attrs)
     goal.stage_explicit = true if goal.project?
     goal.save!
+    relink_quantity_logs!(goal, stash["old_id"])
 
     if goal.project? && reparented_battle_ids.any?
       restore_battles_from_holding!(goal:, battle_ids: reparented_battle_ids)
@@ -79,6 +80,23 @@ class StrategyGoalRestoresController < ApplicationController
       battle.update!(parent: goal)
       Strategy::CascadeToDaily.sync_goal!(user: current_user, goal: battle)
     end
+  end
+
+  # Undo gives the battle a new id. Its kept numbers go back to it.
+  def relink_quantity_logs!(goal, old_id)
+    return if old_id.blank?
+
+    ids = current_user.strategy_quantity_logs.where(strategy_goal_id: nil)
+                      .select { |log| log.goal_snapshot&.dig("id") == old_id.to_i }.map(&:id)
+    return if ids.empty?
+
+    StrategyQuantityLog.where(id: ids).update_all(
+      strategy_goal_id: goal.id, source_day_id: (goal.id if goal.day?), goal_snapshot: nil
+    )
+    logs = StrategyQuantityLog.where(id: ids)
+    goal.update!(
+      current_amount: goal.quantity_range? ? StrategyQuantityLog.latest_amount_for(goal) : logs.sum(:amount)
+    )
   end
 
   def restore_fail(alert:)

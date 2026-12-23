@@ -628,7 +628,7 @@ module MountainTrailHelper
     projects.map do |project|
       accent = mountain_trail_project_accent(project)
       pct =
-        if project.quantified? && project.target_amount.to_d.positive?
+        if project.quantified? && !project.quantity_range? && project.target_amount.to_d.positive?
           ((project.current_amount.to_d / project.target_amount.to_d) * 100).clamp(0, 100).round
         else
           days = project.children.select(&:day?).reject(&:holding?)

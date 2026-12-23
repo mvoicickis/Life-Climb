@@ -81,4 +81,23 @@ class Strategy::Quantity::LogTest < ActiveSupport::TestCase
       Strategy::Quantity::Log.call(project: plain, amount: 1, user: @user)
     end
   end
+
+  test "a range never adds the days up and never finishes the camp" do
+    sleep_camp = @user.strategy_goals.create!(
+      life_area: @area, parent: @plan, horizon: "project", title: "Sleep better", position: 4,
+      quantity_kind: "range", range_min: 7, range_max: 9, target_amount: 9, unit: "hours"
+    )
+
+    Strategy::Quantity::Log.call(project: sleep_camp, amount: 8, user: @user, logged_on: Date.current - 1)
+    Strategy::Quantity::Log.call(project: sleep_camp, amount: 8.5, user: @user, logged_on: Date.current)
+
+    sleep_camp.reload
+    assert_equal BigDecimal("8.5"), sleep_camp.current_amount
+    assert_not sleep_camp.completed?
+    assert_equal 0, Strategy::Progress.percent(sleep_camp)
+    assert_equal 2, sleep_camp.strategy_quantity_logs.count
+
+    sleep_camp.complete!
+    assert_equal 100, Strategy::Progress.percent(sleep_camp)
+  end
 end
