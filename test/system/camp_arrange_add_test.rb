@@ -121,8 +121,7 @@ class CampArrangeAddTest < ApplicationSystemTestCase
         .move_to(handles.last.native)
         .pointer_down(:left)
         .pause(duration: 0.6)
-        .move_to(handles.first.native, 0, -10)
-        .move_to(handles.first.native, 0, -30)
+        .move_to(handles.first.native, 0, -20)
         .pointer_up(:left)
         .perform
 
