@@ -17,6 +17,12 @@
      data-camp-id="<%= camp_id %>"
      <% end %>
      data-action="<%= dock_main_action %> keydown->trail-dock#keydown">
+  <%= image_tag today_bubble_avatar_path(current_user),
+        class: "lp-trail-base-card__animal",
+        alt: "",
+        width: 48,
+        height: 48,
+        decoding: "async" %>
   <span class="lp-trail-base-card__copy">
     <% if camp_kicker_modes.include?(mode) && today_card[:sub].present? %>
       <span class="lp-trail-base-card__kicker"><%= today_card[:sub] %></span>

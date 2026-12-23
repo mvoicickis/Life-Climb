@@ -4138,7 +4138,7 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
 .lp-trail-base-card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: var(--lp-tap, 2.75rem) auto;
+  grid-template-rows: minmax(3rem, auto) auto;
   grid-template-areas:
     "fire main tick"
     "peek peek peek";
@@ -4150,13 +4150,9 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
   margin: 0;
   padding: 13px 14px 14px;
   border-radius: 20px;
-  border: 1.5px solid color-mix(in srgb, var(--lp-gold, #d4a017) 35%, var(--lp-paper, #f8fafc));
-  background: linear-gradient(
-    165deg,
-    color-mix(in srgb, var(--lp-surface, #ffffff) 96%, var(--lp-gold, #d4a017)),
-    color-mix(in srgb, var(--lp-paper-soft, #eef2f7) 88%, var(--rpg-gold, #d4a017))
-  );
-  color: var(--lp-trail-ink);
+  border: 1.5px solid var(--lp-border);
+  background: var(--lp-surface);
+  color: var(--lp-ink);
   text-align: left;
   font: inherit;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--lp-ink, #0f172a) 16%, transparent);
@@ -4237,16 +4233,23 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
   grid-area: main;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 11px;
   min-width: 0;
   max-width: 100%;
-  height: 100%;
-  max-height: var(--lp-tap, 2.75rem);
+  min-height: 3rem;
   cursor: pointer;
   font: inherit;
   color: inherit;
   text-align: left;
   overflow: hidden;
+}
+
+.lp-trail-base-card__animal {
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .lp-trail-base-card__main .lp-trail-base-card__copy {
@@ -4282,6 +4285,14 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
 .lp-trail-base-card__tick-slot .lp-trail-battles__tick {
   min-width: var(--lp-tap, 2.75rem);
   min-height: var(--lp-tap, 2.75rem);
+}
+
+.lp-trail.is-v4 .lp-trail-base-card__tick-slot .lp-trail-battles__box {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2.5px solid color-mix(in srgb, var(--lp-muted) 35%, var(--lp-surface));
+  border-radius: 50%;
+  background: var(--lp-surface);
 }
 
 .lp-trail-base-card__fire {
@@ -4322,35 +4333,36 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
 }
 
 .lp-trail-base-card__kicker {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.02em;
-  color: color-mix(in srgb, var(--lp-gold, #d4a017) 65%, var(--lp-trail-muted));
+  color: var(--lp-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .lp-trail-base-card__title {
-  font-size: 15.5px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 16px;
   font-weight: 900;
-  line-height: 1.25;
+  line-height: 1.2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .lp-trail-base-card__sub {
   font-size: 12px;
   font-weight: 700;
-  color: #7d6b4c;
+  color: var(--lp-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .lp-trail-base-card__chev {
-  color: #b39a6f;
+  color: var(--lp-muted);
   font-size: 16px;
   flex-shrink: 0;
 }
