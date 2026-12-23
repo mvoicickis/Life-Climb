@@ -514,36 +514,35 @@ module MountainTrailHelper
     open.map { |project| project.try(:stage).to_i }.min
   end
 
-  # Stage-grouped camp rows for the Arrange overlay (includes completed camps).
-  def mountain_trail_arrange_groups(projects)
+  # Open camps for the "Your camps" page, in climbing order. Finished camps have their own row.
+  def mountain_trail_arrange_active_camps(projects)
     by_stage = mountain_trail_projects_by_stage(projects)
-    return [] if by_stage.empty?
+    by_stage.keys.sort.flat_map { |stage| by_stage[stage] }.reject { |camp| camp.try(:completed?) }
+  end
 
-    open_stage = mountain_trail_open_stage(projects)
-    by_stage.keys.sort.map do |stage|
-      {
-        stage: stage,
-        open: stage == open_stage,
-        finished: mountain_trail_stage_done?(projects, stage),
-        camps: by_stage[stage]
-      }
+  # { camp id => :here / :next / :later }
+  def mountain_trail_arrange_places(camps, trail: nil)
+    here_ids = Array(trail&.nodes).select { |node| node.state == :current }.map(&:id) & camps.map(&:id)
+    here_ids = camps.first(1).map(&:id) if here_ids.empty?
+    waiting = camps.map(&:id) - here_ids
+
+    camps.to_h do |camp|
+      place = here_ids.include?(camp.id) ? :here : (camp.id == waiting.first ? :next : :later)
+      [ camp.id, place ]
     end
   end
 
-  # Stages that still have incomplete camps — completed camps live under Finished.
-  def mountain_trail_arrange_active_groups(projects)
-    by_stage = mountain_trail_projects_by_stage(projects)
-    return [] if by_stage.empty?
+  def mountain_trail_arrange_place_label(camp, place)
+    label = t("strategy.rpg.trail.arrange.place.#{place}")
+    status = mountain_trail_camp_status(camp) if place == :here
+    status.present? ? "#{label}. #{status}" : label
+  end
 
-    by_stage.keys.sort.filter_map do |stage|
-      active = Array(by_stage[stage]).reject { |camp| camp.try(:completed?) }
-      next if active.empty?
-
-      {
-        stage: stage,
-        camps: active
-      }
-    end
+  # The mountain photo behind the "Your camps" page. The browser already has it from the mountain.
+  def mountain_trail_arrange_photo_style(journey)
+    day = mountain_trail_photo_url(journey)
+    night = mountain_trail_night_photo_url(journey) || day
+    "--lp-arrange-day: url('#{day}'); --lp-arrange-night: url('#{night}');"
   end
 
   def mountain_trail_arrange_finished_camps(projects)
@@ -558,7 +557,7 @@ module MountainTrailHelper
   end
 
   def mountain_trail_show_arrange_camps?(trail:, plan:, destination_overlay: false, first_camp_reveal: false)
-    plan.present? && !destination_overlay && !first_camp_reveal && mountain_trail_all_projects(trail).size >= 2
+    plan.present? && !destination_overlay && !first_camp_reveal && mountain_trail_all_projects(trail).any?
   end
 
   def mountain_trail_last_finished_stage(projects)

@@ -1,16 +1,15 @@
-<%# Full-screen arrange camps overlay. locals: journey, plan, projects, open_stage %>
+<%# Full-screen "Your camps" page, opened from the painted map. locals: journey, plan, projects, trail, open_overlay %>
 <% journey = local_assigns.fetch(:journey) %>
 <% plan = local_assigns.fetch(:plan) %>
 <% projects = local_assigns.fetch(:projects) %>
-<% open_stage = local_assigns.fetch(:open_stage) %>
 <% open_overlay = local_assigns.fetch(:open_overlay, false) %>
-<% trail = local_assigns[:trail] %>
-<% visible_camp_ids = local_assigns.fetch(:visible_camp_ids) { mountain_trail_visible_camp_ids(trail) } %>
-<% visible_camp_ids = Array(visible_camp_ids).map(&:to_i) %>
-<% active_groups = mountain_trail_arrange_active_groups(projects) %>
+<% active_camps = mountain_trail_arrange_active_camps(projects) %>
+<% places = mountain_trail_arrange_places(active_camps, trail: local_assigns[:trail]) %>
 <% finished_camps = mountain_trail_arrange_finished_camps(projects) %>
+<% can_reorder = active_camps.size > 1 %>
 <div id="trail-arrange-camps"
      class="lp-trail-arrange"
+     style="<%= mountain_trail_arrange_photo_style(journey) %>"
      data-trail-ignore
      data-controller="arrange-camps"
      data-action="keydown@window->arrange-camps#closeOnEscape"
@@ -21,13 +20,6 @@
      data-arrange-camps-plan-id-value="<%= plan.id %>"
      data-arrange-camps-csrf-value="<%= form_authenticity_token %>"
      data-arrange-camps-saved-value="<%= t('strategy.rpg.trail.arrange.saved') %>"
-     data-arrange-camps-next-value="<%= t('strategy.rpg.trail.arrange.next') %>"
-     data-arrange-camps-new-stage-value="<%= t('strategy.rpg.trail.arrange.new_stage_drop') %>"
-     data-arrange-camps-max-length-value="<%= StrategyGoal::TITLE_MAX %>"
-     data-arrange-camps-delete-title-template-value="<%= t('strategy.rpg.trail.arrange.delete_title', title: '%{title}') %>"
-     data-arrange-camps-delete-body-value="<%= t('strategy.rpg.trail.arrange.delete_body', holding: t('strategy.holding.project_title')) %>"
-     data-arrange-camps-delete-body-quantified-value="<%= t('strategy.rpg.trail.arrange.delete_body_quantified') %>"
-     data-arrange-camps-delete-failed-value="<%= t('strategy.rpg.trail.arrange.delete_failed') %>"
      data-arrange-camps-open-overlay-value="<%= open_overlay %>"
      <%= "hidden" unless open_overlay %>
      aria-hidden="<%= open_overlay ? 'false' : 'true' %>">
@@ -40,24 +32,32 @@
         <span aria-hidden="true">‹</span>
       </button>
       <h1 class="lp-trail-arrange__title"><%= t("strategy.rpg.trail.arrange.title") %></h1>
-      <button type="button"
-              class="lp-trail-arrange__done"
-              data-action="click->arrange-camps#closeFromOverlay">
-        <%= t("strategy.rpg.trail.arrange.done") %>
-      </button>
     </div>
-    <p class="lp-trail-arrange__hint"><%= t("strategy.rpg.trail.arrange.hint") %></p>
+    <p class="lp-trail-arrange__hint"><%= t(can_reorder ? "strategy.rpg.trail.arrange.hint" : "strategy.rpg.trail.arrange.hint_one") %></p>
   </header>
 
   <div class="lp-trail-arrange__scroll" data-arrange-camps-target="scroll">
-    <% active_groups.each_with_index do |group, index| %>
-      <%= render "life_journeys/trail_arrange_active_group",
-            group: group,
-            step_number: index + 1,
-            visible_camp_ids: visible_camp_ids %>
-    <% end %>
+    <ul class="lp-trail-arrange-list" data-arrange-camps-target="list">
+      <% active_camps.each do |camp| %>
+        <%= render "life_journeys/trail_arrange_camp_row",
+              camp: camp,
+              place: places.fetch(camp.id),
+              draggable: can_reorder %>
+      <% end %>
+    </ul>
 
     <div id="trail-arrange-add-camp" class="lp-trail-arrange-add">
+      <% unless can_reorder %>
+        <button type="button"
+                class="lp-trail-arrange-next"
+                data-action="click->arrange-camps#openPlantFromArrange">
+          <%= image_tag "camp_tent_blue.webp", class: "lp-trail-arrange-row__tent", width: 52, alt: "", decoding: "async" %>
+          <span class="lp-trail-arrange-row__copy">
+            <span class="lp-trail-arrange-row__title"><%= t("strategy.rpg.trail.arrange.next_title") %></span>
+            <span class="lp-trail-arrange-row__place"><%= t("strategy.rpg.trail.arrange.next_lead") %></span>
+          </span>
+        </button>
+      <% end %>
       <button type="button"
               class="lp-trail-arrange-add__btn"
               data-action="click->arrange-camps#openPlantFromArrange">
@@ -65,15 +65,11 @@
       </button>
     </div>
 
-    <section class="lp-trail-arrange-new-stage" hidden data-arrange-camps-target="newStage">
-      <p class="lp-trail-arrange-new-stage__label"><%= t("strategy.rpg.trail.arrange.new_stage_drop") %></p>
-      <ul class="lp-trail-arrange-list" data-arrange-new-stage-list></ul>
-    </section>
-
     <% if finished_camps.any? %>
       <details class="lp-trail-arrange-finished">
         <summary class="lp-trail-arrange-finished__summary">
-          <%= t("strategy.rpg.trail.arrange.finished", count: finished_camps.size) %>
+          <span aria-hidden="true">✓</span>
+          <%= t("strategy.rpg.trail.camps_finished", count: finished_camps.size) %>
         </summary>
         <ul class="lp-trail-arrange-finished__list" data-arrange-finished-list>
           <% finished_camps.each do |camp| %>
@@ -96,8 +92,6 @@
       </details>
     <% end %>
   </div>
-
-  <%= render "life_journeys/trail_arrange_delete_sheet" %>
 
   <p class="lp-trail-arrange__toast"
      role="status"

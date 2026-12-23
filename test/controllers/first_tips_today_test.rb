@@ -58,7 +58,7 @@ class FirstTipsTodayTest < ActionDispatch::IntegrationTest
 
   test "habit ack marks first_tip_habit and next Today load skips the habit tip" do
     @user.update!(onboarding_completed_at: 1.day.ago)
-    %w[circle mountain camp camp_sheet you_tab].each { |key| @user.mark_first_tip_seen!(key) }
+    %w[circle mountain camp camp_sheet].each { |key| @user.mark_first_tip_seen!(key) }
 
     get dashboard_path
 

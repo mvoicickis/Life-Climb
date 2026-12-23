@@ -1195,32 +1195,22 @@ en:
         map_sign_aria: "Camp map"
         camps_sign: "Camps"
         arrange:
-          title: "Change camp order"
-          hint: "Drag ⠿ to change the order."
+          title: "Your camps"
+          hint: "Hold ⠿ and drag to change the order."
+          hint_one: "Small stops on the way to your goal."
           back: "Back"
-          done: "Done"
-          next: "Next"
           saved: "Order saved"
-          entry: "Change camp order"
-          stage: "Stage %{stage}"
-          stage_here: "Stage %{stage} · you are here"
-          step: "Step %{step}"
-          on_mountain: "⛰ On your Mountain"
-          finished: "Finished (%{count})"
+          entry: "Your camps"
           drag: "Drag to reorder"
-          new_stage_drop: "Drop here for a new stage"
+          place:
+            here: "You are here"
+            next: "Next"
+            later: "Later"
+          next_title: "What comes next?"
+          next_lead: "Plan your next camp"
           open_again: "Open again"
           add_camp: "+ Add a camp"
-          add_camp_placeholder: "New camp name"
           add_camp_failed: "Could not add camp. Try again."
-          stage_complete: "Stage complete"
-          delete_title: "Delete %{title}"
-          delete_body: "Its battles move to %{holding}. Your points stay."
-          delete_body_quantified: "Its logged amounts are deleted too."
-          delete_confirm: "Delete camp"
-          delete_keep: "Keep it"
-          delete_failed: "Could not delete camp. Try again."
-          delete_aria: "Delete %{title}"
         first_camp_reveal:
           skip_hint: "Tap the tent to plan your first day" # TODO: translate for lv/de/es/ru.
           setup_lead: "What's one small thing you'll do today?" # TODO: translate for lv/de/es/ru.
@@ -3362,8 +3352,6 @@ en:
       html: 'Each camp is a <strong>step</strong>. Tap one.'
     camp_sheet:
       html: 'Add a <strong>battle</strong> for this camp'
-    you_tab:
-      html: 'Make it <strong>yours</strong>. Pick your animal'
     habit:
       html: 'Tap <strong>Habits</strong> to add a daily one'
     habit_add:

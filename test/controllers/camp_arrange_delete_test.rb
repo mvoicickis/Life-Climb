@@ -34,10 +34,6 @@ class CampArrangeDeleteTest < ActionDispatch::IntegrationTest
     assert_match(/action="replace"[^>]*target="trail-arrange-camps"/, body)
   end
 
-  def assert_stream_removes_arrange_overlay(body)
-    assert_match(/action="remove"[^>]*target="trail-arrange-camps"/, body)
-  end
-
   def mountain_path_for(user)
     journey = user.primary_focused_journey
     plan = user.strategy_goals.for_kind("plan").not_holding.first
@@ -96,7 +92,7 @@ class CampArrangeDeleteTest < ActionDispatch::IntegrationTest
     assert_match(/aria-hidden="false"/, response.body)
   end
 
-  test "deleting down to one camp removes arrange overlay from stream" do
+  test "deleting down to one camp keeps the camps page" do
     user = finish_onboarding!(
       email: "camp-last@example.com",
       goal: "Two camps",
@@ -107,12 +103,12 @@ class CampArrangeDeleteTest < ActionDispatch::IntegrationTest
 
     delete strategy_goal_path(camp, arrange_open: 1), as: :turbo_stream
     assert_response :success
-    assert_stream_removes_arrange_overlay(response.body)
+    assert_stream_replaces_arrange_overlay(response.body)
 
     get mountain_path_for(user)
     assert_response :success
-    assert_select "#trail-arrange-camps", count: 0
-    assert_select ".lp-trail__goal-menu button[data-action*='openArrangeCamps']", count: 0
+    assert_select "#trail-arrange-camps .lp-trail-arrange-row", count: 1
+    assert_select ".lp-trail__goal-menu button[data-action*='openArrangeCamps']", minimum: 1
   end
 
   test "three camps keep arrange overlay open after delete" do
@@ -175,7 +171,7 @@ class CampArrangeDeleteTest < ActionDispatch::IntegrationTest
     assert StrategyGoal.exists?(holding.id)
   end
 
-  test "arrange overlay shows trash on active camps not holding" do
+  test "the camps page opens a camp, and delete lives in the camp menu" do
     user = finish_onboarding!(
       email: "camp-trash@example.com",
       goal: "Trash UI",
@@ -186,7 +182,11 @@ class CampArrangeDeleteTest < ActionDispatch::IntegrationTest
 
     get mountain_path_for(user)
     assert_response :success
-    assert_select "#trail-arrange-camps .lp-trail-arrange-row__trash", minimum: 2
-    assert_select "#trail-arrange-camps [data-camp-id=?] .lp-trail-arrange-row__trash", holding.id.to_s, count: 0
+    assert_select "#trail-arrange-camps .lp-trail-arrange-row__open[data-action*='openCamp']", count: 2
+    assert_select "#trail-arrange-camps [data-camp-id=?]", holding.id.to_s, count: 0
+    assert_select "#trail-arrange-camps form", count: 0
+    css_select("#trail-arrange-camps .lp-trail-arrange-row").each do |row|
+      assert_select "#trail-sheet-menu-#{row["data-camp-id"]} .lp-climb-path__menu-item.is-danger", text: /#{I18n.t("strategy.rpg.trail.delete_camp")}/
+    end
   end
 end

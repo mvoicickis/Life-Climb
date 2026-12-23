@@ -1308,7 +1308,7 @@ class MountainTrailHelperTest < ActionView::TestCase
     assert reveal.map { |entry| entry[:delay_ms] }.each_cons(2).all? { |a, b| b >= a }
   end
 
-  test "arrange active groups omit completed stages and finished camps lists them" do
+  test "the camps page keeps open camps in order and finished camps apart" do
     done = Struct.new(:id, :stage, :position, :completed?, :holding?, keyword_init: true).new(
       id: 1, stage: 0, position: 0, completed?: true, holding?: false
     )
@@ -1320,9 +1320,9 @@ class MountainTrailHelperTest < ActionView::TestCase
     )
     projects = [ done, open_a, open_b ]
 
-    active = mountain_trail_arrange_active_groups(projects)
-    assert_equal [ 1 ], active.map { |g| g[:stage] }
-    assert_equal [ 2, 3 ], active.first[:camps].map(&:id)
+    active = mountain_trail_arrange_active_camps(projects.reverse)
+    assert_equal [ 2, 3 ], active.map(&:id)
+    assert_equal({ 2 => :here, 3 => :next }, mountain_trail_arrange_places(active))
 
     finished = mountain_trail_arrange_finished_camps(projects)
     assert_equal [ 1 ], finished.map(&:id)
@@ -1362,14 +1362,14 @@ class MountainTrailHelperTest < ActionView::TestCase
     refute mountain_trail_summit_reached?(plan: plan.reload)
   end
 
-  test "show arrange camps requires two path projects" do
+  test "the camps page shows from the first camp on" do
     user = users(:one)
     journey = seed_climb!(user, today_mission: "Ship auth")
     plan = user.strategy_goals.for_kind("goal").roots.first.children.for_kind("plan").not_holding.ordered.first
     trail = Strategy::Trail.for(plan: plan.reload)
 
     assert_equal 1, mountain_trail_all_projects(trail).size
-    refute mountain_trail_show_arrange_camps?(trail: trail, plan: plan)
+    assert mountain_trail_show_arrange_camps?(trail: trail, plan: plan)
 
     plan.children.create!(
       user: user,
