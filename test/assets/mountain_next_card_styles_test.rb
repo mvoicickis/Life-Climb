@@ -29,6 +29,14 @@ class MountainNextCardStylesTest < ActiveSupport::TestCase
     assert_match(/flex:\s*1 0 auto/, dock)
   end
 
+  test "the card sticks above the tabs so the next step is never hidden" do
+    dock = @css[/\.lp-trail\.is-v4 \.lp-trail__dock\s*\{[^}]+\}/m]
+
+    assert_match(/position:\s*sticky/, dock)
+    assert_match(/bottom:\s*0;/, dock)
+    assert_match(/background:\s*transparent/, dock)
+  end
+
   test "the planet hides while the New camp page is open" do
     rule = @css[/:has\(\.lp-trail-plant\.is-open\) \.lp-trail__my-world-corner\s*\{[^}]+\}/m]
 

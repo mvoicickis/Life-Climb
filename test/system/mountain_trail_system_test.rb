@@ -131,6 +131,8 @@ class MountainTrailSystemTest < ApplicationSystemTestCase
     within(".lp-dash-nav") { click_link "Mountain" }
     assert_selector ".lp-trail-base-card", wait: 5
 
+    # The Next card floats over the photo on short screens, so bring the sign to the middle first.
+    scroll_to find(".lp-trail-base-sign"), align: :center
     find(".lp-trail-base-sign").click
     assert_selector "#trail-base-sheet:not([hidden])", visible: :all, wait: 5
 
@@ -208,6 +210,8 @@ class MountainTrailSystemTest < ApplicationSystemTestCase
     assert_selector "#mountain-trail", wait: 5
     assert_selector ".lp-trail-base-card", wait: 5
 
+    # The Next card floats over the photo on short screens, so bring the sign to the middle first.
+    scroll_to find(".lp-trail-base-sign"), align: :center
     find(".lp-trail-base-sign").click
     assert_selector "#trail-base-sheet:not([hidden])", visible: :all, wait: 5
     open_kebab_in!("#trail-base-habit-#{habit.id}")
@@ -243,6 +247,8 @@ class MountainTrailSystemTest < ApplicationSystemTestCase
     assert_selector ".lp-dash-nav", wait: 5
     within(".lp-dash-nav") { click_link "Mountain" }
     assert_selector "#mountain-trail", wait: 5
+    # The Next card floats over the photo on short screens, so bring the sign to the middle first.
+    scroll_to find(".lp-trail-base-sign"), align: :center
     find(".lp-trail-base-sign").click
     assert_selector "#trail-base-sheet:not([hidden])", visible: :all, wait: 5
 
