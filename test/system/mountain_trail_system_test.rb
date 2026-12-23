@@ -87,6 +87,12 @@ class MountainTrailSystemTest < ApplicationSystemTestCase
 
     find(".lp-dash-nav__fab").click
     assert_selector ".lp-trail-plant.is-open", wait: 5
+    # The page slides in. A click on a moving button can miss it, so wait until it stands still.
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      const slides = document.querySelector(".lp-trail-plant").getAnimations()
+      Promise.allSettled(slides.map((slide) => slide.finished)).then(() => done(true))
+    JS
 
     find(".lp-trail-plant__cancel").click
     assert_no_selector ".lp-trail-plant.is-open"

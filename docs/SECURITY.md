@@ -105,7 +105,7 @@ Rails 8.1 public deployment.
 ### LOW — Residual
 
 - Contact helper still has founder email/WhatsApp defaults (override via ENV in prod)
-- `image_processing` / `jbuilder` / `pagy` lightly used or unused — optional cleanup
+- `image_processing` / `jbuilder` lightly used or unused — optional cleanup
 - Chart `innerHTML` only with I18n date labels today — keep free of user strings
 - Active Storage local disk — switch to S3/R2 before enabling uploads
 - Payments not present yet — when added, use Stripe (PCI SAQ-A), never store card data
