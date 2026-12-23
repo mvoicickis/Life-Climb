@@ -588,7 +588,7 @@ class StrategyGoalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#trail-map-camps #trail-camp-#{still_open.id}.is-current"
     assert_select "#trail-map-camps #trail-camp-#{fogged.id}.is-locked:not(.is-fogged)"
     assert_select "#trail-map-camps [id^=trail-camp-]", count: 4
-    assert_select ".lp-trail-map-sign__pill", text: /camps ahead/
+    assert_select "#trail-camps-sign[aria-label*='camps ahead']"
     assert_select ".lp-trail-more", count: 0
     assert_select ".lp-trail__goal-title", text: /Goal/i
   end
@@ -625,7 +625,7 @@ class StrategyGoalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#trail-map-camps #trail-camp-#{projects[2].id}.is-locked:not(.is-fogged)"
     assert_select "#trail-map-camps #trail-camp-#{projects[3].id}.is-locked:not(.is-fogged)"
     assert_select "#trail-map-camps .lp-trail-camp", count: 4
-    assert_select ".lp-trail-map-sign"
+    assert_select "#trail-camps-sign"
     assert_select ".lp-trail-more", count: 0
     assert_select ".trail-terrace", count: 0
     assert_select "#terrace-sheet-range-4", count: 0

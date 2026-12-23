@@ -903,6 +903,14 @@ module MountainTrailHelper
     journey.present? && !mountain_trail_custom_photo?(journey)
   end
 
+  # Spoken name of the painted map by the campfire: "Camps, 3 camps ahead, 1 camp finished".
+  def mountain_trail_camps_sign_label(ahead:, finished:)
+    parts = [ t("strategy.rpg.trail.camps_sign") ]
+    parts << t("strategy.rpg.trail.camps_ahead", count: ahead) if ahead.positive?
+    parts << t("strategy.rpg.trail.camps_finished", count: finished) if finished.positive?
+    parts.join(", ")
+  end
+
   # Habits done (or counted) on the user's own day, for the Base camp sign.
   def mountain_trail_base_camp_status(journey:, user: current_user)
     empty = { total: 0, done: 0 }

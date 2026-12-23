@@ -88,7 +88,7 @@ class FixedViewportMountainTest < ActionDispatch::IntegrationTest
     assert_select "#trail-map-camps #trail-camp-#{camps[3].id}.is-locked"
     assert_select "#trail-map-camps #trail-camp-#{camps[4].id}.is-locked"
     assert_select "#trail-map-camps [id^=trail-camp-]", count: 3
-    assert_select ".lp-trail-map-sign__pill", text: /camps ahead/
+    assert_select "#trail-camps-sign[aria-label*='camps ahead']"
     assert_select ".lp-trail-more", count: 0
   end
 

@@ -54,14 +54,14 @@ class MyWorldCornerButtonTest < ApplicationSystemTestCase
     visit life_journey_path(@journey.reload, goal_id: @goal.id, plan_id: @plan.id)
     assert_selector "#mountain-trail.lp-trail.is-v4", wait: 10
     assert_selector "a.lp-trail__my-world-corner[href='#{world_path}']", wait: 5
-    assert_selector ".lp-trail-map-sign", visible: :all, wait: 5
+    assert_selector ".lp-trail-camps-sign", visible: :all, wait: 5
     assert_no_selector ".lp-trail__summit .lp-trail__my-world-corner", visible: :all
     assert_no_selector ".lp-trail__summit .lp-trail__my-world-pill", visible: :all
 
     metrics = page.evaluate_script(<<~JS)
       (() => {
         const corner = document.querySelector("a.lp-trail__my-world-corner");
-        const more = document.querySelector(".lp-trail-map-sign");
+        const more = document.querySelector(".lp-trail-camps-sign");
         if (!corner || !more) return { ok: false, reason: "missing nodes" };
 
         const c = corner.getBoundingClientRect();

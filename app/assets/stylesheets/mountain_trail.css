@@ -505,6 +505,7 @@
   pointer-events: none;
 }
 
+#trail-map-camps .lp-trail-camps-sign,
 #trail-map-camps .lp-trail-map-sign,
 #trail-map-camps .lp-trail-map-sign-stack,
 #trail-map-camps .lp-trail-map-sign__pill-btn,
@@ -4306,7 +4307,59 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
   outline-offset: 2px;
 }
 
+/* Karen's painted map on the ground, between the backpack and the fire. */
+.lp-trail-camps-sign {
+  position: absolute;
+  left: 18.3%;
+  top: 79.4%;
+  bottom: 6.4%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 27.8%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lp-trail-camps-sign__label {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -0.3rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--lp-border);
+  border-radius: 0.7rem;
+  background: var(--lp-surface);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--lp-ink) 22%, transparent);
+  color: var(--lp-ink);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.lp-trail-camps-sign__map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lp-trail.is-night .lp-trail-camps-sign__map {
+  filter: brightness(0.62) saturate(0.9) sepia(0.12);
+}
+
+.lp-trail-camps-sign:focus-visible .lp-trail-camps-sign__label {
+  outline: 2px solid var(--lp-ink);
+  outline-offset: 2px;
+}
+
 /* First-camp reveal shows one thing at a time. */
+.lp-trail.is-first-camp-reveal .lp-trail-camps-sign,
 .lp-trail.is-first-camp-reveal .lp-trail-base-sign {
   visibility: hidden;
 }
