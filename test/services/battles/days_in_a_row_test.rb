@@ -52,6 +52,24 @@ module Battles
       end
     end
 
+    test "a first win just after midnight counts for a brand new account" do
+      travel_to zone_time(2026, 8, 6, 12) do
+        seed_climb!(@user, today_mission: "Stretch daily")
+        @user.update_column(:created_at, zone_time(2026, 8, 6, 0))
+        battle = @user.strategy_goals.find_by!(horizon: "day", title: "Stretch daily")
+        battle.update!(repeat: "daily", scheduled_on: @today - 1)
+        Strategy::CascadeToDaily.call(
+          user: @user, life_area: battle.life_area, from: @today - 1, to: @today
+        )
+        [ @today - 1, @today ].each do |day|
+          todo = @user.daily_todos.for_day(day).find_by!(strategy_goal_id: battle.id)
+          todo.update!(completed_at: zone_time(2026, 8, 6, 1))
+        end
+
+        assert_equal 2, DaysInARow.count(user: @user)
+      end
+    end
+
     test "one missed local day is frozen and streak continues" do
       travel_to zone_time(2026, 8, 6, 12) do
         complete_one_shot!("Two days ago", on: @today - 2)

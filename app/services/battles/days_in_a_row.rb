@@ -30,7 +30,9 @@ module Battles
         if created > today
           today - LOOKBACK_DAYS
         else
-          created
+          # Battles get their day in UTC. Signing up just after local midnight puts
+          # the first win on the day before the account, and it still counts.
+          created - 1.day
         end
 
       counts = WinsOnLocalDate.counts_by_date(
