@@ -96,9 +96,11 @@ export async function buildStreakSharePicture({
 
   ctx.drawImage(mountain, 0, -104, W, 1620)
 
+  ctx.font = `900 44px ${FONT_UI}`
+  const brandWidth = ctx.measureText(brand).width
   ctx.fillStyle = "#fff"
   ctx.beginPath()
-  ctx.roundRect(48, 48, 354, 108, 54)
+  ctx.roundRect(48, 48, 112 + brandWidth + 40, 108, 54)
   ctx.fill()
   ctx.save()
   ctx.beginPath()

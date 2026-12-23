@@ -40,6 +40,30 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/status\.better_full|landing\.sample_better|today-card--good|lifepoints-landing-hero\.jpg/, response.body)
   end
 
+  ANDROID_PHONE = "Mozilla/5.0 (Linux; Android 12; Redmi Note 9S) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36"
+  IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"
+
+  test "shared link on an Android phone without the app goes to Google Play" do
+    get "/?r=ABC&s=lp", headers: { "User-Agent" => ANDROID_PHONE }
+    assert_redirected_to "https://play.google.com/store/apps/details?id=app.lifeclimb"
+  end
+
+  test "shared link keeps the website for iPhone, the app and link previews" do
+    [
+      IPHONE,
+      "#{ANDROID_PHONE} Hotwire Native Android;",
+      "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X) (compatible; Googlebot/2.1)"
+    ].each do |agent|
+      get "/?r=ABC&s=lp", headers: { "User-Agent" => agent }
+      assert_response :success, agent
+    end
+  end
+
+  test "typing the address on an Android phone keeps the website" do
+    get "/", headers: { "User-Agent" => ANDROID_PHONE }
+    assert_response :success
+  end
+
   test "auth pages use mountain brand mark" do
     get new_session_path
     assert_response :success
