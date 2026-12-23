@@ -6,13 +6,15 @@
   <div class="lp-stats-more-week-bars" aria-hidden="true">
     <% days.each_with_index do |day, index| %>
       <div class="lp-stats-more-week-bars__col">
-        <% if counts[index].to_i.positive? %>
-          <span class="lp-stats-more-week-bars__count"><%= counts[index] %></span>
-        <% else %>
-          <span class="lp-stats-more-week-bars__count is-empty" aria-hidden="true"></span>
-        <% end %>
-        <div class="lp-stats-more-week-bars__bar <%= counts[index].to_i.positive? ? "is-filled" : "is-empty" %>"
-             style="<%= counts[index].to_i.positive? ? "height: #{heights[index]}%;" : "" %>"></div>
+        <div class="lp-stats-more-week-bars__track">
+          <% if heights[index].positive? %>
+            <div class="lp-stats-more-week-bars__bar" style="height: <%= heights[index] %>%;">
+              <span class="lp-stats-more-week-bars__count"><%= counts[index] %></span>
+            </div>
+          <% else %>
+            <div class="lp-stats-week-bars__dot"></div>
+          <% end %>
+        </div>
         <span class="lp-stats-more-week-bars__label"><%= l(day, format: :chart_day) %></span>
       </div>
     <% end %>
