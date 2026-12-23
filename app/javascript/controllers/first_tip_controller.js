@@ -73,6 +73,7 @@ export default class extends Controller {
     const found = await this.waitForTarget()
     if (!found || this.dismissed) return
 
+    this.bringHabitIntoView()
     this.element.hidden = false
     this.reposition()
     this.bindLayoutTracking()
@@ -627,7 +628,15 @@ export default class extends Controller {
     if (this.hasCopyTarget && this.habitAddCopyValue) {
       this.copyTarget.innerHTML = this.habitAddCopyValue
     }
+    this.bringHabitIntoView()
     this.reposition()
+  }
+
+  // Habits sits low on Today and can hide behind the tabs, which cuts the light.
+  // "nearest" only scrolls when needed and keeps the page's room for the tabs.
+  bringHabitIntoView() {
+    if (this.keyValue !== "habit") return
+    this.targetEl?.scrollIntoView({ block: "nearest", inline: "nearest" })
   }
 
   ensureHabitsCardOpen() {
