@@ -897,6 +897,25 @@ module MountainTrailHelper
     { items: items.first(3), extra: [ total - 3, 0 ].max, total: total }
   end
 
+  # The campfire is part of the default photo. People with their own photo keep the line in the dock.
+  def mountain_trail_base_camp_on_map?(journey)
+    journey.present? && !mountain_trail_custom_photo?(journey)
+  end
+
+  # Habits done (or counted) on the user's own day, for the Base camp sign.
+  def mountain_trail_base_camp_status(journey:, user: current_user)
+    empty = { total: 0, done: 0 }
+    return empty unless GameRules.habits_enabled? && user && journey
+
+    ids = mountain_trail_journey_habits(journey: journey, user: user).pluck(:id)
+    return empty if ids.empty?
+
+    day = user.local_today
+    done = Completion.where(habit_id: ids, completed_on: day).distinct.pluck(:habit_id) |
+      DailyLog.where(habit_id: ids, logged_on: day).where("amount > 0").distinct.pluck(:habit_id)
+    { total: ids.size, done: done.size }
+  end
+
   def mountain_trail_sort_projects(projects)
     Strategy::CampOrder.sort(projects)
   end

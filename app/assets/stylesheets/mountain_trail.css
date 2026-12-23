@@ -593,9 +593,6 @@
   line-height: 1.2;
   box-shadow: var(--lp-shadow-card, 0 14px 36px rgba(15, 23, 42, 0.08));
   border: 1px solid var(--lp-border, rgba(15, 23, 42, 0.1));
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -1539,6 +1536,8 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
   position: absolute;
   inset: 0;
   /* Drops the painted moon below the status bar with the camps, so they stay aligned. */
+  display: flex;
+  flex-direction: column;
   padding-top: var(--lp-safe-top);
   padding-bottom: 0;
 }
@@ -1552,6 +1551,7 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
 .lp-trail.is-v4 .lp-trail__surface {
   container-type: size;
   container-name: trail-map;
+  flex: none;
   position: relative;
   width: 100%;
   aspect-ratio: var(--map-aspect, 2 / 3);
@@ -1610,10 +1610,10 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
   transform: none;
   z-index: 6;
   pointer-events: auto;
-  background: rgba(252, 251, 248, 0.92);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border-top: 1px solid rgba(18, 32, 26, 0.06);
+  background: var(--lp-paper);
+  border-top: 1px solid var(--lp-border);
+  /* Fills the space under the photo, so no green strip shows. */
+  flex: 1 0 auto;
   /* Nav clearance lives on .lp-rpg.is-focus-phase — safe area only here. */
   padding: 10px 12px var(--lp-safe-bottom);
   display: flex;
@@ -1988,6 +1988,11 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
   font-family: inherit;
   cursor: pointer;
   pointer-events: auto;
+}
+
+/* The New camp page covers everything, also the planet. */
+.lp-trail.is-v4:has(.lp-trail-plant.is-open) .lp-trail__my-world-corner {
+  visibility: hidden;
 }
 
 .lp-trail.is-v4 .lp-trail__my-world-corner__face {
@@ -4237,6 +4242,73 @@ body.is-trail-camp-sheet-keyboard-open .lp-trail.is-v4 .lp-trail-sheet.is-open {
 .lp-trail-base-card:not(.has-peek):not(.has-battle-tick):not(.has-base-row) {
   grid-template-areas:
     "fire main main";
+}
+
+/* Base camp lives at the campfire: the card holds only the next battle. */
+.lp-trail.is-v4 .lp-trail-base-card.is-next-only {
+  max-height: none;
+  padding: 13px 14px;
+  grid-template-rows: minmax(3rem, auto);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "main";
+}
+
+.lp-trail.is-v4 .lp-trail-base-card.is-next-only.has-battle-tick {
+  column-gap: 8px;
+  grid-template-columns: minmax(0, 1fr) var(--lp-tap, 2.75rem);
+  grid-template-areas: "main tick";
+}
+
+.lp-trail-base-sign {
+  position: absolute;
+  left: 53.4%;
+  top: 76%;
+  bottom: 1.2%;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 46%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.lp-trail-base-sign__label {
+  display: inline-flex;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--lp-border);
+  border-radius: 0.7rem;
+  background: var(--lp-surface);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--lp-ink) 22%, transparent);
+  color: var(--lp-ink);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.lp-trail-base-sign__done {
+  color: color-mix(in srgb, var(--lp-green) 55%, var(--lp-ink));
+}
+
+.lp-trail-base-sign__add {
+  color: var(--lp-muted);
+}
+
+.lp-trail-base-sign:focus-visible .lp-trail-base-sign__label {
+  outline: 2px solid var(--lp-ink);
+  outline-offset: 2px;
+}
+
+/* First-camp reveal shows one thing at a time. */
+.lp-trail.is-first-camp-reveal .lp-trail-base-sign {
+  visibility: hidden;
 }
 
 .lp-trail-base-card__main {
