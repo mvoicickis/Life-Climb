@@ -59,6 +59,14 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "inside our Android app the first page keeps Start free" do
+    get "/?distribution=play", headers: { "User-Agent" => "#{ANDROID_PHONE} Hotwire Native Android;" }
+    assert_response :success
+    assert_select "#beta-signup-card", count: 0
+    assert_select ".lp-landing-hero__ctas a[href=?]", new_registration_path, text: "Start free"
+    assert_no_match(/is-android/, response.body)
+  end
+
   test "typing the address on an Android phone keeps the website" do
     get "/", headers: { "User-Agent" => ANDROID_PHONE }
     assert_response :success

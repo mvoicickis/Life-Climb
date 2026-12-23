@@ -1,4 +1,6 @@
 <%# Tiny early boot: set html.is-android before paint so CSS can hide hero CTAs (no flash). %>
+<%# Only where the beta card takes their place. Inside our app there is no card, so "Start free" must stay. %>
+<% return unless beta_card_visible? %>
 <%= javascript_tag(nonce: true) do %>
   if (/Android/i.test(navigator.userAgent || "")) document.documentElement.classList.add("is-android");
 <% end %>
