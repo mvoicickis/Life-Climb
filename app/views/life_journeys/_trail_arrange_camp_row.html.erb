@@ -1,0 +1,25 @@
+<%# One camp on the "Your camps" page. A tap opens the camp. locals: camp, place (:here, :next, :later), draggable %>
+<% camp = local_assigns.fetch(:camp) %>
+<% place = local_assigns.fetch(:place) %>
+<li class="lp-trail-arrange-row lp-pointer-reorder__row is-<%= place %>"
+    data-id="<%= camp.id %>"
+    data-camp-id="<%= camp.id %>"
+    data-stage="<%= camp.stage.to_i %>">
+  <button type="button"
+          class="lp-trail-arrange-row__open"
+          data-action="click->arrange-camps#openCamp"
+          data-camp-id="<%= camp.id %>">
+    <%= image_tag mountain_trail_tent_image_path(camp), class: "lp-trail-arrange-row__tent", width: 52, alt: "", decoding: "async" %>
+    <span class="lp-trail-arrange-row__copy">
+      <span class="lp-trail-arrange-row__title"><%= camp.title %></span>
+      <span class="lp-trail-arrange-row__place"><%= mountain_trail_arrange_place_label(camp, place) %></span>
+    </span>
+  </button>
+  <% if local_assigns.fetch(:draggable) %>
+    <button type="button"
+            class="lp-trail-arrange-row__handle lp-pointer-reorder__handle"
+            aria-label="<%= t('strategy.rpg.trail.arrange.drag') %>">
+      <%= raw('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="1.5"/><circle cx="15" cy="7" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="17" r="1.5"/><circle cx="15" cy="17" r="1.5"/></svg>') %>
+    </button>
+  <% end %>
+</li>

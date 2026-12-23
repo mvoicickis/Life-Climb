@@ -39,7 +39,7 @@ class CampArrangeAddTest < ApplicationSystemTestCase
     banner = find(".lp-trail__summit-banner", visible: :all)
     page.execute_script("arguments[0].click()", banner.native)
     assert_selector ".lp-trail__goal-menu:not([hidden])", wait: 3
-    click_button "Change camp order"
+    click_button "Your camps"
     assert_selector "#trail-arrange-camps:not([hidden])", wait: 5
     assert page.evaluate_script("document.body.classList.contains('is-arrange-open')")
   end
@@ -95,5 +95,40 @@ class CampArrangeAddTest < ApplicationSystemTestCase
     assert_no_selector ".lp-trail-plant.is-open", wait: 3
     assert_selector "#trail-arrange-camps:not([hidden])"
     assert_equal before, plan.reload.children.for_kind("project").count
+  end
+
+  test "a tap on a camp card opens that camp" do
+    user = setup_user_with_camps!(email: "camp-card-tap@example.com", camps: [ "First", "Second" ])
+    second = user.strategy_goals.for_kind("project").not_holding.find_by!(title: "Second")
+
+    sign_in_and_visit_mountain!(user)
+    open_arrange_overlay!
+    find("#trail-arrange-camps .lp-trail-arrange-row__open[data-camp-id='#{second.id}']").click
+
+    assert_selector ".lp-trail-sheet.is-open", wait: 5
+    assert_selector "#trail-sheet-camp-#{second.id}", visible: true, wait: 5
+    assert page.evaluate_script("document.getElementById('trail-arrange-camps').hidden")
+  end
+
+  test "dragging the last camp to the top saves the new order" do
+    user = setup_user_with_camps!(email: "camp-card-drag@example.com", camps: [ "One", "Two", "Three" ])
+    plan = user.strategy_goals.for_kind("plan").not_holding.first
+
+    sign_in_and_visit_mountain!(user)
+    open_arrange_overlay!
+    handles = all("#trail-arrange-camps .lp-pointer-reorder__handle", count: 3)
+    page.driver.browser.action
+        .move_to(handles.last.native)
+        .pointer_down(:left)
+        .pause(duration: 0.6)
+        .move_to(handles.first.native, 0, -10)
+        .move_to(handles.first.native, 0, -30)
+        .pointer_up(:left)
+        .perform
+
+    assert_selector "#trail-arrange-camps .lp-trail-arrange-row.is-here", text: "Three", wait: 8
+    camps = plan.reload.children.for_kind("project").not_holding.order(:position)
+    assert_equal %w[Three One Two], camps.map(&:title)
+    assert_equal [ 0, 1, 2 ], camps.map(&:stage)
   end
 end

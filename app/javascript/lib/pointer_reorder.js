@@ -100,15 +100,20 @@ export function createPointerReorder(options) {
   }
 
   function teardownDragDom(row, drag, keepInPlace = false) {
+    // Dropped where it started: back to the same spot, not to the end of the list.
+    if (!keepInPlace) {
+      if (drag.placeholder.parentElement) {
+        drag.placeholder.parentElement.insertBefore(row, drag.placeholder)
+      } else {
+        const home = drag.homeList || listRoots[0]
+        home.appendChild(row)
+      }
+    }
     drag.placeholder.remove()
     row.classList.remove(opts.draggingClass)
     row.style.width = ""
     row.style.left = ""
     row.style.top = ""
-    if (!keepInPlace) {
-      const home = drag.homeList || listRoots[0]
-      home.appendChild(row)
-    }
 
     try {
       drag.handle.releasePointerCapture(drag.pointerId)

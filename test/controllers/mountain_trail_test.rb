@@ -47,7 +47,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "#trail-map-camps .lp-trail-camp.is-current .lp-trail-camp__fire", minimum: 1
   end
 
-  test "single camp hides arrange entry and overlay" do
+  test "a single camp has the Camps map and its page with a next step" do
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
     assert_select "#trail-camp-#{@project.id}.is-map-tent .lp-trail-camp__tent"
@@ -56,8 +56,15 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "#trail-camp-#{@project.id} img.lp-trail-camp__fire", count: 0
     assert_includes response.body, "var(--lp-picker-blue)"
     assert_select ".lp-trail-arrange-entry", count: 0
-    assert_select ".lp-trail__goal-menu button[data-action*='openArrangeCamps']", count: 0
-    assert_select "#trail-arrange-camps", count: 0
+    assert_select ".lp-trail__goal-menu button[data-action*='openArrangeCamps']", text: /Your camps/
+    assert_select "button#trail-camps-sign[data-action*='openArrangeCamps']", text: /Camps/
+    assert_select "#trail-arrange-camps[hidden]" do
+      assert_select ".lp-trail-arrange-row", count: 1
+      assert_select ".lp-trail-arrange-row__place", text: /\AYou are here/
+      assert_select ".lp-pointer-reorder__handle", count: 0
+      assert_select ".lp-trail-arrange-next[data-action*='openPlantFromArrange']", text: /Plan your next camp/
+      assert_select ".lp-trail-arrange-add__btn", text: "+ Add a camp"
+    end
   end
 
   test "two camps show arrange entry and overlay shell outside trail" do
@@ -70,17 +77,18 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
     assert_select ".lp-trail-arrange-entry", count: 0
-    assert_select ".lp-trail__goal-menu button[data-action*='openArrangeCamps']", text: /Change camp order/i
+    assert_select ".lp-trail__goal-menu button[data-action*='openArrangeCamps']", text: /Your camps/
     assert_select "#trail-arrange-camps[data-controller*='arrange-camps']"
     assert_select "#trail-arrange-camps[hidden]"
     assert_select "#mountain-trail #trail-arrange-camps", count: 0
     assert_select "#strategy-world #trail-arrange-camps", count: 1
-    assert_select ".lp-trail-arrange-row__next", count: 0
-    assert_select ".lp-trail-arrange__hint", text: /Drag ⠿ to change the order/
-    assert_match(/On your Mountain/, response.body)
+    assert_select ".lp-trail-arrange__hint", text: /drag to change the order/
+    assert_select "#trail-arrange-camps .lp-pointer-reorder__handle", count: 2
+    assert_select ".lp-trail-arrange-next", count: 0
+    assert_select "#trail-arrange-camps[style*='mountain_trail_day'][style*='mountain_trail_night']"
   end
 
-  test "arrange overlay moves finished camps under Finished and renumbers steps" do
+  test "the camps page lists open camps in order and keeps finished camps in their own row" do
     stage0 = @project
     stage0.update_columns(stage: 0, position: 0)
     stage0.complete!
@@ -99,19 +107,15 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
 
-    assert_select "#trail-arrange-camps .lp-trail-arrange-finished__summary", text: /Finished \(1\)/
+    assert_select "#trail-arrange-camps .lp-trail-arrange-finished__summary", text: /1 camp finished/
     assert_select "#trail-arrange-camps .lp-trail-arrange-finished__title", text: stage0.title
-    assert_select "#trail-arrange-camps .lp-trail-arrange-group [data-camp-id=?]", stage0.id.to_s, count: 0
     assert_select "#trail-arrange-camps .lp-pointer-reorder__row[data-camp-id=?]", stage0.id.to_s, count: 0
 
-    assert_select "#trail-arrange-camps .lp-trail-arrange-group[data-stage='1'] .lp-trail-arrange-group__heading",
-                  text: /Step 1/
-    assert_select "#trail-arrange-camps .lp-trail-arrange-group[data-stage='1'] [data-camp-id=?]", stage1_a.id.to_s
-    assert_select "#trail-arrange-camps .lp-trail-arrange-group[data-stage='2'] .lp-trail-arrange-group__heading",
-                  text: /Step 2/
+    assert_select "#trail-arrange-camps .lp-trail-arrange-row.is-here[data-camp-id='#{stage1_a.id}'][data-stage='1']"
+    assert_select "#trail-arrange-camps .lp-trail-arrange-row.is-next[data-stage='2'] .lp-trail-arrange-row__place", text: "Next"
   end
 
-  test "five active terrace stages each show one Step heading in order" do
+  test "five open camps say where they come in the climb" do
     @project.update_columns(stage: 0, position: 0)
     4.times do |i|
       @plan.children.create!(
@@ -124,13 +128,9 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
 
-    assert_select "#trail-arrange-camps .lp-trail-arrange-group", count: 5
-    (0..4).each do |stage|
-      assert_select "#trail-arrange-camps .lp-trail-arrange-group[data-stage='#{stage}'] .lp-trail-arrange-group__heading",
-                    text: /Step #{stage + 1}/
-      assert_select "#trail-arrange-camps .lp-trail-arrange-group[data-stage='#{stage}'] .lp-trail-arrange-group__heading",
-                    count: 1
-    end
+    places = css_select("#trail-arrange-camps .lp-trail-arrange-row__place").map { |node| node.text.strip }
+    assert_match(/\AYou are here/, places.first)
+    assert_equal %w[Next Later Later Later], places.drop(1)
   end
 
   test "goal menu keeps delete and reset photo without edit change photo or mark reached" do
