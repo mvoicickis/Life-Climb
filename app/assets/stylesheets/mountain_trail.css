@@ -1541,6 +1541,8 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
   flex-direction: column;
   padding-top: var(--lp-safe-top);
   padding-bottom: 0;
+  /* Paper below the photo. The strip behind the status bar stays as it is. */
+  background: linear-gradient(transparent var(--lp-safe-top), var(--lp-paper) 0);
 }
 
 /* Pill inflates --lp-safe-top for the top buttons. Keep the photo on the real safe top. */
@@ -1601,18 +1603,18 @@ html.lp-low-power .lp-trail.is-v4 .lp-trail-camp.is-current .lp-trail-camp__fire
   display: contents;
 }
 
-/* Next-action chip sits after the photo in the trail scroll, above the nav. */
+/* Next-action card sits after the photo. On shorter phones it sticks above the nav, so the next step is never hidden. */
 .lp-trail.is-v4 .lp-trail__dock {
-  position: relative;
+  position: sticky;
   left: auto;
   right: auto;
   top: auto;
-  bottom: auto;
+  bottom: 0;
   transform: none;
   z-index: 6;
-  pointer-events: auto;
-  background: var(--lp-paper);
-  border-top: 1px solid var(--lp-border);
+  pointer-events: none;
+  /* The card floats: the photo shows around it, and the scroll paints the paper below the photo. */
+  background: transparent;
   /* Fills the space under the photo, so no green strip shows. */
   flex: 1 0 auto;
   /* Nav clearance lives on .lp-rpg.is-focus-phase — safe area only here. */

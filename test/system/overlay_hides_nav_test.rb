@@ -72,6 +72,8 @@ class OverlayHidesNavTest < ApplicationSystemTestCase
     assert_selector ".lp-dash-nav", wait: 8
     assert_selector ".lp-trail-base-sign", wait: 8
 
+    # The Next card floats over the photo on short screens, so bring the sign to the middle first.
+    scroll_to find(".lp-trail-base-sign"), align: :center
     find(".lp-trail-base-sign").click
     assert_selector ".lp-base-camp-intro:not([hidden])", wait: 8
     assert_selector ".lp-base-camp-intro .lp-cta", wait: 8
