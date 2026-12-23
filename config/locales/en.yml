@@ -2161,8 +2161,8 @@ en:
       show_it_off: "Show it off"
       longest: "Your longest climb yet!"
       share_text_climbing:
-        one: "I'm climbing %{count} day in a row 🏔️ %{url}"
-        other: "I'm climbing %{count} days in a row 🏔️ %{url}"
+        one: "I'm climbing %{count} day in a row 🏔️ One small win a day. What's your mountain? %{url}"
+        other: "I'm climbing %{count} days in a row 🏔️ One small win a day. What's your mountain? %{url}"
       share_text_goal_done:
         one: "I did %{count} day in a row 🏔️ %{url}"
         other: "I did %{count} days in a row 🏔️ %{url}"
