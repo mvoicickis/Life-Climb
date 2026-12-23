@@ -92,7 +92,7 @@ class StrategyTrailTest < ActiveSupport::TestCase
     @plan.children.for_kind("project").ordered.limit(2).each(&:complete!)
 
     trail = Strategy::Trail.for(plan: @plan.reload)
-    assert_operator trail.visible_nodes.size, :<=, 3
+    assert_operator trail.visible_nodes.size, :<=, 4
     assert_equal 3, trail.visible_nodes.size
     assert_includes trail.visible_nodes.map(&:state), :current
     assert_equal 5, trail.nodes.size
@@ -148,22 +148,22 @@ class StrategyTrailTest < ActiveSupport::TestCase
   end
 
   test "ensure_visible_id slides window to include newly planted camp" do
-    camps = 3.times.map do |i|
+    camps = 4.times.map do |i|
       @user.strategy_goals.create!(
         life_area: @area, life_journey: @journey, parent: @plan, horizon: "project",
         title: "Camp #{i}", position: i
       )
     end
-    fourth = @user.strategy_goals.create!(
+    fifth = @user.strategy_goals.create!(
       life_area: @area, life_journey: @journey, parent: @plan, horizon: "project",
-      title: "Camp 3", position: 3
+      title: "Camp 4", position: 4
     )
 
     default = Strategy::Trail.for(plan: @plan.reload)
     assert_equal camps.map(&:id), default.visible_nodes.map(&:id)
 
-    trail = Strategy::Trail.for(plan: @plan.reload, ensure_visible_id: fourth.id)
-    assert_equal [ camps[1].id, camps[2].id, fourth.id ], trail.visible_nodes.map(&:id)
+    trail = Strategy::Trail.for(plan: @plan.reload, ensure_visible_id: fifth.id)
+    assert_equal [ camps[1].id, camps[2].id, camps[3].id, fifth.id ], trail.visible_nodes.map(&:id)
   end
 
   test "arranged two steps trail order and map window advance on finish" do
@@ -186,11 +186,11 @@ class StrategyTrailTest < ActiveSupport::TestCase
 
     trail = Strategy::Trail.for(plan: @plan.reload)
     assert_equal titles, trail.nodes.map(&:title)
-    assert_equal %w[A B C], trail.visible_nodes.map(&:title)
+    assert_equal %w[A B C D], trail.visible_nodes.map(&:title)
 
     camps["A"].manually_complete!
     trail = Strategy::Trail.for(plan: @plan.reload)
-    assert_equal %w[B C D], trail.visible_nodes.map(&:title)
+    assert_equal %w[B C D E], trail.visible_nodes.map(&:title)
 
     camps["B"].manually_complete!
     trail = Strategy::Trail.for(plan: @plan.reload)
