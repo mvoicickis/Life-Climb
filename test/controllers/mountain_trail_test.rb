@@ -720,7 +720,58 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "#trail-battles-#{@project.id}[data-project-description=?]", "Daily strength work"
     assert_select "#trail-sheet-menu-#{@project.id} button[data-action*='trail-camp-sheet#editCampDescription']"
     assert_select "#trail-battles-#{@project.id} .lp-trail-battles__kind", count: 0
-    assert_select "#trail-battles-#{@project.id} dialog[data-trail-battles-target='descriptionDialog'] textarea"
+    assert_select "dialog#trail-camp-edit textarea[data-trail-camp-edit-target='description']", count: 1
+  end
+
+  test "edit camp is one page with the name, four tents and one save button" do
+    get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
+    assert_response :success
+    assert_select "dialog#trail-camp-edit", count: 1
+    assert_select "#trail-camp-edit input[data-trail-camp-edit-target='name'][maxlength='120']", count: 1
+    assert_equal StrategyGoal::PICKER_COLOR_KEYS,
+                 css_select("#trail-camp-edit input[name='camp_edit_tent']").map { |input| input["value"] }
+    assert_select "#trail-camp-edit button[type='submit']", text: "Save", count: 1
+    assert_select "#trail-sheet-title[data-action*='trail-camp-sheet#editCampFromTitle']"
+    assert_select "#trail-battles-#{@project.id}[data-project-tent='blue']"
+    assert_no_match(/translation[_ ]missing/i, css_select("#trail-camp-edit").to_s)
+    sounds = JSON.parse(css_select("meta[name='lp-sound-urls']").first["content"])
+    assert_match(%r{\A/assets/page_open-\w+\.mp3\z}, sounds["page_open"])
+  end
+
+  test "saving edit camp refreshes tents, next card and camps page without a reload" do
+    patch strategy_goal_path(@project), params: {
+      camp_edit: "1", title: "Run my first 5K", description: "Feel strong",
+      color_key: "purple", accent_hex: MountainTrailHelper::ACCENT_HEX["purple"]
+    }, as: :turbo_stream
+
+    assert_response :success
+    @project.reload
+    assert_equal "Run my first 5K", @project.title
+    assert_equal "Feel strong", @project.description
+    assert_equal "purple", @project.color_key
+    %w[trail-map-camps trail-dock trail-arrange-camps].each do |target|
+      assert_match(/<turbo-stream action="replace" target="#{target}"/, response.body)
+    end
+    assert_match(/<turbo-stream action="update" target="trail-sheet-menu-#{@project.id}"/, response.body)
+    assert_match(/<turbo-stream action="append" target="trail-camp-edit"/, response.body)
+    assert_includes response.body, 'data-trail-camp-edit-target="saved"'
+    assert_includes response.body, "camp_tent_purple"
+    assert_no_match(/data-rpg-refresh/, response.body)
+  end
+
+  test "saving edit camp without a new tent keeps the old colour" do
+    patch strategy_goal_path(@project), params: { camp_edit: "1", title: "New name", description: "" }, as: :turbo_stream
+
+    assert_response :success
+    assert_equal "teal", @project.reload.color_key
+    assert_equal "New name", @project.title
+  end
+
+  test "a camp can't be saved without a name" do
+    patch strategy_goal_path(@project), params: { camp_edit: "1", title: " " }, as: :turbo_stream
+
+    assert_response :see_other
+    assert_equal "Base camp", @project.reload.title
   end
 
   test "patching camp description persists on project row" do

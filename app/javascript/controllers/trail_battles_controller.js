@@ -10,12 +10,11 @@ import {
 } from "lib/battle_win_feedback"
 import { hasNoInternet, noInternetWinNote } from "lib/no_internet"
 import { RESTORE_EVENT } from "controllers/trail_camp_finish_controller"
-// Daily toggle + title parsing + camp rename + session win toasts inside trail battle sheet.
+// Daily toggle + title parsing + session win toasts inside trail battle sheet.
 export default class extends Controller {
   static targets = [
     "titleField", "repeatField", "dailyToggle", "quantityField", "quantityToggle",
-    "unitField", "unitMirrorField", "unitWrap", "renameDialog", "renameField",
-    "descriptionDialog", "descriptionField", "sessionToast", "addRow",
+    "unitField", "unitMirrorField", "unitWrap", "sessionToast", "addRow",
     "pickDaysDialog", "weekdaysRow", "pickDaysError",
     "composer", "composerTrigger", "composerForm", "composerAddBtn", "dailyHint",
     "winToast", "idleFinishForm", "idleFinishButton", "idleFinishNotice"
@@ -139,36 +138,6 @@ export default class extends Controller {
     this.addRowTarget.classList.toggle("is-qty-on", on)
   }
 
-  editCamp(event) {
-    event?.preventDefault()
-    event?.stopPropagation()
-    if (!this.hasRenameDialogTarget) return
-    if (this.hasRenameFieldTarget) {
-      this.renameFieldTarget.value = this.element.dataset.projectTitle || ""
-    }
-    this.renameDialogTarget.showModal?.() || (this.renameDialogTarget.open = true)
-  }
-
-  closeRename(event) {
-    event?.preventDefault()
-    this.renameDialogTarget?.close?.()
-  }
-
-  editCampDescription(event) {
-    event?.preventDefault()
-    event?.stopPropagation()
-    if (!this.hasDescriptionDialogTarget) return
-    if (this.hasDescriptionFieldTarget) {
-      this.descriptionFieldTarget.value = this.element.dataset.projectDescription || ""
-    }
-    this.descriptionDialogTarget.showModal?.() || (this.descriptionDialogTarget.open = true)
-  }
-
-  closeDescription(event) {
-    event?.preventDefault()
-    this.descriptionDialogTarget?.close?.()
-  }
-
   openPickDays(event) {
     event?.preventDefault()
     event?.stopPropagation()
@@ -262,64 +231,6 @@ export default class extends Controller {
     this.pickDaysErrorTarget.textContent = ""
     this.pickDaysErrorTarget.hidden = true
     this.pickDaysErrorTarget.setAttribute("hidden", "")
-  }
-
-  async saveCamp(event) {
-    event.preventDefault()
-    const url = this.element.dataset.updateUrl
-    const title = this.hasRenameFieldTarget ? this.renameFieldTarget.value.trim() : ""
-    if (!url || !title) return
-
-    const token = document.querySelector("meta[name='csrf-token']")?.content
-    const body = new URLSearchParams()
-    body.set("title", title)
-    body.set("authenticity_token", token || "")
-
-    const response = await fetch(url, {
-      method: "PATCH",
-      headers: {
-        Accept: "text/vnd.turbo-stream.html, text/html",
-        "X-CSRF-Token": token || ""
-      },
-      body,
-      credentials: "same-origin"
-    })
-
-    this.closeRename()
-    if (response.redirected) {
-      window.location.href = response.url
-      return
-    }
-    window.location.reload()
-  }
-
-  async saveCampDescription(event) {
-    event.preventDefault()
-    const url = this.element.dataset.updateUrl
-    if (!url) return
-
-    const description = this.hasDescriptionFieldTarget ? this.descriptionFieldTarget.value.trim() : ""
-    const token = document.querySelector("meta[name='csrf-token']")?.content
-    const body = new URLSearchParams()
-    body.set("description", description)
-    body.set("authenticity_token", token || "")
-
-    const response = await fetch(url, {
-      method: "PATCH",
-      headers: {
-        Accept: "text/vnd.turbo-stream.html, text/html",
-        "X-CSRF-Token": token || ""
-      },
-      body,
-      credentials: "same-origin"
-    })
-
-    this.closeDescription()
-    if (response.redirected) {
-      window.location.href = response.url
-      return
-    }
-    window.location.reload()
   }
 
   stashCampDelete() {

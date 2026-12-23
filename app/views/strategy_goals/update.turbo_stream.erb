@@ -22,6 +22,14 @@
             journey: @journey %>
     <% end %>
   <% end %>
+<% elsif @edited_camp.present? %>
+  <%= render "life_journeys/camp_arrangement_trail_streams" %>
+  <%= turbo_stream.update "trail-sheet-menu-#{@edited_camp.id}" do %>
+    <%= render "life_journeys/trail_camp_sheet_menu", project: @edited_camp %>
+  <% end %>
+  <%= turbo_stream.append "trail-camp-edit" do %>
+    <%= render "life_journeys/trail_camp_edit_saved", project: @edited_camp %>
+  <% end %>
 <% else %>
   <%= turbo_stream.append "strategy-world" do %>
     <meta data-rpg-refresh="1">

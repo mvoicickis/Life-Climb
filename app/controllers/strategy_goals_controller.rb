@@ -289,6 +289,7 @@ class StrategyGoalsController < ApplicationController
         end
       end
       prepare_world_for!(goal, focus_id: focus_id)
+      prepare_camp_edit_refresh!(goal) if params[:camp_edit].present?
       respond_to do |format|
         # Schedule toggles always reload Mountain so Practice Category state stays in sync.
         if schedule_only
@@ -327,6 +328,17 @@ class StrategyGoalsController < ApplicationController
   end
 
   private
+
+  # "Edit camp" on Mountain: refresh the tents, the Next card and "Your camps" without a reload.
+  def prepare_camp_edit_refresh!(goal)
+    return unless goal.project? && goal.parent&.plan?
+
+    journey = current_user.life_journeys.active.find_by(id: goal.life_journey_id) || @journey
+    return if journey.blank?
+
+    @edited_camp = goal
+    assign_camp_arrangement_trail_refresh!(plan: goal.parent, journey: journey)
+  end
 
   def after_destroy_path(area_id:, parent_id:, was_plan: false, was_project: false, next_plan_id: nil, next_focus_id: nil, plan_id: nil, goal_id: nil)
     journey = current_user.life_journeys.active.find_by(life_area_id: area_id) ||

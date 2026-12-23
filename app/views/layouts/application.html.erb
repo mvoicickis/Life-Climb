@@ -20,11 +20,11 @@
     <% end %>
     <%
       lp_sound_urls = {}
-      %w[win all_won streak_whoosh streak_tick cheer tap].each do |name|
+      %w[win all_won streak_whoosh streak_tick cheer tap page_open page_close key tent_pick].each do |name|
         file = Rails.root.join("app/assets/sounds/#{name}.mp3")
         next unless file.exist?
 
-        lp_sound_urls[name] = asset_path("sounds/#{name}.mp3")
+        lp_sound_urls[name] = asset_path("#{name}.mp3")
       end
     %>
     <meta name="lp-sound-urls" content="<%= lp_sound_urls.to_json %>">
