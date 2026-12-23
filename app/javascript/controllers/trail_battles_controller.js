@@ -649,7 +649,6 @@ export default class extends Controller {
       body.set("life_journey_id", String(this.lifeJourneyIdValue || ""))
       body.set("parent_id", String(this.parentIdValue || ""))
       body.set("horizon", "day")
-      body.set("scheduled_on", new Date().toISOString().slice(0, 10))
       body.set("repeat", "none")
       body.set("title", title)
       body.set("authenticity_token", token || "")

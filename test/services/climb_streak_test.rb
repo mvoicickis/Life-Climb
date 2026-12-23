@@ -28,6 +28,14 @@ class ClimbStreakTest < ActiveSupport::TestCase
     assert_not result.changed
   end
 
+  test "a win saved one day ahead keeps the streak" do
+    @user.update!(climb_streak_days: 4, climb_streak_on: Date.current + 1)
+    result = Climb::Streak.touch!(user: @user)
+    assert_equal 4, result.days
+    assert_not result.changed
+    assert_equal 4, @user.reload.climb_streak_days
+  end
+
   test "next-day touch increases streak" do
     @user.update!(climb_streak_days: 2, climb_streak_on: Date.current - 1)
     result = Climb::Streak.touch!(user: @user)
