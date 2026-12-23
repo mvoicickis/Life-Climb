@@ -112,6 +112,34 @@ class FirstTipControllerContractTest < ActiveSupport::TestCase
     assert_includes @source, "watchOverlaysWhileShowing"
   end
 
+  test "light follows a target that only moves" do
+    follow = @source[/followTarget\(\) \{[\s\S]*?\n  \}/m]
+    assert follow
+    assert_includes follow, "requestAnimationFrame"
+    assert_includes follow, "targetMoved()"
+    assert_includes follow, "this.reposition()"
+
+    bind = @source[/bindLayoutTracking\(\) \{[\s\S]*?\n  \}/m]
+    assert_includes bind, "this.followTarget()"
+
+    teardown = @source[/teardownLayoutTracking\(\) \{[\s\S]*?\n  \}/m]
+    assert_includes teardown, "cancelAnimationFrame(this.followRaf)"
+  end
+
+  test "habit tip waits while the battle box is open" do
+    idle = @source[/overlaysIdle\(\) \{[\s\S]*?\n  \}/m]
+    assert_includes idle, "battleBoxInUse()"
+
+    in_use = @source[/battleBoxInUse\(\) \{[\s\S]*?\n  \}/m]
+    assert in_use
+    assert_includes in_use, 'keyValue === "habit"'
+    assert_includes @source, ".lp-today-add-battle__row:not([hidden])"
+
+    box = Rails.root.join("app/views/dashboard/_dash_battlefield_add_battle.html.erb").read
+    assert_includes box, "lp-today-add-battle__row"
+    assert_includes box, '"hidden" unless composer_open'
+  end
+
   test "layer passes ack url data value" do
     assert_includes @layer, "data-first-tip-ack-url-value"
     assert_includes @layer, "first_tip_ack_path"
