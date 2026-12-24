@@ -8,13 +8,18 @@ import {
 } from "lib/battle_win_feedback"
 import { enqueueTodayWin, snapshotTodayWinForm } from "lib/today_win_queue"
 import { hasNoInternet, noInternetWinNote } from "lib/no_internet"
+import { fitNumber, readNumber, stayAboveKeyboard } from "lib/ask_number"
 
 // Intercepts checkbox complete for quantified battles, asks for an amount, then submits.
 export default class extends Controller {
-  static targets = ["form", "dialog", "amount"]
+  static targets = ["form", "dialog", "amount", "error"]
 
   connect() {
     this.readyToSubmit = false
+  }
+
+  disconnect() {
+    this.closed()
   }
 
   intercept(event) {
@@ -40,9 +45,12 @@ export default class extends Controller {
 
     if (!this.hasDialogTarget) return
 
+    this.showError(false)
     this.dialogTarget.showModal()
+    this._stopFollowing = stayAboveKeyboard(this.dialogTarget)
     if (this.hasAmountTarget) {
       this.amountTarget.value = ""
+      this.fit()
       this.amountTarget.focus()
     }
   }
@@ -51,10 +59,10 @@ export default class extends Controller {
     event.preventDefault()
     if (!this.hasAmountTarget || !this.hasFormTarget) return
 
-    const raw = this.amountTarget.value.trim()
-    const amount = Number(raw)
-    if (!raw || !Number.isFinite(amount) || amount <= 0) {
-      this.amountTarget.reportValidity()
+    const amount = readNumber(this.amountTarget.value)
+    if (!amount) {
+      this.showError(true)
+      this.amountTarget.focus()
       return
     }
 
@@ -81,6 +89,26 @@ export default class extends Controller {
     } else {
       submitAfterClose()
     }
+  }
+
+  typed() {
+    this.showError(false)
+    this.fit()
+  }
+
+  // Only the big number grows. Older windows on Today have a normal field.
+  fit() {
+    if (this.amountTarget.classList.contains("lp-ask-number__amount")) fitNumber(this.amountTarget)
+  }
+
+  showError(on) {
+    if (this.hasErrorTarget) this.errorTarget.hidden = !on
+    else if (on) this.amountTarget.reportValidity()
+  }
+
+  closed() {
+    this._stopFollowing?.()
+    this._stopFollowing = null
   }
 
   close(event) {

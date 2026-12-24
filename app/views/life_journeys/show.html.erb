@@ -137,6 +137,7 @@
   <% if plan.present? %>
     <%= render "life_journeys/trail_camp_edit", journey: @journey %>
     <%= render "life_journeys/trail_battle_add", journey: @journey %>
+    <%= render "life_journeys/trail_battle_number", journey: @journey %>
   <% end %>
 
   <%= render "shared/climb_reward", reward: climb_reward if climb_reward.present? %>

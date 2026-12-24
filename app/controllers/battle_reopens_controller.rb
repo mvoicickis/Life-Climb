@@ -14,9 +14,12 @@ class BattleReopensController < ApplicationController
 
     unless battle.parent&.completed?
       ActiveRecord::Base.transaction do
+        todo = won_todo_for(battle)
         battle.reopen!
-        todo = current_user.daily_todos.find_by(strategy_goal_id: battle.id)
-        todo&.update!(completed_at: nil)
+        if todo
+          Strategy::Quantity::Unlog.call(daily_todo: todo) unless battle.practice_tasks.any?
+          todo.update!(completed_at: nil)
+        end
         Strategy::SyncCompletion.resync!(node: battle.parent) if battle.parent
       end
     end
@@ -27,6 +30,13 @@ class BattleReopensController < ApplicationController
   end
 
   private
+
+  # A battle that comes back has one row for each day. Undo is for today, the older wins stay won.
+  def won_todo_for(battle)
+    todos = current_user.daily_todos.where(strategy_goal_id: battle.id).where.not(completed_at: nil)
+    todos = todos.for_day if battle.repeat_recurring?
+    todos.order(scheduled_on: :desc, id: :desc).first
+  end
 
   def respond_to_reopen(journey, battle)
     assign_mountain_sheet_for!(battle)

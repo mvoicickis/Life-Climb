@@ -3,6 +3,8 @@
 # Mountain V4: log a quantity toward a quantified camp or day, optionally winning a battle.
 class StrategyQuantityLogsController < ApplicationController
   include MountainSheetRefresh
+  include PushOfferEndpoint
+  include CampSheetWin
   include TrailMountainSummitSwap
 
   def create
@@ -27,23 +29,41 @@ class StrategyQuantityLogsController < ApplicationController
     plan = project.parent if project.parent&.plan?
     capture_trail_summit_was_summit!(plan)
 
-    Strategy::Quantity::Log.call(
-      project: project,
-      amount: amount,
-      user: current_user,
-      source_day: battle
-    )
+    first_win = battle.present? && !current_user.battle_won_once?
+    todo = todo_for(battle)
+    # A second tap on a slow phone: the battle is won already, so the number is not added twice.
+    already_won = todo ? todo.completed? : battle&.completed?
+    awarded = 0
+    unless already_won
+      Strategy::Quantity::Log.call(
+        project: project,
+        amount: amount,
+        user: current_user,
+        source_day: battle,
+        daily_todo: todo
+      )
+      awarded = finish_logged_battle!(battle, journey, todo)
+    end
 
-    awarded = finish_logged_battle!(battle, journey)
-    @awarded = awarded
-    assign_mountain_sheet_for!(battle.presence || project)
+    if battle
+      assign_camp_sheet_win!(
+        battle,
+        journey: journey, awarded: awarded, first_win: first_win && awarded.positive?,
+        win_number: current_user.daily_todos.where.not(completed_at: nil).count
+      )
+    else
+      assign_mountain_sheet_for!(project)
+    end
     prepare_trail_mountain_summit_swap!(plan: @plan, journey: @journey, goal: @goal) if @plan.present?
 
     camp = @project
     plan = @plan
     goal = @goal
     respond_to do |format|
-      format.turbo_stream { render :create, status: :ok }
+      format.turbo_stream do
+        discard_win_flash!
+        render :create, status: :ok
+      end
       format.html do
         redirect_to life_journey_path(
                       journey,
@@ -71,12 +91,17 @@ class StrategyQuantityLogsController < ApplicationController
     false
   end
 
-  def finish_logged_battle!(battle, journey)
-    return 0 if battle.blank?
-    return 0 if battle.completed? && !battle.repeat_recurring?
+  # Today's row of the battle. The number is tied to it, so Undo can take it back.
+  def todo_for(battle)
+    return if battle.blank?
 
     Strategy::CascadeToDaily.call(user: current_user, life_area: battle.life_area) if battle.life_area
-    todo = current_user.daily_todos.for_day.find_by(strategy_goal_id: battle.id)
+    current_user.daily_todos.for_day.find_by(strategy_goal_id: battle.id)
+  end
+
+  def finish_logged_battle!(battle, journey, todo)
+    return 0 if battle.blank?
+
     if todo && !todo.completed?
       result = Battles::CompleteTodo.call(
         todo: todo,
@@ -94,8 +119,6 @@ class StrategyQuantityLogsController < ApplicationController
       Strategy::CascadeToDaily.call(user: current_user, life_area: battle.life_area) if battle.life_area
       return 0
     end
-
-    return 0 if battle.completed?
 
     already_paid = Battles::WinAlreadyPaid.for_battle?(battle, todo: todo)
     amount_lp = GameRules::BATTLE_TODO_LP

@@ -47,6 +47,8 @@ class DailyTodoQuantityCompleteTest < ActionDispatch::IntegrationTest
 
     assert_select ".lp-today-v2-row[data-todo-id=?][data-controller*='quantity-complete']", @todo.id.to_s
     assert_select ".lp-today-v2-row[data-todo-id=?] dialog.lp-quantity-complete", @todo.id.to_s
+    assert_select "#qty-complete-#{@todo.id} .lp-ask-number__question", text: "How many pages today?"
+    assert_select "#qty-complete-#{@todo.id} button[type=submit]", text: "Win this battle", count: 1
     assert_select ".lp-today-v2-row[data-todo-id=?] form[data-action*='quantity-complete#intercept']",
                   @todo.id.to_s
     assert_select ".lp-today-v2-row[data-todo-id=?][data-controller*='quantity-complete']", plain_todo.id.to_s, count: 0

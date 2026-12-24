@@ -1,2 +1,16 @@
 <%= render "life_journeys/mountain_battle_streams" %>
+<% if @project.present? %>
+  <% days = @project.children.select { |child| child.day? && !child.holding? } %>
+  <% mountain_trail_preload_done_today!(current_user, days) %>
+  <%# The battle is open again, so the "Won" bar must count one less. %>
+  <%= turbo_stream.replace "trail-battles-done-slot-#{@project.id}" do %>
+    <%= render "life_journeys/trail_camp_done_section",
+          project: @project,
+          won_battles: days.select { |day| mountain_trail_done_today?(day) },
+          area: @project.life_area,
+          goal: @goal,
+          plan: @plan,
+          reveal: true %>
+  <% end %>
+<% end %>
 <%= render "life_journeys/trail_mountain_state_streams" if @trail_summit_state_flipped %>

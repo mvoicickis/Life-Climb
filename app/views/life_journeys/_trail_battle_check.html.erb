@@ -10,9 +10,6 @@
           data-battle-id="<%= battle.id %>"
           data-project-title="<%= battle.title %>"
           data-unit="<%= qty_project.unit %>"
-          data-quantity-kind="<%= qty_project.try(:quantity_kind).presence || 'up' %>"
-          data-range-min="<%= qty_project.try(:range_min) %>"
-          data-range-max="<%= qty_project.try(:range_max) %>"
           data-last-log="<%= mountain_trail_last_log_amount(qty_project) %>"
           aria-label="<%= t('strategy.rpg.trail.win_battle') %>">
     <span class="lp-trail-battles__box" aria-hidden="true"></span>

@@ -1,0 +1,48 @@
+<%# "How many pages today?", one window for every counted battle on the Mountain. locals: journey %>
+<dialog id="trail-battle-number"
+        class="lp-ask-number"
+        aria-labelledby="trail-battle-number-question"
+        data-trail-ignore
+        data-controller="trail-battle-number"
+        data-trail-battle-number-question-value="<%= t('strategy.quantity.ask.question') %>"
+        data-trail-battle-number-question-bare-value="<%= t('strategy.quantity.ask.question_bare') %>"
+        data-trail-battle-number-last-value="<%= t('strategy.quantity.ask.last') %>"
+        data-trail-battle-number-win-value="<%= t('strategy.quantity.ask.win') %>"
+        data-trail-battle-number-save-value="<%= t('strategy.rpg.save') %>"
+        data-trail-battle-number-need-number-value="<%= t('strategy.quantity.ask.need_number') %>"
+        data-trail-battle-number-not-saved-value="<%= t('strategy.quantity.ask.not_saved') %>"
+        data-action="cancel->trail-battle-number#close close->trail-battle-number#closed click->trail-battle-number#closeOutside keydown->trail-battle-number#keepKeys">
+  <form class="lp-ask-number__panel"
+        action="<%= strategy_quantity_logs_path %>"
+        method="post"
+        novalidate
+        data-action="submit->trail-battle-number#save">
+    <input type="hidden" name="project_id" value="" data-trail-battle-number-target="projectId">
+    <input type="hidden" name="battle_id" value="" data-trail-battle-number-target="battleId">
+    <input type="hidden" name="life_journey_id" value="<%= local_assigns.fetch(:journey).id %>">
+
+    <button type="button"
+            class="lp-ask-number__close"
+            data-action="trail-battle-number#close"
+            aria-label="<%= t('strategy.sheet.close') %>"><span aria-hidden="true">×</span></button>
+    <p class="lp-ask-number__battle" data-trail-battle-number-target="title"></p>
+    <h2 class="lp-ask-number__question" id="trail-battle-number-question" data-trail-battle-number-target="question"></h2>
+    <label class="lp-ask-number__field">
+      <input type="text"
+             name="amount"
+             class="lp-ask-number__amount"
+             inputmode="decimal"
+             maxlength="9"
+             placeholder="0"
+             autocomplete="off"
+             enterkeyhint="done"
+             aria-labelledby="trail-battle-number-question"
+             data-trail-battle-number-target="amount"
+             data-action="input->trail-battle-number#typed">
+      <span class="lp-ask-number__unit" data-trail-battle-number-target="unit"></span>
+    </label>
+    <p class="lp-ask-number__last" hidden data-trail-battle-number-target="last"></p>
+    <p class="lp-ask-number__error" role="alert" hidden data-trail-battle-number-target="error"></p>
+    <button type="submit" class="lp-ask-number__win" data-trail-battle-number-target="save"><%= t("strategy.quantity.ask.win") %></button>
+  </form>
+</dialog>

@@ -1,9 +1,6 @@
-<%= render "life_journeys/mountain_battle_streams" %>
-<%= render "life_journeys/trail_mountain_state_streams" if @trail_summit_state_flipped %>
-<% if @awarded.to_i.positive? && @battle %>
-  <%= turbo_stream.update "trail-toast-host" do %>
-    <%= render "life_journeys/trail_toast",
-          title: t("strategy.rpg.trail.quick_win_toast", title: @battle.title),
-          restore: false %>
-  <% end %>
+<% if @quiet_win && @project.present? %>
+  <%= render template: "battle_wins/create" %>
+<% else %>
+  <%= render "life_journeys/mountain_battle_streams" %>
 <% end %>
+<%= render "life_journeys/trail_mountain_state_streams" if @trail_summit_state_flipped %>

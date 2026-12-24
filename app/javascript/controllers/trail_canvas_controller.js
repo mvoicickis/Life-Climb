@@ -20,14 +20,6 @@ export default class extends Controller {
     "newTerraceStage",
     "plantError",
     "peakMenu",
-    "logSheet",
-    "logProjectId",
-    "logBattleId",
-    "logTitle",
-    "logPrompt",
-    "logAmount",
-    "logQuick",
-    "logVerdict",
     "accentHex",
     "campMode",
     "peakTitle",
@@ -45,7 +37,6 @@ export default class extends Controller {
     goalUpdateUrl: String,
     csrf: String,
     curve: { type: Array, default: [] },
-    quantityLogUrl: String,
     atMaxTemplate: { type: String, default: "%{count} of %{max} letters used" },
     plantFailed: String,
     plantNeedName: String
@@ -473,194 +464,13 @@ export default class extends Controller {
     }
   }
 
+  // The number window is one for the whole Mountain (trail-battle-number).
   openLog(event) {
     event.preventDefault()
     event.stopPropagation()
-    const btn = event.currentTarget
-    if (!this.hasLogSheetTarget) return
-    if (this.hasLogProjectIdTarget) this.logProjectIdTarget.value = btn.dataset.projectId || ""
-    if (this.hasLogBattleIdTarget) this.logBattleIdTarget.value = btn.dataset.battleId || ""
-    if (this.hasLogTitleTarget) {
-      this.logTitleTarget.textContent =
-        btn.dataset.projectTitle || this.logSheetTarget.dataset.logTitleFallback || ""
-    }
-    if (this.hasLogPromptTarget) {
-      const unit = btn.dataset.unit || ""
-      const kind = btn.dataset.quantityKind || "up"
-      const min = Number.parseFloat(btn.dataset.rangeMin)
-      const max = Number.parseFloat(btn.dataset.rangeMax)
-      let prompt
-      if (kind === "range" && Number.isFinite(min) && Number.isFinite(max)) {
-        const template = unit
-          ? this.logSheetTarget.dataset.logPromptHealthyRangeWithUnit
-          : this.logSheetTarget.dataset.logPromptHealthyRange
-        prompt = this.interpolateLogCopy(template, { min, max, unit })
-      } else if (kind === "down") {
-        const template = unit
-          ? this.logSheetTarget.dataset.logPromptDown
-          : this.logSheetTarget.dataset.logPromptDownBare
-        prompt = this.interpolateLogCopy(template, { unit })
-      } else {
-        const template = unit
-          ? this.logSheetTarget.dataset.logPromptUp
-          : this.logSheetTarget.dataset.logPromptGeneric
-        prompt = this.interpolateLogCopy(template, { unit })
-      }
-      this.logPromptTarget.textContent = prompt
-      this.logPromptTarget.dataset.kind = kind
-      this.logPromptTarget.dataset.rangeMin = btn.dataset.rangeMin || ""
-      this.logPromptTarget.dataset.rangeMax = btn.dataset.rangeMax || ""
-    }
-    if (this.hasLogAmountTarget) {
-      this.logAmountTarget.value = "1"
-      this.logAmountTarget.readOnly = true
-    }
-    this._logContext = {
-      kind: btn.dataset.quantityKind || "up",
-      rangeMin: Number.parseFloat(btn.dataset.rangeMin),
-      rangeMax: Number.parseFloat(btn.dataset.rangeMax),
-      lastLog: Number.parseFloat(btn.dataset.lastLog)
-    }
-    this.updateLogVerdict()
-    this.logSheetTarget.hidden = false
-    this.logSheetTarget.setAttribute("aria-hidden", "false")
-    this.logSheetTarget.classList.add("is-open")
-  }
-
-  armLogAmount(event) {
-    const field = event.currentTarget
-    if (!field || !field.readOnly) return
-    field.readOnly = false
-    field.focus()
-    field.select?.()
-  }
-
-  closeLog(event) {
-    event?.preventDefault()
-    event?.stopPropagation()
-    if (!this.hasLogSheetTarget) return
-    this.logSheetTarget.hidden = true
-    this.logSheetTarget.setAttribute("aria-hidden", "true")
-    this.logSheetTarget.classList.remove("is-open")
-    if (this.hasLogAmountTarget) this.logAmountTarget.readOnly = true
-  }
-
-  logMinus(event) {
-    event.preventDefault()
-    if (!this.hasLogAmountTarget) return
-    const n = Number.parseFloat(this.logAmountTarget.value) || 0
-    this.logAmountTarget.value = String(Math.max(0.01, Math.round((n - 1) * 100) / 100))
-    this.updateLogVerdict()
-  }
-
-  logPlus(event) {
-    event.preventDefault()
-    if (!this.hasLogAmountTarget) return
-    const n = Number.parseFloat(this.logAmountTarget.value) || 0
-    this.logAmountTarget.value = String(Math.round((n + 1) * 100) / 100)
-    this.updateLogVerdict()
-  }
-
-  logQuick(event) {
-    event.preventDefault()
-    if (!this.hasLogAmountTarget) return
-    const amount = event.currentTarget?.dataset?.amount
-    if (amount) this.logAmountTarget.value = amount
-    this.updateLogVerdict()
-  }
-
-  logAmountInput() {
-    this.updateLogVerdict()
-  }
-
-  updateLogVerdict() {
-    if (!this.hasLogVerdictTarget || !this.hasLogAmountTarget || !this._logContext) return
-
-    const val = Number.parseFloat(this.logAmountTarget.value)
-    if (!Number.isFinite(val)) {
-      this.logVerdictTarget.hidden = true
-      return
-    }
-
-    const { kind, rangeMin, rangeMax, lastLog } = this._logContext
-    let text
-
-    if (kind === "range" && Number.isFinite(rangeMin) && Number.isFinite(rangeMax)) {
-      if (val < rangeMin) {
-        text = this.verdictTemplate("below")
-      } else if (val > rangeMax) {
-        text = this.verdictTemplate("above")
-      } else {
-        text = this.verdictTemplate("in_range")
-      }
-    } else if (!Number.isFinite(lastLog)) {
-      text = this.verdictTemplate("first")
-    } else if (val === lastLog) {
-      text = this.verdictTemplate("same", { prev: lastLog })
-    } else {
-      text = this.verdictTemplate(val > lastLog ? "up_from" : "down_from", { prev: lastLog })
-    }
-
-    this.logVerdictTarget.textContent = text
-    this.logVerdictTarget.hidden = false
-  }
-
-  verdictTemplate(key, vars = {}) {
-    if (!this.hasLogSheetTarget) return ""
-    const map = {
-      first: "logVerdictFirst",
-      in_range: "logVerdictInRange",
-      below: "logVerdictBelow",
-      above: "logVerdictAbove",
-      same: "logVerdictSame",
-      up_from: "logVerdictUpFrom",
-      down_from: "logVerdictDownFrom"
-    }
-    const raw = this.logSheetTarget.dataset[map[key]] || ""
-    return this.interpolateLogCopy(raw, vars)
-  }
-
-  interpolateLogCopy(template, vars = {}) {
-    if (!template) return ""
-    return template.replace(/%\{(\w+)\}/g, (_, key) => String(vars[key] ?? ""))
-  }
-
-  async submitLog(event) {
-    event.preventDefault()
-    event.stopPropagation()
-    const form = event.currentTarget
-    const url = this.quantityLogUrlValue || form.action
-    if (!url) return
-    const body = new FormData(form)
-    const token = this.csrfToken()
-    if (token) body.set("authenticity_token", token)
-
-    try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          Accept: "text/vnd.turbo-stream.html, text/html",
-          "X-CSRF-Token": token,
-          "X-Requested-With": "XMLHttpRequest"
-        },
-        body,
-        credentials: "same-origin"
-      })
-      const kind = response.headers.get("content-type") || ""
-      if (kind.includes("turbo-stream")) {
-        const html = await response.text()
-        this.closeLog()
-        window.Turbo.renderStreamMessage(html)
-        return
-      }
-      if (response.redirected) {
-        window.location.href = response.url
-        return
-      }
-      window.location.reload()
-    } catch (_error) {
-      window.location.reload()
-    }
+    const page = document.getElementById("trail-battle-number")
+    const controller = page && this.application.getControllerForElementAndIdentifier(page, "trail-battle-number")
+    controller?.open(event.currentTarget.dataset)
   }
 
   async patchGoal(fields) {
@@ -807,7 +617,6 @@ export default class extends Controller {
       target.closest(".lp-trail__peak") ||
       target.closest(".lp-trail__summit") ||
       target.closest(".lp-trail-placing") ||
-      target.closest(".lp-trail-log") ||
       target.closest("[data-trail-ignore]")
     )
   }

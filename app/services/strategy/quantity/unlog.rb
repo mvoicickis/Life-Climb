@@ -19,7 +19,7 @@ module Strategy
             StrategyQuantityLog.find_by(practice_task_id: @practice_task.id)
           elsif @daily_todo.present?
             # Plain day battles only — ignore objective-scoped rows tied to the same todo.
-            StrategyQuantityLog.where(daily_todo_id: @daily_todo.id, practice_task_id: nil).first
+            StrategyQuantityLog.where(daily_todo_id: @daily_todo.id, practice_task_id: nil).first || untied_entry
           end
         return if entry.blank?
 
@@ -45,6 +45,18 @@ module Strategy
           end
         end
         true
+      end
+
+      private
+
+      # Numbers typed on the Mountain before 24 Dec 2026 know their battle and day, but not the row on Today.
+      def untied_entry
+        return if @daily_todo.strategy_goal_id.blank?
+
+        StrategyQuantityLog
+          .where(source_day_id: @daily_todo.strategy_goal_id, logged_on: @daily_todo.scheduled_on)
+          .where(daily_todo_id: nil, practice_task_id: nil)
+          .order(:id).last
       end
     end
   end

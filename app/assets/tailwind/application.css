@@ -25478,6 +25478,203 @@ a.lp-rpg-add.is-guide-entry.is-path {
   gap: 0.65rem;
   align-items: stretch;
 }
+/* "How many pages today?": one question at the bottom, everything else dark and blurred.
+   Today's window also has the older sheet classes, so ours are written twice to win from them. */
+.lp-ask-number.lp-ask-number {
+  width: 100%;
+  max-width: 30rem;
+  max-height: none;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lp-ask-ink);
+  overflow: visible;
+  --lp-ask-ink: #0f172a;
+  --lp-ask-muted: #475569;
+}
+
+.lp-ask-number.lp-ask-number::backdrop {
+  background: rgba(15, 23, 42, 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.lp-ask-number .lp-ask-number__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-height: none;
+  margin-bottom: var(--lp-keyboard, 0px);
+  padding: 1.75rem 1.25rem calc(1.25rem + var(--lp-safe-bottom, 0px));
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: #fff;
+  box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.3);
+  font-family: var(--lp-font-ui, "Nunito", system-ui, sans-serif);
+  text-align: center;
+  overflow: visible;
+}
+
+.lp-ask-number[open]:not(.lp-strategy-sheet) .lp-ask-number__panel {
+  animation: lp-ask-number-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-ask-number.is-closing .lp-ask-number__panel {
+  animation: lp-ask-number-out 0.22s ease-in forwards;
+}
+
+@keyframes lp-ask-number-in {
+  from { transform: translateY(100%); }
+}
+
+@keyframes lp-ask-number-out {
+  to { transform: translateY(100%); }
+}
+
+.lp-ask-number__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lp-ask-muted);
+  font: inherit;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lp-ask-number__battle {
+  max-width: calc(100% - 4rem);
+  margin: 0;
+  color: var(--lp-ask-muted);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lp-ask-number__question {
+  margin: 0.25rem 0 0;
+  color: var(--lp-ask-ink);
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.lp-ask-number__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  margin: 1rem 0 0;
+  cursor: text;
+}
+
+.lp-ask-number .lp-ask-number__amount {
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 70vw;
+  height: auto;
+  min-height: 4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 4px solid var(--lp-ask-ink);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--lp-ask-ink);
+  caret-color: var(--lp-ask-ink);
+  color-scheme: light;
+  font-family: inherit;
+  font-size: 3.25rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  outline: none;
+}
+
+.lp-ask-number .lp-ask-number__amount::placeholder {
+  color: #cbd5e1;
+  opacity: 1;
+}
+
+.lp-ask-number__unit {
+  min-width: 0;
+  color: var(--lp-ask-ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.lp-ask-number__last,
+.lp-ask-number__error {
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.lp-ask-number__last {
+  color: var(--lp-ask-muted);
+}
+
+.lp-ask-number__error {
+  color: var(--lp-ask-ink);
+  font-weight: 800;
+}
+
+.lp-ask-number__win {
+  width: 100%;
+  min-height: 3.375rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #57d35b;
+  color: var(--lp-ask-ink);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.lp-ask-number__win:active,
+.lp-ask-number__win.is-saving {
+  transform: scale(0.97);
+}
+
+.lp-ask-number__win.is-saving {
+  opacity: 0.7;
+}
+
+.lp-ask-number__close:focus-visible,
+.lp-ask-number__win:focus-visible {
+  outline: 3px solid rgba(15, 23, 42, 0.4);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-ask-number[open] .lp-ask-number__panel,
+  .lp-ask-number.is-closing .lp-ask-number__panel {
+    animation: none;
+  }
+}
+
 .lp-rpg-float-create__field {
   display: grid;
   gap: 0.35rem;

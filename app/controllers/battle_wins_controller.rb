@@ -4,6 +4,8 @@
 class BattleWinsController < ApplicationController
   include MountainSheetRefresh
   include PushOfferEndpoint
+  include CampSheetWin
+
   def create
     battle = current_user.strategy_goals.battles.find(params[:id])
     journey = battle.life_journey || current_user.primary_focused_journey
@@ -56,33 +58,20 @@ class BattleWinsController < ApplicationController
   private
 
   def respond_to_quick_win(journey, battle, awarded:, quiet_win: false)
-    assign_mountain_sheet_for!(battle)
-    @journey = journey || @journey
-    @awarded = awarded
-    @battle = battle.reload
-    @quiet_win = quiet_win
-    if @quiet_win && @project.present?
-      days = @project.children.select { |child| child.day? && !child.holding? }
-      @won_battles = days.select { |day| helpers.mountain_trail_done_today?(day) }
-                           .sort_by { |d| [ d.scheduled_on || Date.new(9999), d.position.to_i, d.id ] }
-      open_remaining = days.count do |day|
-        helpers.mountain_trail_camp_due?(day) && !helpers.mountain_trail_done_today?(day)
-      end
-      won_today_count = days.count { |day| helpers.mountain_trail_won_today?(day) }
-      @replace_camp_battles = open_remaining.zero? && won_today_count.positive?
-      @show_finish_camp_card = helpers.mountain_trail_finish_camp_card?(@project)
-      @camp_push_offer_eligible =
-        @first_win_celebration &&
-        push_offer_eligible_for_win(win_number: @win_number.to_i)
+    if quiet_win
+      assign_camp_sheet_win!(
+        battle,
+        journey: journey, awarded: awarded, win_number: @win_number.to_i, first_win: @first_win_celebration
+      )
+    else
+      assign_mountain_sheet_for!(battle)
+      @journey = journey || @journey
+      @awarded = awarded
+      @battle = battle.reload
     end
     respond_to do |format|
       format.turbo_stream do
-        flash.discard(:ap_gained)
-        flash.discard(:battle_celebrate)
-        flash.discard(:climb_boss)
-        flash.discard(:climb_reward)
-        flash.discard(:win_number)
-        flash.discard(:push_offer_eligible)
+        discard_win_flash!
         render :create, status: :ok
       end
       format.html do

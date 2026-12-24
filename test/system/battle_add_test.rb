@@ -57,6 +57,26 @@ class BattleAddTest < ApplicationSystemTestCase
                  [ battle.repeat, battle.quantity_kind, battle.unit, battle.target_amount.to_i, battle.quantity_goal ]
   end
 
+  test "win a counted battle by typing the number, and it stays in the won bar" do
+    plan = @camp.parent
+    battle = @camp.children.create!(
+      user: @user, life_area: @camp.life_area, life_journey: @camp.life_journey, horizon: "day", title: "Read",
+      scheduled_on: Date.current, position: 0, repeat: "daily", quantity_kind: "up", unit: "pages"
+    )
+    visit life_journey_path(@user.primary_focused_journey, goal_id: plan.root_goal.id, plan_id: plan.id, open_camp: @camp.id)
+    assert_selector ".lp-trail-sheet.is-open #trail-battle-#{battle.id}", wait: 10
+
+    find("#trail-battle-#{battle.id} .lp-trail-battles__tick").click
+    assert_selector "dialog#trail-battle-number[open]", text: "How many pages today?", wait: 5
+    assert_equal "amount", page.evaluate_script("document.activeElement.name")
+    find("#trail-battle-number .lp-ask-number__amount").set("20")
+    click_button "Win this battle"
+
+    assert_no_selector "dialog#trail-battle-number[open]", wait: 8
+    assert_selector "#trail-battles-won-strip-#{@camp.id}", wait: 8
+    assert_equal 20, battle.reload.current_amount.to_i
+  end
+
   test "back closes the page and leaves the camp open" do
     open_add_page!
     page.go_back

@@ -169,7 +169,7 @@ class MountainTrailSystemTest < ApplicationSystemTestCase
     assert_selector "#trail-battle-#{@battle.id}.is-won", visible: :all, wait: 5
     assert_selector ".lp-trail-sheet.is-open", visible: :all
     assert_selector "#trail-battle-#{@battle.id}", text: /Pitch the tent/, visible: :all
-    assert_no_selector ".lp-trail-log.is-open", visible: :all
+    assert_no_selector "dialog#trail-battle-number[open]", visible: :all
   end
 
   test "winning a daily camp battle shows done row without full page navigation" do

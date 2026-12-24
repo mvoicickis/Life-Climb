@@ -64,9 +64,12 @@ class MountainTrailCampSheetStylesTest < ActiveSupport::TestCase
     )
   end
 
-  test "a lower number than last time is never shown in red" do
-    assert_match(/\.lp-trail-log__verdict \{ color: #5a635b; \}/, @css)
-    refute_match(/lp-trail-log__verdict\[data-tone/, @css)
+  test "the number window has one green button and never red" do
+    window = @app_css[/\/\* "How many pages today\?"[\s\S]*?(?=\.lp-rpg-float-create__field)/]
+    assert window, "expected the number window block"
+    assert_match(/margin-bottom: var\(--lp-keyboard, 0px\)/, window)
+    refute_match(/#dc2626|\bred\b/, window)
+    refute_match(/lp-trail-log/, @css)
   end
 
   test "no media query narrows camp sheet panel below full width" do
