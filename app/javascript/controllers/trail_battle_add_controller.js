@@ -10,11 +10,12 @@ const ASK_CLOSE_MS = 220
 
 // "Add a battle": one full-screen page for every camp. "Just do it" is one tap and done,
 // "Count it" comes back every day and asks for a number: a small window then asks one question at a time
-// (what do you count, do you have a goal, how many). Opened by trail-battles#openComposer.
+// (what do you count, do you want a goal, which kind, how many). Opened by trail-battles#openComposer.
 export default class extends PageOverCamp {
   static targets = [
     "name", "choices", "way", "doFields", "everyDay", "everyDayHint", "error", "save",
-    "ask", "askTitle", "step", "unit", "unitEcho", "goal", "goalQuestion", "amountQuestion", "amount", "askError", "askSave"
+    "ask", "askTitle", "step", "unit", "unitEcho", "unitWords", "answer", "goalQuestion", "kindQuestion",
+    "amountQuestion", "amount", "askError", "askSave"
   ]
 
   static values = {
@@ -123,31 +124,37 @@ export default class extends PageOverCamp {
   showStep(step) {
     this._step = step
     this.stepTargets.forEach((part) => { part.hidden = part.dataset.step !== step })
-    // The goal is picked with one tap, so there is no green button.
-    this.askSaveTarget.hidden = step === "goal"
+    // These two are answered with one tap, so there is no green button.
+    this.askSaveTarget.hidden = step === "goal" || step === "kind"
     this.askSaveTarget.textContent = step === "amount" ? this.addValue : this.nextValue
     this.showAskError("")
 
     if (step === "amount") {
-      const unit = this.unitTarget.value.trim()
-      const question = this._goal === "day" ? this.amountDayValue : this.amountTotalValue
-      this.amountQuestionTarget.textContent = question.replace("%{unit}", () => unit)
-      this.unitEchoTarget.textContent = unit
+      this.amountQuestionTarget.textContent = this.withUnit(this._goal === "day" ? this.amountDayValue : this.amountTotalValue)
+      this.unitEchoTarget.textContent = this.unitTarget.value.trim()
       fitNumber(this.amountTarget)
     }
-    // The goal question has nothing to type: the focus on its words puts the keyboard away.
-    const spots = { unit: this.unitTarget, goal: this.goalQuestionTarget, amount: this.amountTarget }
+    // With nothing to type, the focus on the question puts the keyboard away.
+    const spots = {
+      unit: this.unitTarget, goal: this.goalQuestionTarget, kind: this.kindQuestionTarget, amount: this.amountTarget
+    }
     spots[step].focus({ preventScroll: true })
+  }
+
+  // "Do you want a goal for your %{unit}?" with the climber's own word in it.
+  withUnit(words) {
+    return words.replace("%{unit}", () => this.unitTarget.value.trim())
   }
 
   askNext(event) {
     event.preventDefault()
     if (this._saving || this._closing) return
-    if (this._step === "goal") return
+    if (this._step === "goal" || this._step === "kind") return
 
     if (this._step === "unit") {
       if (!this.unitTarget.value.trim()) return this.showAskError(this.needUnitValue, this.unitTarget)
       hapticTap()
+      this.unitWordsTargets.forEach((spot) => { spot.textContent = this.withUnit(spot.dataset.words) })
       this.showStep("goal")
       return
     }
@@ -155,13 +162,21 @@ export default class extends PageOverCamp {
     this.send()
   }
 
-  chooseGoal(event) {
+  answer(event) {
     if (this._saving || this._closing) return
 
-    this._goal = event.currentTarget.dataset.goal
-    hapticTap()
-    if (this._goal === "none") this.send()
-    else this.showStep("amount")
+    const answer = event.currentTarget.dataset.answer
+    if (answer === "yes") {
+      hapticTap()
+      this.showStep("kind")
+    } else if (answer === "no") {
+      this._goal = null
+      this.send()
+    } else {
+      hapticTap()
+      this._goal = answer
+      this.showStep("amount")
+    }
   }
 
   // One question back. From the first one back to the page. What was typed stays.
@@ -169,8 +184,8 @@ export default class extends PageOverCamp {
     event?.preventDefault()
     if (this._saving) return
 
-    if (this._step === "amount") this.showStep("goal")
-    else if (this._step === "goal") this.showStep("unit")
+    const before = { amount: "kind", kind: "goal", goal: "unit" }[this._step]
+    if (before) this.showStep(before)
     else this.closeAsk()
   }
 
@@ -274,7 +289,7 @@ export default class extends PageOverCamp {
     body.set("track_quantity", "1")
     body.set("quantity_kind", "up")
     body.set("unit", this.unitTarget.value.trim())
-    if (this._goal === "none") return
+    if (!this._goal) return
 
     body.set("quantity_goal", this._goal)
     body.set("target_amount", readNumber(this.amountTarget.value))
@@ -287,7 +302,7 @@ export default class extends PageOverCamp {
 
   setSaving(on) {
     this._saving = on
-    ;[ this.saveTarget, this.askSaveTarget, ...this.goalTargets ].forEach((button) => {
+    ;[ this.saveTarget, this.askSaveTarget, ...this.answerTargets ].forEach((button) => {
       button.disabled = on
       button.classList.toggle("is-saving", on)
     })

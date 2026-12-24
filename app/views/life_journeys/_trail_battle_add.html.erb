@@ -116,22 +116,28 @@
                data-action="input->trail-battle-add#typed">
       </div>
 
-      <div class="lp-trail-battle-add__step" data-step="goal" hidden data-trail-battle-add-target="step">
-        <h2 class="lp-ask-number__question" tabindex="-1" data-trail-battle-add-target="goalQuestion"><%= t("strategy.rpg.trail.battle_add.goal") %></h2>
-        <% %w[day total none].each do |goal| %>
-          <button type="button"
-                  class="lp-trail-battle-add__choice"
-                  data-goal="<%= goal %>"
-                  data-trail-battle-add-target="goal"
-                  data-action="trail-battle-add#chooseGoal">
-            <span class="lp-trail-battle-add__words">
-              <strong><%= t("strategy.rpg.trail.battle_add.goal_#{goal}") %></strong>
-              <small><%= t("strategy.rpg.trail.battle_add.goal_#{goal}_hint") %></small>
-            </span>
-            <span class="lp-trail-battle-add__arrow" aria-hidden="true">›</span>
-          </button>
-        <% end %>
-      </div>
+      <%# One tap each. "No" adds the battle at once, "Yes" asks what kind of goal. The words use what the climber counts. %>
+      <% { "goal" => %w[yes no], "kind" => %w[day total] }.each do |step, answers| %>
+        <div class="lp-trail-battle-add__step" data-step="<%= step %>" hidden data-trail-battle-add-target="step">
+          <h2 class="lp-ask-number__question"
+              tabindex="-1"
+              data-trail-battle-add-target="<%= step %>Question unitWords"
+              data-words="<%= t("strategy.rpg.trail.battle_add.#{step}") %>"></h2>
+          <% answers.each do |answer| %>
+            <button type="button"
+                    class="lp-trail-battle-add__choice"
+                    data-answer="<%= answer %>"
+                    data-trail-battle-add-target="answer"
+                    data-action="trail-battle-add#answer">
+              <span class="lp-trail-battle-add__words">
+                <strong data-trail-battle-add-target="unitWords" data-words="<%= t("strategy.rpg.trail.battle_add.#{step}_#{answer}") %>"></strong>
+                <small data-trail-battle-add-target="unitWords" data-words="<%= t("strategy.rpg.trail.battle_add.#{step}_#{answer}_hint") %>"></small>
+              </span>
+              <span class="lp-trail-battle-add__arrow" aria-hidden="true">›</span>
+            </button>
+          <% end %>
+        </div>
+      <% end %>
 
       <div class="lp-trail-battle-add__step" data-step="amount" hidden data-trail-battle-add-target="step">
         <h2 class="lp-ask-number__question" id="trail-battle-add-amount-question" data-trail-battle-add-target="amountQuestion"></h2>

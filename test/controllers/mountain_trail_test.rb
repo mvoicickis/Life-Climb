@@ -499,11 +499,12 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "dialog#trail-battle-add" do
       assert_select "input[name=battle_add_way][value=do][checked]"
       assert_select "input[name=battle_add_way][value=count]:not([checked])"
-      assert_select "dialog.lp-ask-number:not([open]) [data-step]", count: 3
+      assert_select "dialog.lp-ask-number:not([open]) [data-step]", count: 4
       assert_select "[data-step]:not([hidden])", count: 1
       assert_select "[data-step=unit]:not([hidden]) #trail-battle-add-unit"
-      goals = css_select("[data-step=goal] button[data-goal]").map { |button| button["data-goal"] }
-      assert_equal StrategyGoal::QUANTITY_GOALS.sort + [ "none" ], goals
+      assert_select "[data-step=goal] button[data-answer]", count: 2
+      kinds = css_select("[data-step=kind] button[data-answer]").map { |button| button["data-answer"] }
+      assert_equal StrategyGoal::QUANTITY_GOALS.sort, kinds.sort
       assert_select "input[data-trail-battle-add-target=everyDay]:not([checked])"
     end
   end

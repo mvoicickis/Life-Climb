@@ -51,7 +51,9 @@ class BattleAddTest < ApplicationSystemTestCase
     assert_selector "#trail-battle-add dialog[open]", text: "What do you count?", wait: 5
     fill_in "trail-battle-add-unit", with: "pages"
     within("#trail-battle-add dialog") { click_button "Next" }
-    find("#trail-battle-add [data-goal='total']").click
+    assert_selector "#trail-battle-add dialog", text: "Do you want a goal for your pages?"
+    find("#trail-battle-add [data-answer='yes']").click
+    find("#trail-battle-add [data-answer='total']").click
     assert_selector "#trail-battle-add dialog", text: "How many pages in total?"
     find("#trail-battle-add [data-trail-battle-add-target='amount']").set("300")
     within("#trail-battle-add dialog") { click_button "Add battle" }
@@ -70,7 +72,7 @@ class BattleAddTest < ApplicationSystemTestCase
     within("#trail-battle-add > form") { click_button "Next" }
     fill_in "trail-battle-add-unit", with: "glasses"
     within("#trail-battle-add dialog") { click_button "Next" }
-    find("#trail-battle-add [data-goal='none']").click
+    find("#trail-battle-add [data-answer='no']").click
 
     assert_no_selector "dialog#trail-battle-add[open]", wait: 8
     assert_selector "#trail-battles-list-#{@camp.id}", text: "Drink", wait: 8
