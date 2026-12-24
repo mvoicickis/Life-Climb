@@ -538,6 +538,8 @@ class StrategyGoalsController < ApplicationController
       goal.range_min = nil if goal.has_attribute?(:range_min)
       goal.range_max = nil if goal.has_attribute?(:range_max)
     end
+
+    goal.quantity_goal = params[:quantity_goal].to_s.presence if goal.has_attribute?(:quantity_goal)
   end
 
   # Leaf-quest accent. color_key and/or free accent_hex from the V4 composer.
@@ -667,6 +669,7 @@ class StrategyGoalsController < ApplicationController
         "quantity_kind" => (goal.has_attribute?(:quantity_kind) ? goal.quantity_kind : "none"),
         "range_min" => (goal.has_attribute?(:range_min) ? goal.range_min : nil),
         "range_max" => (goal.has_attribute?(:range_max) ? goal.range_max : nil),
+        "quantity_goal" => (goal.has_attribute?(:quantity_goal) ? goal.quantity_goal : nil),
         "holding" => false
       }
     }

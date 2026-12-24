@@ -38,7 +38,8 @@ module Strategy
             end
           project.update!(current_amount: new_total)
 
-          if project.quantified? && !project.quantity_range? && new_total < project.target_amount.to_d
+          # A battle opens again by its own undo. Only a camp was finished by its total.
+          if project.quantified? && !project.day? && !project.quantity_range? && new_total < project.target_amount.to_d
             project.reopen!
             Strategy::SyncCompletion.call(project: project)
           end

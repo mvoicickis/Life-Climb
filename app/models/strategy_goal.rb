@@ -14,6 +14,8 @@ class StrategyGoal < ApplicationRecord
   PICKER_COLOR_KEYS = %w[green amber purple blue].freeze
   CAMP_MODES = %w[battles pages].freeze
   QUANTITY_KINDS = %w[none up down range].freeze
+  # The goal of a battle that counts: 300 pages in total, or 8 hours each day.
+  QUANTITY_GOALS = %w[total day].freeze
   EFFORT_TIERS = %w[light steady heavy].freeze
 
   ALLOWED_CHILDREN = {
@@ -83,6 +85,7 @@ class StrategyGoal < ApplicationRecord
   before_validation :normalize_repeat
   before_validation :normalize_repeat_weekdays
   before_validation :normalize_quantity_fields
+  before_validation :normalize_quantity_goal
   before_validation :normalize_color_key
   before_validation :normalize_accent_hex
   before_validation :normalize_camp_mode
@@ -385,7 +388,8 @@ class StrategyGoal < ApplicationRecord
     strategy_quantity_logs.update_all(
       goal_snapshot: {
         id: id, title: title, unit: unit, quantity_kind: quantity_kind_value,
-        target_amount: target_amount&.to_s, range_min: range_min&.to_s, range_max: range_max&.to_s
+        target_amount: target_amount&.to_s, range_min: range_min&.to_s, range_max: range_max&.to_s,
+        quantity_goal: (quantity_goal if has_attribute?(:quantity_goal))
       }
     )
   end
@@ -417,6 +421,20 @@ class StrategyGoal < ApplicationRecord
     tracking = has_attribute?(:quantity_kind) && %w[up down range].include?(quantity_kind_value)
     tracking ||= self.target_amount.present?
     self.unit = nil unless tracking
+  end
+
+  # Only a battle that counts toward a number has a goal. "Between" is always for each day.
+  def normalize_quantity_goal
+    return unless has_attribute?(:quantity_goal)
+
+    self.quantity_goal =
+      if !day? || !quantified? || (target_amount.blank? && !quantity_range?)
+        nil
+      elsif quantity_range?
+        "day"
+      else
+        quantity_goal.presence_in(QUANTITY_GOALS)
+      end
   end
 
   def normalize_color_key
@@ -505,7 +523,12 @@ class StrategyGoal < ApplicationRecord
     end
 
     if day?
-      errors.add(:quantity_kind, :invalid) unless %w[up down].include?(kind)
+      if kind == "range"
+        # A battle between two numbers needs both, or no day can ever be a good one.
+        errors.add(:range_min, :blank) if range_min.blank?
+        errors.add(:range_max, :blank) if range_max.blank?
+        errors.add(:range_max, :invalid) if range_min.present? && range_max.present? && range_min.to_d > range_max.to_d
+      end
       if self.target_amount.present?
         errors.add(:target_amount, :greater_than, count: 0) unless self.target_amount.to_d.positive?
       end
