@@ -56,9 +56,7 @@ class TodayAllClearDeepLinkRevealTest < ApplicationSystemTestCase
     click_on I18n.t("dash.battlefield.add_another_battle")
 
     assert_selector "#mountain-trail .lp-trail-sheet.is-open", wait: 8
-    assert_selector "#trail-battles-#{@camp.id} [data-trail-battles-target='composerForm']:not([hidden])",
-                    visible: :all,
-                    wait: 8
+    assert_selector "dialog#trail-battle-add[open]", wait: 8
     assert_no_selector ".lp-trail.is-first-camp-reveal", wait: 5
   end
 end

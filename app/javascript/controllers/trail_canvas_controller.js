@@ -20,12 +20,6 @@ export default class extends Controller {
     "newTerraceStage",
     "plantError",
     "peakMenu",
-    "advanced",
-    "metricFields",
-    "metricFollow",
-    "trackQuantity",
-    "wantTargetBtn",
-    "skipTargetBtn",
     "logSheet",
     "logProjectId",
     "logBattleId",
@@ -350,9 +344,7 @@ export default class extends Controller {
       form.querySelector("input[name='color_key']")?.value ||
       "green"
 
-    const quantity = this.readQuantityFields(form)
-
-    await this.postPlant({ title, description, color, quantity })
+    await this.postPlant({ title, description, color })
     this.setPlanting(false)
   }
 
@@ -405,98 +397,6 @@ export default class extends Controller {
     sound("tent_pick")
   }
 
-  toggleAdvanced(event) {
-    event.preventDefault()
-    event.stopPropagation()
-    if (!this.hasAdvancedTarget) return
-    const open = this.advancedTarget.hasAttribute("hidden")
-    this.advancedTarget.toggleAttribute("hidden", !open)
-    event.currentTarget?.setAttribute("aria-expanded", open ? "true" : "false")
-    if (!open) this.resetMetricFlow()
-  }
-
-  pickMetricCard(event) {
-    event.preventDefault()
-    event.stopPropagation()
-    const kind = event.currentTarget?.dataset?.metric
-    const form = this.plantFormTarget
-    if (!kind || !form) return
-
-    form.querySelectorAll(".lp-trail-plant__metric-card").forEach((el) => {
-      const selected = el.dataset.metric === kind
-      el.classList.toggle("is-selected", selected)
-      el.setAttribute("aria-pressed", selected ? "true" : "false")
-    })
-
-    const radio = form.querySelector(`input[name='quantity_kind'][value='${kind}']`)
-    if (radio) {
-      radio.checked = true
-      this.metricKindChanged({ currentTarget: radio })
-    }
-
-    this.setMetricTracking(true)
-    if (this.hasMetricFollowTarget) this.metricFollowTarget.hidden = false
-    this.setTargetChoice(null)
-  }
-
-  wantTarget(event) {
-    event.preventDefault()
-    this.setTargetChoice(true)
-  }
-
-  skipTarget(event) {
-    event.preventDefault()
-    this.setTargetChoice(false)
-    this.clearTargetInputs()
-  }
-
-  setTargetChoice(want) {
-    this._wantTarget = want
-    if (this.hasWantTargetBtnTarget) {
-      this.wantTargetBtnTarget.classList.toggle("is-selected", want === true)
-    }
-    if (this.hasSkipTargetBtnTarget) {
-      this.skipTargetBtnTarget.classList.toggle("is-selected", want === false)
-    }
-    if (this.hasMetricFieldsTarget) this.metricFieldsTarget.hidden = want !== true
-    if (want === true) {
-      const radio = this.plantFormTarget?.querySelector("input[name='quantity_kind']:checked")
-      if (radio) this.metricKindChanged({ currentTarget: radio })
-    }
-  }
-
-  resetMetricFlow() {
-    this.setMetricTracking(false)
-    this._wantTarget = null
-    const form = this.plantFormTarget
-    form?.querySelectorAll(".lp-trail-plant__metric-card").forEach((el) => {
-      el.classList.remove("is-selected")
-      el.setAttribute("aria-pressed", "false")
-    })
-    form?.querySelectorAll("input[name='quantity_kind']").forEach((el) => { el.checked = false })
-    if (this.hasMetricFollowTarget) this.metricFollowTarget.hidden = true
-    if (this.hasMetricFieldsTarget) this.metricFieldsTarget.hidden = true
-    this.clearTargetInputs()
-    if (this.hasWantTargetBtnTarget) this.wantTargetBtnTarget.classList.remove("is-selected")
-    if (this.hasSkipTargetBtnTarget) this.skipTargetBtnTarget.classList.remove("is-selected")
-  }
-
-  clearTargetInputs() {
-    const form = this.plantFormTarget
-    if (!form) return
-    ;["target_amount", "range_min", "range_max"].forEach((name) => {
-      const input = form.querySelector(`input[name='${name}']`)
-      if (input) input.value = ""
-    })
-  }
-
-  setMetricTracking(on) {
-    const track = this.hasTrackQuantityTarget
-      ? this.trackQuantityTarget
-      : this.plantFormTarget?.querySelector("input[name='track_quantity']")
-    if (track) track.value = on ? "1" : "0"
-  }
-
   colorPicked(event) {
     const input = event.currentTarget
     const hex = input?.dataset?.hex
@@ -511,39 +411,7 @@ export default class extends Controller {
     if (hex && this.hasAccentHexTarget) this.accentHexTarget.value = hex
   }
 
-  readQuantityFields(form) {
-    const track = form.querySelector("input[name='track_quantity']")
-    const tracked = track?.type === "checkbox" ? track.checked : track?.value === "1"
-    if (!tracked) return null
-    const kind = form.querySelector("input[name='quantity_kind']:checked")?.value || "up"
-    const target = form.querySelector("input[name='target_amount']")?.value
-    const unit = form.querySelector("input[name='unit']")?.value
-    const rangeMin = form.querySelector("input[name='range_min']")?.value
-    const rangeMax = form.querySelector("input[name='range_max']")?.value
-    return { track: true, kind, target, unit, rangeMin, rangeMax }
-  }
-
-  metricKindChanged(event) {
-    const form = event.currentTarget?.closest("form") || this.plantFormTarget
-    if (!form) return
-    const kind = form.querySelector("input[name='quantity_kind']:checked")?.value || "up"
-    form.querySelectorAll("[data-quantity-panel]").forEach((panel) => {
-      const show = kind === "range" ? panel.dataset.quantityPanel === "range" : panel.dataset.quantityPanel === "updown"
-      panel.hidden = !show
-    })
-  }
-
-  pickCampMode(event) {
-    if (!this.hasCampModeTarget) return
-    this.campModeTarget.value = event.currentTarget?.value || "battles"
-    const track = this.plantFormTarget?.querySelector("input[name='track_quantity'][type='checkbox']")
-    if (this.campModeTarget.value === "pages" && track) {
-      track.checked = true
-      track.dispatchEvent(new Event("change", { bubbles: true }))
-    }
-  }
-
-  async postPlant({ title, description = "", color, quantity = null }) {
+  async postPlant({ title, description = "", color }) {
     const url = this.createUrlValue
     if (!url) return
 
@@ -557,20 +425,6 @@ export default class extends Controller {
     }
     if (this.hasCampModeTarget) {
       body.set("camp_mode", this.campModeTarget.value || "battles")
-      if (this.campModeTarget.value === "pages") {
-        body.set("track_quantity", "1")
-        body.set("quantity_kind", quantity?.kind || "up")
-        if (quantity?.target) body.set("target_amount", String(quantity.target))
-        if (quantity?.unit) body.set("unit", String(quantity.unit || "pages"))
-      }
-    }
-    if (quantity?.track && this.campModeTarget?.value !== "pages") {
-      body.set("track_quantity", "1")
-      body.set("quantity_kind", quantity.kind || "up")
-      if (quantity.target) body.set("target_amount", String(quantity.target))
-      if (quantity.unit) body.set("unit", String(quantity.unit))
-      if (quantity.rangeMin) body.set("range_min", String(quantity.rangeMin))
-      if (quantity.rangeMax) body.set("range_max", String(quantity.rangeMax))
     }
     if (this._plantFromArrange) {
       body.set("new_terrace_stage", "1")
@@ -923,10 +777,7 @@ export default class extends Controller {
     this.plantFormTarget.setAttribute("aria-hidden", "true")
     if (this.hasPlantTitleTarget) this.plantTitleTarget.value = ""
     if (this.hasPlantDescriptionTarget) this.plantDescriptionTarget.value = ""
-    this.resetMetricFlow()
     this.closePlantFolds()
-    if (this.hasAdvancedTarget) this.advancedTarget.hidden = true
-    this.plantFormTarget.querySelector(".lp-trail-plant__advanced-toggle")?.setAttribute("aria-expanded", "false")
   }
 
   showPlantError(message) {

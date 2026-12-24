@@ -4,7 +4,7 @@ module FirstTips
   # Spotlight targets — matches approved cursor/first-tips-preview design.
   class Presenter
     HABIT_ADD_SELECTOR = "a.lp-dash-anytime__add-basic"
-    CAMP_SHEET_ADD_SELECTOR = '.lp-trail-sheet.is-open [data-trail-battles-target="addRow"]'
+    CAMP_SHEET_ADD_SELECTOR = '.lp-trail-sheet.is-open .lp-trail-sheet__camp:not([hidden]) [data-trail-battles-target="composerTrigger"]'
 
     SELECTORS = {
       "circle" => "#today-battlefield-rows .lp-today-v2-row:not(.is-won-row) .lp-today-v2-row__box:not(.is-won)",

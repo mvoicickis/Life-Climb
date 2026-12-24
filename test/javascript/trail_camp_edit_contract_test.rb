@@ -5,6 +5,8 @@ require "test_helper"
 class TrailCampEditContractTest < ActiveSupport::TestCase
   setup do
     @edit = Rails.root.join("app/javascript/controllers/trail_camp_edit_controller.js").read
+    @add = Rails.root.join("app/javascript/controllers/trail_battle_add_controller.js").read
+    @page = Rails.root.join("app/javascript/lib/page_over_camp.js").read
     @sheet = Rails.root.join("app/javascript/controllers/trail_camp_sheet_controller.js").read
     @feel = Rails.root.join("app/javascript/lib/camp_form_feel.js").read
     @plant = Rails.root.join("app/javascript/controllers/trail_canvas_controller.js").read
@@ -25,10 +27,18 @@ class TrailCampEditContractTest < ActiveSupport::TestCase
     assert_no_match(/applyTrailAccentPreview/, @plant)
   end
 
-  test "back closes the edit page before the camp underneath" do
-    assert_includes @edit, 'this.element.dataset.ownsBack = "true"'
-    assert_includes @sheet, 'if (document.getElementById("trail-camp-edit")?.dataset.ownsBack) return'
-    assert_match(/setTimeout\(\(\) => this\.markCampStep\(\), 0\)/, @edit)
+  test "back closes the edit page or the add page before the camp underneath" do
+    assert_includes @edit, "extends PageOverCamp"
+    assert_includes @add, "extends PageOverCamp"
+    assert_includes @page, 'this.element.dataset.ownsBack = "true"'
+    assert_includes @sheet, 'if (document.querySelector("dialog[data-owns-back]")) return'
+    assert_match(/setTimeout\(\(\) => this\.markCampStep\(\), 0\)/, @page)
+  end
+
+  test "a battle that is not saved keeps the page and the words, and never sends its own date" do
+    assert_match(/catch \(_error\) \{\s*this\.setSaving\(false\)\s*this\.showError\(this\.notSavedValue\)/, @add)
+    assert_no_match(/location\.reload|location\.href\s*=/, @add)
+    assert_no_match(/scheduled_on|toISOString/, @add)
   end
 
   test "edit and description both open the edit page" do

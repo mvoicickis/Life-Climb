@@ -9,20 +9,18 @@ import {
   turboSubmitNetworkFailed
 } from "lib/battle_win_feedback"
 import { hasNoInternet, noInternetWinNote } from "lib/no_internet"
-import { RESTORE_EVENT } from "controllers/trail_camp_finish_controller"
-// Daily toggle + title parsing + session win toasts inside trail battle sheet.
+// Win, repeat and habit adding + session win toasts inside trail battle sheet.
 export default class extends Controller {
   static targets = [
-    "titleField", "repeatField", "dailyToggle", "quantityField", "quantityToggle",
+    "titleField", "quantityField", "quantityToggle",
     "unitField", "unitMirrorField", "unitWrap", "sessionToast", "addRow",
     "pickDaysDialog", "weekdaysRow", "pickDaysError",
-    "composer", "composerTrigger", "composerForm", "composerAddBtn", "dailyHint",
+    "composerTrigger",
     "winToast", "idleFinishForm", "idleFinishButton", "idleFinishNotice"
   ]
 
   static values = {
     sessionWins: { type: Number, default: 0 },
-    keepDaily: { type: Boolean, default: false },
     createUrl: String,
     lifeAreaId: Number,
     lifeJourneyId: Number,
@@ -36,8 +34,6 @@ export default class extends Controller {
   connect() {
     this._pickDays = new Set()
     this._pickDaysUrl = null
-    this.styleDailyRow()
-    this.syncDailyHint()
     if (this.hasQuantityToggleTarget && this.quantityToggleTarget.checked) {
       this.syncQuantityFields()
     }
@@ -52,43 +48,12 @@ export default class extends Controller {
   parseDraft(event) {
     if (!this.hasTitleFieldTarget) return
 
-    if (this.hasRepeatFieldTarget) {
-      const raw = this.titleFieldTarget.value || ""
-      const match = raw.trim().match(/^(.*?)\s*(?:,?\s*)(daily|every day)$/i)
-      if (match) {
-        this.titleFieldTarget.value = match[1].trim()
-        this.repeatFieldTarget.value = "daily"
-        if (this.hasDailyToggleTarget) this.dailyToggleTarget.checked = true
-      } else if (this.hasDailyToggleTarget && this.dailyToggleTarget.checked) {
-        this.repeatFieldTarget.value = "daily"
-      } else {
-        this.repeatFieldTarget.value = "none"
-      }
-    }
-
     this.syncQuantityFields()
-    this.syncDailyHint()
 
     if (!this.titleFieldTarget.value.trim()) {
       event.preventDefault()
       this.titleFieldTarget.focus()
     }
-  }
-
-  toggleDaily() {
-    if (!this.hasRepeatFieldTarget || !this.hasDailyToggleTarget) return
-    this.repeatFieldTarget.value = this.dailyToggleTarget.checked ? "daily" : "none"
-    this.styleDailyRow()
-    this.syncDailyHint()
-  }
-
-  syncDailyHint() {
-    if (!this.hasDailyHintTarget || !this.hasDailyToggleTarget) return
-
-    const hint = this.dailyHintTarget
-    const on = this.dailyToggleTarget.checked
-    const text = on ? hint.dataset.onText : hint.dataset.offText
-    if (text) hint.textContent = text
   }
 
   toggleQuantity() {
@@ -125,11 +90,6 @@ export default class extends Controller {
     if (!this.hasUnitFieldTarget || !this.hasUnitMirrorFieldTarget) return
 
     this.unitFieldTarget.value = this.unitMirrorFieldTarget.value.trim() || "pages"
-  }
-
-  styleDailyRow() {
-    if (!this.hasAddRowTarget || !this.hasDailyToggleTarget) return
-    this.addRowTarget.classList.toggle("is-daily-on", this.dailyToggleTarget.checked)
   }
 
   styleQuantityRow() {
@@ -321,14 +281,14 @@ export default class extends Controller {
       if (finished) return
       finished = true
       this._pendingOverlayResync = false
-      if (!this.shouldResyncCampOverlays()) return
+      if (!this.campIsOpen()) return
       this.resyncCampOverlaysAfterWin()
     }
 
     requestAnimationFrame(() => requestAnimationFrame(finish))
   }
 
-  shouldResyncCampOverlays() {
+  campIsOpen() {
     const campSheet = this.campSheetController()
     if (!campSheet?.hasSheetTarget) return false
 
@@ -417,76 +377,26 @@ export default class extends Controller {
     this.closeWonPanel()
   }
 
+  // Base camp has its own small form for habits. A camp opens the "Add a battle" page.
   openComposer() {
-    if (!this.hasComposerTarget) {
-      if (!this.hasTitleFieldTarget) return
-
-      requestAnimationFrame(() => {
-        this.titleFieldTarget.focus()
-      })
+    if (this.hasTitleFieldTarget) {
+      requestAnimationFrame(() => this.titleFieldTarget.focus())
       return
     }
-    this.composerTarget.classList.add("is-open")
-    if (this.hasComposerTriggerTarget) this.composerTriggerTarget.hidden = true
-    if (this.hasComposerFormTarget) {
-      this.composerFormTarget.hidden = false
-      this.composerFormTarget.removeAttribute("hidden")
-    }
-    this.syncComposer()
-    requestAnimationFrame(() => {
-      this.titleFieldTarget?.focus()
-      this.growComposer()
-    })
+    this.openAddPage()
   }
 
-  closeComposer() {
-    if (!this.hasComposerTarget) return
-    this.composerTarget.classList.remove("is-open")
-    if (this.hasComposerTriggerTarget) this.composerTriggerTarget.hidden = false
-    if (this.hasComposerFormTarget) {
-      this.composerFormTarget.hidden = true
-      this.composerFormTarget.setAttribute("hidden", "")
+  // A link from Today can ask for the page before the camp itself is open, so wait for the camp.
+  openAddPage(framesLeft = 120) {
+    if (!this.element.isConnected) return
+    if (!this.campIsOpen()) {
+      if (framesLeft > 0) requestAnimationFrame(() => this.openAddPage(framesLeft - 1))
+      return
     }
-    if (this.hasTitleFieldTarget) {
-      this.titleFieldTarget.value = ""
-      this.syncComposer()
-      this.growComposer()
-    }
-    if (this.hasDailyToggleTarget) {
-      this.dailyToggleTarget.checked = false
-      this.toggleDaily()
-    }
-    document.dispatchEvent(
-      new CustomEvent(RESTORE_EVENT, { detail: { projectId: this.projectId() } })
-    )
-  }
 
-  syncComposer() {
-    if (!this.hasComposerAddBtnTarget || !this.hasTitleFieldTarget) return
-    this.composerAddBtnTarget.disabled = !this.titleFieldTarget.value.trim()
-  }
-
-  growComposer() {
-    if (!this.hasTitleFieldTarget) return
-    const field = this.titleFieldTarget
-    field.style.height = "auto"
-    field.style.height = `${field.scrollHeight}px`
-  }
-
-  composerKeydown(event) {
-    if (event.key !== "Enter" || event.shiftKey) return
-    event.preventDefault()
-    if (!this.composerAddBtnTarget?.disabled) {
-      event.target.closest("form")?.requestSubmit()
-    }
-  }
-
-  composerBlur() {
-    window.setTimeout(() => {
-      if (!this.hasTitleFieldTarget) return
-      if (document.activeElement === this.composerAddBtnTarget) return
-      if (!this.titleFieldTarget.value.trim()) this.closeComposer()
-    }, 0)
+    const page = document.getElementById("trail-battle-add")
+    const controller = page && this.application.getControllerForElementAndIdentifier(page, "trail-battle-add")
+    controller?.open(this.projectId())
   }
 
   toggleWonPanel() {
@@ -521,58 +431,14 @@ export default class extends Controller {
     wonStrip?.setAttribute("aria-expanded", "false")
   }
 
-  beginAddSubmit(event) {
-    const form = event.target
-    if (!form?.classList?.contains("lp-trail-battles__add")) return
-
-    if (this._submitting) {
-      event.preventDefault()
-      return
-    }
-    this._submitting = true
-
-    window.setTimeout(() => {
-      form.querySelectorAll(".lp-trail-battles__submit, .lp-trail-battles__composer-add").forEach((el) => {
-        if (el.disabled) return
-        el.disabled = true
-        el.classList.add("is-pending")
-        el.setAttribute("aria-busy", "true")
-      })
-    }, 0)
-  }
-
-  endAddSubmit(form) {
-    this._submitting = false
-    const root = form || this.element.querySelector(".lp-trail-battles__add")
-    if (!root) return
-
-    root.querySelectorAll(".lp-trail-battles__submit, .lp-trail-battles__composer-add").forEach((el) => {
-      el.disabled = false
-      el.classList.remove("is-pending")
-      el.removeAttribute("aria-busy")
-    })
-  }
-
   battleAdded(event) {
-    this.endAddSubmit(event.target)
-
     const { success } = event.detail || {}
     if (!success) return
 
     if (this.hasTitleFieldTarget) {
       this.titleFieldTarget.value = ""
-      this.syncComposer()
-      this.growComposer()
       this.titleFieldTarget.dispatchEvent(new Event("input", { bubbles: true }))
-      if (this.keepDailyValue) {
-        this.closeComposer()
-      } else {
-        this.titleFieldTarget.focus()
-      }
-    }
-    if (this.hasDailyToggleTarget) {
-      this.dailyToggleTarget.checked = this.keepDailyValue
-      this.toggleDaily()
+      this.titleFieldTarget.focus()
     }
     if (this.hasQuantityToggleTarget) {
       this.quantityToggleTarget.checked = false

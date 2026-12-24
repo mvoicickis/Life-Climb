@@ -681,19 +681,11 @@ export default class extends Controller {
 
   dismissAndAct(target) {
     const el = target
-    const key = this.keyValue
     if (this.dismissed) return
     this.dismissed = true
     void this.sendAck()
     this.element.remove()
-    window.requestAnimationFrame(() => {
-      if (key === "camp_sheet") {
-        const field = el.querySelector("input, textarea")
-        field?.focus()
-      } else {
-        el.click()
-      }
-    })
+    window.requestAnimationFrame(() => el.click())
   }
 
   async sendAck({ force = false } = {}) {

@@ -160,7 +160,7 @@ class StrategyGoalQuantityUiTest < ActionDispatch::IntegrationTest
     assert_select ".lp-trail__list-fallback #rpg-add-section-#{@plan.id} input[name='unit']"
   end
 
-  test "path-focus Place first checkpoint form includes quantity track toggle" do
+  test "new camp only asks for the camp, counting belongs to the battle" do
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
     assert_select ".lp-trail-plant"
@@ -168,10 +168,9 @@ class StrategyGoalQuantityUiTest < ActionDispatch::IntegrationTest
     assert_select ".lp-trail-plant textarea[name='description']"
     assert_select ".lp-trail__plant-colors input[name='color_key']", minimum: 1
     assert_select ".lp-trail-plant__wheel", count: 0
-    assert css_select(".lp-trail-plant input[name='quantity_kind']").none? { |input| input["checked"] }
-    assert_select ".lp-trail-plant input[name='track_quantity']"
-    assert_select ".lp-trail-plant input[name='target_amount']"
-    assert_select ".lp-trail-plant input[name='unit']"
+    %w[quantity_kind track_quantity target_amount unit].each do |name|
+      assert_select ".lp-trail-plant input[name='#{name}']", count: 0
+    end
     assert_select "#rpg-add-checkpoint", count: 0
   end
 

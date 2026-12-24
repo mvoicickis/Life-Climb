@@ -195,8 +195,6 @@ export default class extends Controller {
     if (!controller) return
 
     controller.openComposer()
-    const field = battles?.querySelector("[data-trail-battles-target='titleField']")
-    field?.focus()
   }
 
   restoreIfQualified() {

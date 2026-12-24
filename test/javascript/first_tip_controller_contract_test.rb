@@ -64,8 +64,7 @@ class FirstTipControllerContractTest < ActiveSupport::TestCase
     dismiss_and_act = @source[/dismissAndAct\(target\) \{[\s\S]*?\n  \}/m]
     assert dismiss_and_act
     assert_includes dismiss_and_act, "sendAck"
-    assert_includes dismiss_and_act, 'key === "camp_sheet"'
-    assert_includes dismiss_and_act, "field?.focus()"
+    assert_includes dismiss_and_act, "el.click()"
     refute_includes dismiss_and_act, "ackOnPlainDismiss"
   end
 
