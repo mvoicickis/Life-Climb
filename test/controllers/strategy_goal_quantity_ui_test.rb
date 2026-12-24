@@ -39,6 +39,50 @@ class StrategyGoalQuantityUiTest < ActionDispatch::IntegrationTest
     assert_equal BigDecimal("0"), project.current_amount
   end
 
+  test "a new battle can count toward a goal each day, and undo keeps that goal" do
+    camp = @plan.children.for_kind("project").first || @plan.children.create!(
+      user: @user, life_area: @area, life_journey: @journey,
+      horizon: "project", title: "Sleep better", position: 0
+    )
+
+    post strategy_goals_path, params: {
+      life_area_id: @area.id, life_journey_id: @journey.id, parent_id: camp.id,
+      horizon: "day", title: "Write down my sleep", repeat: "daily",
+      track_quantity: "1", quantity_kind: "range", unit: "hours",
+      range_min: "7", range_max: "9", quantity_goal: "day"
+    }
+
+    battle = @user.strategy_goals.for_kind("day").find_by!(title: "Write down my sleep")
+    assert battle.quantity_range?
+    assert battle.repeat_daily?
+    assert_equal "day", battle.quantity_goal
+    assert_equal [ BigDecimal("7"), BigDecimal("9") ], [ battle.range_min, battle.range_max ]
+
+    delete strategy_goal_path(battle)
+    post strategy_goal_restores_path
+
+    restored = @user.strategy_goals.for_kind("day").find_by!(title: "Write down my sleep")
+    assert_equal "day", restored.quantity_goal
+  end
+
+  test "a new battle can count toward a goal in total" do
+    camp = @plan.children.for_kind("project").first || @plan.children.create!(
+      user: @user, life_area: @area, life_journey: @journey,
+      horizon: "project", title: "Read a book", position: 0
+    )
+
+    post strategy_goals_path, params: {
+      life_area_id: @area.id, life_journey_id: @journey.id, parent_id: camp.id,
+      horizon: "day", title: "Read", repeat: "daily",
+      track_quantity: "1", quantity_kind: "up", unit: "pages",
+      target_amount: "300", quantity_goal: "total"
+    }
+
+    battle = @user.strategy_goals.for_kind("day").find_by!(title: "Read")
+    assert_equal "total", battle.quantity_goal
+    assert_equal BigDecimal("300"), battle.target_amount
+  end
+
   test "creating a project without track toggle stays binary" do
     post strategy_goals_path, params: {
       life_area_id: @area.id,

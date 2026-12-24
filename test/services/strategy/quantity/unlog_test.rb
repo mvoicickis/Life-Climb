@@ -81,6 +81,18 @@ class Strategy::Quantity::UnlogTest < ActiveSupport::TestCase
     assert_equal BigDecimal("7"), @project.reload.current_amount
   end
 
+  test "undo on a counting battle takes the number away and leaves its camp alone" do
+    @project.complete!
+    @day.update!(quantity_kind: "up", unit: "pages", target_amount: 300, quantity_goal: "total", repeat: "daily")
+    Strategy::Quantity::Log.call(project: @day, amount: 20, user: @user, daily_todo: @todo)
+    assert_equal BigDecimal("20"), @day.reload.current_amount
+
+    Strategy::Quantity::Unlog.call(daily_todo: @todo)
+
+    assert_equal BigDecimal("0"), @day.reload.current_amount
+    assert @project.reload.completed?
+  end
+
   test "undo still works after the camp was deleted" do
     Strategy::Quantity::Log.call(
       project: @project, amount: 100, user: @user, source_day: @day, daily_todo: @todo

@@ -53,6 +53,45 @@ class StrategyGoalQuantityTest < ActiveSupport::TestCase
     assert_equal day, day.quantified_path_project
   end
 
+  test "a battle keeps its goal in total or each day" do
+    read = build_battle(quantity_kind: "up", unit: "pages", target_amount: 300, quantity_goal: "total")
+    read.save!
+    assert_equal "total", read.reload.quantity_goal
+
+    sleep = build_battle(quantity_kind: "up", unit: "hours", target_amount: 8, quantity_goal: "day")
+    sleep.save!
+    assert_equal "day", sleep.reload.quantity_goal
+  end
+
+  test "a battle without a number to reach has no goal" do
+    battle = build_battle(quantity_kind: "up", unit: "pages", quantity_goal: "total")
+    battle.save!
+    assert_nil battle.quantity_goal
+  end
+
+  test "an unknown goal is dropped and a camp never has one" do
+    battle = build_battle(quantity_kind: "up", unit: "pages", target_amount: 10, quantity_goal: "banana")
+    battle.save!
+    assert_nil battle.quantity_goal
+
+    @checkpoint.update!(quantity_kind: "up", unit: "pages", target_amount: 10, quantity_goal: "total")
+    assert_nil @checkpoint.reload.quantity_goal
+  end
+
+  test "a battle between two numbers is always for each day" do
+    battle = build_battle(quantity_kind: "range", unit: "hours", range_min: 7, range_max: 9, target_amount: 9)
+    battle.save!
+
+    assert battle.quantified?
+    assert_equal "day", battle.quantity_goal
+  end
+
+  test "a battle between two numbers needs both, in the right order" do
+    assert_not build_battle(quantity_kind: "range", unit: "hours", range_min: 7).valid?
+    assert_not build_battle(quantity_kind: "range", unit: "hours", range_max: 9).valid?
+    assert_not build_battle(quantity_kind: "range", unit: "hours", range_min: 9, range_max: 7).valid?
+  end
+
   test "days still reject a zero target" do
     day = @user.strategy_goals.create!(
       life_area: @area, parent: @checkpoint, horizon: "day",
@@ -128,6 +167,16 @@ class StrategyGoalQuantityTest < ActiveSupport::TestCase
       assert_nil plan.unit
       assert_nil project.unit
       assert_nil day.unit
+      assert_nil day.quantity_goal
     end
+  end
+
+  private
+
+  def build_battle(**attrs)
+    @user.strategy_goals.build(
+      life_area: @area, parent: @checkpoint, horizon: "day",
+      title: "Count me", scheduled_on: Date.current, position: 0, repeat: "daily", **attrs
+    )
   end
 end
