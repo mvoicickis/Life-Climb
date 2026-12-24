@@ -46,15 +46,39 @@ class BattleAddTest < ApplicationSystemTestCase
     open_add_page!
     fill_in "trail-battle-add-name", with: "Read"
     find("#trail-battle-add .lp-trail-battle-add__choice", text: "Count it").click
+    within("#trail-battle-add > form") { click_button "Next" }
+
+    assert_selector "#trail-battle-add dialog[open]", text: "What do you count?", wait: 5
     fill_in "trail-battle-add-unit", with: "pages"
+    within("#trail-battle-add dialog") { click_button "Next" }
+    assert_selector "#trail-battle-add dialog", text: "Do you want a goal for your pages?"
+    find("#trail-battle-add [data-answer='yes']").click
+    find("#trail-battle-add [data-answer='total']").click
+    assert_selector "#trail-battle-add dialog", text: "How many pages in total?"
     find("#trail-battle-add [data-trail-battle-add-target='amount']").set("300")
-    add_battle!
+    within("#trail-battle-add dialog") { click_button "Add battle" }
 
     assert_no_selector "dialog#trail-battle-add[open]", wait: 8
     assert_selector "#trail-battles-list-#{@camp.id}", text: "Read", wait: 8
     battle = @camp.children.for_kind("day").find_by!(title: "Read")
     assert_equal [ "daily", "up", "pages", 300, "total" ],
                  [ battle.repeat, battle.quantity_kind, battle.unit, battle.target_amount.to_i, battle.quantity_goal ]
+  end
+
+  test "count it without a goal: one tap and it is added" do
+    open_add_page!
+    fill_in "trail-battle-add-name", with: "Drink"
+    find("#trail-battle-add .lp-trail-battle-add__choice", text: "Count it").click
+    within("#trail-battle-add > form") { click_button "Next" }
+    fill_in "trail-battle-add-unit", with: "glasses"
+    within("#trail-battle-add dialog") { click_button "Next" }
+    find("#trail-battle-add [data-answer='no']").click
+
+    assert_no_selector "dialog#trail-battle-add[open]", wait: 8
+    assert_selector "#trail-battles-list-#{@camp.id}", text: "Drink", wait: 8
+    battle = @camp.children.for_kind("day").find_by!(title: "Drink")
+    assert_equal [ "daily", "up", "glasses", nil, nil ],
+                 [ battle.repeat, battle.quantity_kind, battle.unit, battle.target_amount, battle.quantity_goal ]
   end
 
   test "win a counted battle by typing the number, and it stays in the won bar" do

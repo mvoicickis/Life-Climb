@@ -36,7 +36,7 @@ class TrailCampEditContractTest < ActiveSupport::TestCase
   end
 
   test "a battle that is not saved keeps the page and the words, and never sends its own date" do
-    assert_match(/catch \(_error\) \{\s*this\.setSaving\(false\)\s*this\.showError\(this\.notSavedValue\)/, @add)
+    assert_match(/catch \(_error\) \{\s*this\.setSaving\(false\)[^}]*this\.showAskError\(this\.notSavedValue\)\s*else this\.showError\(this\.notSavedValue\)/, @add)
     assert_no_match(/location\.reload|location\.href\s*=/, @add)
     assert_no_match(/scheduled_on|toISOString/, @add)
   end

@@ -25552,6 +25552,11 @@ a.lp-rpg-add.is-guide-entry.is-path {
   cursor: pointer;
 }
 
+.lp-ask-number__close.is-back {
+  right: auto;
+  left: 0.5rem;
+}
+
 .lp-ask-number__battle {
   max-width: calc(100% - 4rem);
   margin: 0;

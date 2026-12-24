@@ -11,7 +11,26 @@ export default class extends Controller {
   }
 
   connect() {
+    this._onWin = (event) => this.battleWon(event.detail || {})
+    document.addEventListener("battle-day:celebrate", this._onWin)
     if (this.gainedValue > 0 || this.apGainedValue > 0) this.celebrate()
+  }
+
+  disconnect() {
+    document.removeEventListener("battle-day:celebrate", this._onWin)
+  }
+
+  // A battle won in an open camp gets the same small party as on Today, on top of the camp.
+  battleWon({ celebrate = false, boss = false }) {
+    if (!celebrate) return
+
+    const camp = document.querySelector(".lp-trail-sheet.is-open .lp-trail-sheet__panel")
+    // The number window first slides away.
+    const wait = document.querySelector("dialog.lp-ask-number[open]") ? 220 : 0
+    window.setTimeout(() => {
+      burst(camp || this.element, { density: "dash", boss })
+      sound(boss ? "win_boss" : "win", { boss })
+    }, wait)
   }
 
   celebrate() {

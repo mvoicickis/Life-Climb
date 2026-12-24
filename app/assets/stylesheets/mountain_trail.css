@@ -6073,7 +6073,7 @@ html:has(.lp-rpg.is-focus-phase.is-first-climb.is-v4-phone) body,
   transition: transform 0.22s ease;
 }
 
-.lp-trail.is-v4 .lp-trail-sheet__panel.is-won-panel-open .lp-trail-battles__won-strip-chevron {
+.lp-trail.is-v4 .lp-trail-battles__won-strip[aria-expanded="true"] .lp-trail-battles__won-strip-chevron {
   transform: rotate(180deg);
 }
 
@@ -7542,8 +7542,7 @@ body.is-arrange-open #trail-toast-host .lp-toast {
   font-weight: 900;
 }
 
-.lp-trail-battle-add__words small,
-.lp-trail-battle-add .lp-trail-camp-edit__label small {
+.lp-trail-battle-add__words small {
   color: var(--lp-muted, #475569);
   font-size: 0.84375rem;
   font-weight: 700;
@@ -7610,62 +7609,46 @@ body.is-arrange-open #trail-toast-host .lp-toast {
   transform: translateX(1.25rem);
 }
 
-.lp-trail-battle-add__count {
-  display: flex;
-  flex-direction: column;
+/* "Count it": one question at a time, in the window from "How many pages today?" (.lp-ask-number). */
+.lp-trail-battle-add__step {
+  width: 100%;
+  animation: lp-trail-battle-add-step 0.2s ease-out;
+}
+
+@keyframes lp-trail-battle-add-step {
+  from { opacity: 0; transform: translateX(1.25rem); }
+}
+
+.lp-trail-battle-add__step .lp-trail-camp-edit__field {
   margin-top: 1rem;
-}
-
-.lp-trail-battle-add__count > * + .lp-trail-camp-edit__label {
-  margin-top: 1rem;
-}
-
-.lp-trail-battle-add__goals {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--lp-ink) 8%, var(--lp-surface, #fff));
-}
-
-.lp-trail-battle-add__goals span {
-  display: grid;
-  place-items: center;
-  min-height: var(--lp-tap, 2.75rem);
-  border-radius: 12px;
-  color: var(--lp-muted, #475569);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.lp-trail-battle-add__goals input:checked + span {
-  background: var(--lp-surface, #fff);
-  color: var(--lp-ink);
-  font-weight: 900;
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--lp-ink) 18%, transparent);
-}
-
-.lp-trail-battle-add__amount {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  margin-top: 0.75rem;
-  font-weight: 800;
-}
-
-.lp-trail-battle-add__amount .lp-trail-camp-edit__field {
-  flex: 0 0 auto;
-  width: 6.5rem;
   text-align: center;
 }
 
-.lp-trail-battle-add__amount span {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.lp-trail-battle-add__step .lp-ask-number__question {
+  margin-bottom: 0.25rem;
+  outline: none;
 }
 
-.lp-trail-battle-add label:has(input:focus-visible) {
+.lp-trail-battle-add button.lp-trail-battle-add__choice {
+  width: 100%;
+  margin-top: 0.625rem;
+  color: var(--lp-ink);
+  font: inherit;
+  text-align: left;
+}
+
+.lp-trail-battle-add__choice.is-saving {
+  opacity: 0.6;
+}
+
+.lp-trail-battle-add__arrow {
+  color: var(--lp-muted, #475569);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.lp-trail-battle-add label:has(.sr-only:focus-visible) {
   outline: 3px solid color-mix(in srgb, var(--lp-ink) 30%, transparent);
   outline-offset: 2px;
 }
@@ -7679,7 +7662,8 @@ body.is-arrange-open #trail-toast-host .lp-toast {
   .lp-trail-camp-edit.is-closing,
   .lp-trail-plant.is-open,
   .lp-trail-plant.is-closing,
-  .lp-trail-camp-edit__tent.is-picked img {
+  .lp-trail-camp-edit__tent.is-picked img,
+  .lp-trail-battle-add__step {
     animation: none;
   }
 

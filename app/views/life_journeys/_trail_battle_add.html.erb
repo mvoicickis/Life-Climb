@@ -8,6 +8,10 @@
         data-trail-battle-add-url-value="<%= strategy_goals_path %>"
         data-trail-battle-add-not-saved-value="<%= t('strategy.rpg.trail.battle_add.not_saved') %>"
         data-trail-battle-add-need-name-value="<%= t('strategy.rpg.trail.battle_add.need_name') %>"
+        data-trail-battle-add-add-value="<%= t('strategy.rpg.trail.add_battle') %>"
+        data-trail-battle-add-next-value="<%= t('strategy.rpg.trail.battle_add.next') %>"
+        data-trail-battle-add-amount-total-value="<%= t('strategy.rpg.trail.battle_add.amount_total') %>"
+        data-trail-battle-add-amount-day-value="<%= t('strategy.rpg.trail.battle_add.amount_day') %>"
         data-trail-battle-add-need-unit-value="<%= t('strategy.rpg.trail.battle_add.need_unit') %>"
         data-trail-battle-add-need-number-value="<%= t('strategy.rpg.trail.battle_add.need_number') %>"
         data-action="cancel->trail-battle-add#cancel close->trail-battle-add#closed keydown->trail-battle-add#keepKeys">
@@ -36,7 +40,7 @@
                  autocomplete="off"
                  enterkeyhint="done"
                  data-trail-battle-add-target="name"
-                 data-action="input->trail-battle-add#typed keydown->trail-battle-add#nameKey">
+                 data-action="input->trail-battle-add#typed">
         <% end %>
       </div>
     </div>
@@ -80,8 +84,25 @@
         </label>
       </div>
 
-      <div class="lp-trail-battle-add__count" hidden data-trail-battle-add-target="countFields">
-        <label class="lp-trail-camp-edit__label" for="trail-battle-add-unit"><%= t("strategy.rpg.trail.battle_add.unit") %></label>
+      <p class="lp-trail-camp-edit__error" role="alert" hidden data-trail-battle-add-target="error"></p>
+      <button type="submit" class="lp-trail-camp-edit__save" data-trail-battle-add-target="save"><%= t("strategy.rpg.trail.add_battle") %></button>
+    </div>
+  </form>
+
+  <%# "Count it" asks one question at a time. Everything behind it is dark and blurred. %>
+  <dialog class="lp-ask-number"
+          aria-label="<%= t('strategy.rpg.trail.battle_add.count_title') %>"
+          data-trail-battle-add-target="ask"
+          data-action="cancel->trail-battle-add#askBack close->trail-battle-add#askClosed click->trail-battle-add#askOutside">
+    <form class="lp-ask-number__panel" novalidate data-action="submit->trail-battle-add#askNext">
+      <button type="button"
+              class="lp-ask-number__close is-back"
+              data-action="trail-battle-add#askBack"
+              aria-label="<%= t('strategy.rpg.trail.arrange.back') %>"><span aria-hidden="true">‹</span></button>
+      <p class="lp-ask-number__battle" data-trail-battle-add-target="askTitle"></p>
+
+      <div class="lp-trail-battle-add__step" data-step="unit" data-trail-battle-add-target="step">
+        <h2 class="lp-ask-number__question" id="trail-battle-add-unit-question"><%= t("strategy.rpg.trail.battle_add.unit") %></h2>
         <input type="text"
                id="trail-battle-add-unit"
                class="lp-trail-camp-edit__field"
@@ -89,43 +110,54 @@
                placeholder="<%= t('strategy.rpg.trail.default_unit_pages') %>"
                autocomplete="off"
                autocapitalize="none"
-               enterkeyhint="done"
-               data-error-spot
+               enterkeyhint="next"
+               aria-labelledby="trail-battle-add-unit-question"
                data-trail-battle-add-target="unit"
-               data-action="input->trail-battle-add#typed keydown->trail-battle-add#fieldKey">
-
-        <p class="lp-trail-camp-edit__label" id="trail-battle-add-goal"><%= t("strategy.rpg.trail.battle_add.goal") %> <small><%= t("strategy.rpg.trail.battle_add.goal_optional") %></small></p>
-        <div class="lp-trail-battle-add__goals" role="radiogroup" aria-labelledby="trail-battle-add-goal">
-          <% StrategyGoal::QUANTITY_GOALS.each do |goal| %>
-            <label>
-              <input type="radio"
-                     name="battle_add_goal"
-                     value="<%= goal %>"
-                     class="sr-only"
-                     data-trail-battle-add-target="goal"
-                     data-action="change->trail-battle-add#choose"
-                     <%= "checked" if goal == "total" %>>
-              <span><%= t("strategy.rpg.trail.battle_add.goal_#{goal}") %></span>
-            </label>
-          <% end %>
-        </div>
-
-        <div class="lp-trail-battle-add__amount" data-error-spot>
-          <input type="text"
-                 class="lp-trail-camp-edit__field"
-                 inputmode="decimal"
-                 maxlength="9"
-                 autocomplete="off"
-                 enterkeyhint="done"
-                 aria-labelledby="trail-battle-add-goal"
-                 data-trail-battle-add-target="amount"
-                 data-action="input->trail-battle-add#typed keydown->trail-battle-add#fieldKey">
-          <span data-trail-battle-add-target="unitEcho"></span>
-        </div>
+               data-action="input->trail-battle-add#typed">
       </div>
 
-      <p class="lp-trail-camp-edit__error" role="alert" hidden data-trail-battle-add-target="error"></p>
-      <button type="submit" class="lp-trail-camp-edit__save" data-trail-battle-add-target="save"><%= t("strategy.rpg.trail.add_battle") %></button>
-    </div>
-  </form>
+      <%# One tap each. "No" adds the battle at once, "Yes" asks what kind of goal. The words use what the climber counts. %>
+      <% { "goal" => %w[yes no], "kind" => %w[day total] }.each do |step, answers| %>
+        <div class="lp-trail-battle-add__step" data-step="<%= step %>" hidden data-trail-battle-add-target="step">
+          <h2 class="lp-ask-number__question"
+              tabindex="-1"
+              data-trail-battle-add-target="<%= step %>Question unitWords"
+              data-words="<%= t("strategy.rpg.trail.battle_add.#{step}") %>"></h2>
+          <% answers.each do |answer| %>
+            <button type="button"
+                    class="lp-trail-battle-add__choice"
+                    data-answer="<%= answer %>"
+                    data-trail-battle-add-target="answer"
+                    data-action="trail-battle-add#answer">
+              <span class="lp-trail-battle-add__words">
+                <strong data-trail-battle-add-target="unitWords" data-words="<%= t("strategy.rpg.trail.battle_add.#{step}_#{answer}") %>"></strong>
+                <small data-trail-battle-add-target="unitWords" data-words="<%= t("strategy.rpg.trail.battle_add.#{step}_#{answer}_hint") %>"></small>
+              </span>
+              <span class="lp-trail-battle-add__arrow" aria-hidden="true">›</span>
+            </button>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="lp-trail-battle-add__step" data-step="amount" hidden data-trail-battle-add-target="step">
+        <h2 class="lp-ask-number__question" id="trail-battle-add-amount-question" data-trail-battle-add-target="amountQuestion"></h2>
+        <label class="lp-ask-number__field">
+          <input type="text"
+                 class="lp-ask-number__amount"
+                 inputmode="decimal"
+                 maxlength="9"
+                 placeholder="0"
+                 autocomplete="off"
+                 enterkeyhint="done"
+                 aria-labelledby="trail-battle-add-amount-question"
+                 data-trail-battle-add-target="amount"
+                 data-action="input->trail-battle-add#typed">
+          <span class="lp-ask-number__unit" data-trail-battle-add-target="unitEcho"></span>
+        </label>
+      </div>
+
+      <p class="lp-ask-number__error" role="alert" hidden data-trail-battle-add-target="askError"></p>
+      <button type="submit" class="lp-ask-number__win" data-trail-battle-add-target="askSave"><%= t("strategy.rpg.trail.battle_add.next") %></button>
+    </form>
+  </dialog>
 </dialog>
