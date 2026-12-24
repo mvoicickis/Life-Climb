@@ -65,7 +65,6 @@
          data-trail-canvas-at-max-template-value="<%= t('title_limit.at_max') %>"
          data-trail-canvas-journey-id-value="<%= journey.id %>"
          data-trail-canvas-life-area-id-value="<%= area.id %>"
-         data-trail-canvas-quantity-log-url-value="<%= strategy_quantity_logs_path %>"
          data-trail-canvas-plant-failed-value="<%= t('strategy.rpg.trail.arrange.add_camp_failed') %>"
          data-trail-canvas-plant-need-name-value="<%= t('strategy.rpg.trail.camp_edit.need_name') %>"
          data-trail-camp-sheet-base-title-fallback-value="<%= t('strategy.rpg.trail.base_camp.kicker') %>"
@@ -348,79 +347,6 @@
         <% end %>
       </div>
     </div>
-  </div>
-
-  <%# Quantity log sheet for quantified camps %>
-  <div class="lp-trail-log"
-       data-trail-canvas-target="logSheet"
-       data-log-title-fallback="<%= t('strategy.rpg.trail.log_sheet.title_fallback') %>"
-       data-log-prompt-healthy-range="<%= t('strategy.rpg.trail.log_sheet.healthy_range') %>"
-       data-log-prompt-healthy-range-with-unit="<%= t('strategy.rpg.trail.log_sheet.healthy_range_with_unit') %>"
-       data-log-prompt-down="<%= t('strategy.rpg.trail.log_sheet.prompt_down') %>"
-       data-log-prompt-down-bare="<%= t('strategy.rpg.trail.log_sheet.prompt_down_bare') %>"
-       data-log-prompt-up="<%= t('strategy.rpg.trail.log_sheet.prompt_up') %>"
-       data-log-prompt-generic="<%= t('strategy.rpg.trail.log_sheet.prompt_generic') %>"
-       data-log-verdict-first="<%= t('strategy.rpg.trail.log_verdict.first') %>"
-       data-log-verdict-in-range="<%= t('strategy.rpg.trail.log_verdict.in_range') %>"
-       data-log-verdict-below="<%= t('strategy.rpg.trail.log_verdict.below') %>"
-       data-log-verdict-above="<%= t('strategy.rpg.trail.log_verdict.above') %>"
-       data-log-verdict-same="<%= t('strategy.rpg.trail.log_verdict.same') %>"
-       data-log-verdict-up-from="<%= t('strategy.rpg.trail.log_verdict.up_from') %>"
-       data-log-verdict-down-from="<%= t('strategy.rpg.trail.log_verdict.down_from') %>"
-       hidden
-       aria-hidden="true">
-    <button type="button"
-            class="lp-trail-log__backdrop"
-            data-action="click->trail-canvas#closeLog"
-            aria-label="<%= t('strategy.rpg.trail.log_sheet.cancel') %>"></button>
-    <form class="lp-trail-log__panel"
-          action="<%= strategy_quantity_logs_path %>"
-          method="post"
-          data-action="submit->trail-canvas#submitLog">
-      <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-      <input type="hidden" name="project_id" value="" data-trail-canvas-target="logProjectId">
-      <input type="hidden" name="battle_id" value="" data-trail-canvas-target="logBattleId">
-      <input type="hidden" name="life_journey_id" value="<%= journey.id %>">
-      <div class="lp-trail-log__head">
-        <span class="lp-trail-log__icon" aria-hidden="true">📈</span>
-        <div>
-          <p class="lp-trail-log__title" data-trail-canvas-target="logTitle"><%= t("strategy.rpg.trail.log_sheet.title") %></p>
-          <p class="lp-trail-log__prompt" data-trail-canvas-target="logPrompt"></p>
-          <p class="lp-trail-log__verdict"
-             data-trail-canvas-target="logVerdict"
-             hidden
-             aria-live="polite"></p>
-        </div>
-      </div>
-      <div class="lp-trail-log__meter">
-        <button type="button" class="lp-trail-log__step" data-action="click->trail-canvas#logMinus" aria-label="−">−</button>
-        <input type="text"
-               name="amount"
-               inputmode="decimal"
-               enterkeyhint="done"
-               readonly
-               class="lp-trail-log__amount"
-               value="1"
-               required
-               autocomplete="off"
-               data-trail-canvas-target="logAmount"
-               data-action="click->trail-canvas#armLogAmount input->trail-canvas#logAmountInput change->trail-canvas#logAmountInput">
-        <button type="button" class="lp-trail-log__step" data-action="click->trail-canvas#logPlus" aria-label="+">+</button>
-      </div>
-      <div class="lp-trail-log__quick" data-trail-canvas-target="logQuick">
-        <% [ 1, 5, 10, 25 ].each do |n| %>
-          <button type="button" class="lp-trail-log__chip" data-action="click->trail-canvas#logQuick" data-amount="<%= n %>"><%= n %></button>
-        <% end %>
-      </div>
-      <div class="lp-trail-log__actions">
-        <button type="button" class="lp-trail-log__cancel" data-action="click->trail-canvas#closeLog">
-          <%= t("strategy.rpg.trail.log_sheet.cancel") %>
-        </button>
-        <button type="submit" class="lp-trail-log__submit">
-          <%= t("strategy.rpg.trail.log_sheet.confirm") %>
-        </button>
-      </div>
-    </form>
   </div>
 
   <%# Visually hidden legacy list for objectives/edit menus + system tests. %>

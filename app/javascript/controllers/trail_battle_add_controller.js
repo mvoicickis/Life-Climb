@@ -1,6 +1,7 @@
 import PageOverCamp from "lib/page_over_camp"
 import { hapticTap } from "lib/lp_feedback"
 import { typeClick } from "lib/camp_form_feel"
+import { readNumber } from "lib/ask_number"
 import { RESTORE_EVENT } from "controllers/trail_camp_finish_controller"
 
 // "Read every day" typed in the name means the "Every day" switch.
@@ -176,19 +177,10 @@ export default class extends PageOverCamp {
     body.set("unit", unit)
     body.set("quantity_goal", this.picked(this.goalTargets))
 
-    const amount = this.number(this.amountTarget)
+    const amount = readNumber(this.amountTarget.value)
     if (amount === undefined) return this.missing(this.amountTarget, this.needNumberValue)
     if (amount !== null) body.set("target_amount", amount)
     return body
-  }
-
-  // null: nothing typed. undefined: not a number. "7,5" is a number too.
-  number(field) {
-    const text = field.value.trim().replace(",", ".")
-    if (!text) return null
-    if (!/^\d+(\.\d+)?$/.test(text)) return undefined
-    const value = Math.round(Number(text) * 100) / 100
-    return value > 0 ? value : undefined
   }
 
   missing(field, message) {

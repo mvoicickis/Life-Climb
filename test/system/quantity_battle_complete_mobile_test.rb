@@ -40,7 +40,7 @@ class QuantityBattleCompleteMobileTest < ApplicationSystemTestCase
     assert_selector "dialog.lp-quantity-complete[open]", wait: 3
     within("dialog.lp-quantity-complete[open]") do
       fill_in "dialog_amount", with: "12"
-      click_button I18n.t("strategy.quantity.log_confirm")
+      click_button I18n.t("strategy.quantity.ask.win")
     end
 
     assert_no_selector ".lp-today-v2-row[data-todo-id='#{@todo.id}']", wait: 8

@@ -60,6 +60,25 @@ class BattleReopensControllerTest < ActionDispatch::IntegrationTest
     assert_nil @battle.reload.completed_at
   end
 
+  test "undo of a battle that comes every day is only for today, older wins stay won" do
+    @battle.reopen!
+    @battle.update!(repeat: "daily")
+    days = [ Date.current - 2, Date.current - 1, Date.current ]
+    old_win, yesterday, today = days.map do |day|
+      @user.daily_todos.create!(
+        title: @battle.title, aspect_key: "career", scheduled_on: day,
+        strategy_goal: @battle, completed_at: day.in_time_zone.change(hour: 12)
+      )
+    end
+
+    post battle_reopen_path(@battle), as: :turbo_stream
+
+    assert_response :ok
+    assert_nil today.reload.completed_at
+    assert yesterday.reload.completed?
+    assert old_win.reload.completed?
+  end
+
   test "reopen is refused when the camp is already finished" do
     todo = ensure_battle_won_on_today!
     @project.manually_complete!

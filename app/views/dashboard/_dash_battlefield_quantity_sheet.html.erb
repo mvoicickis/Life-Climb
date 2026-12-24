@@ -1,47 +1,35 @@
-<%# Quantity log sheet for Today V2 battlefield row. locals: todo, project %>
+<%# "How many pages today?" for one counted battle on Today, the same window as on the Mountain. locals: todo, project %>
 <% todo = local_assigns.fetch(:todo) %>
 <% project = local_assigns.fetch(:project) %>
 
-<dialog class="lp-strategy-sheet is-project lp-quantity-complete"
+<dialog class="lp-strategy-sheet lp-quantity-complete lp-ask-number"
         id="qty-complete-<%= todo.id %>"
+        aria-labelledby="qty-complete-question-<%= todo.id %>"
         data-quantity-complete-target="dialog"
-        data-action="click->quantity-complete#backdropClose">
-  <div class="lp-strategy-sheet__panel">
-    <header class="lp-strategy-sheet__head">
-      <p class="lp-strategy-sheet__kind"><%= todo.title %></p>
-      <h2 class="lp-strategy-sheet__title">
-        <%= t("strategy.quantity.how_many", unit: project.unit) %>
-      </h2>
-      <button type="button"
-              class="lp-strategy-sheet__close"
-              data-action="click->quantity-complete#close"
-              aria-label="<%= t('strategy.sheet.close') %>">×</button>
-    </header>
-    <form class="lp-strategy-sheet__form lp-quantity-complete__form"
-          data-action="submit->quantity-complete#confirm">
-      <label class="lp-quantity-complete__field" for="qty-complete-input-<%= todo.id %>">
-        <span class="lp-quantity-complete__label"><%= project.unit %></span>
-        <%= number_field_tag :dialog_amount, nil,
-              id: "qty-complete-input-#{todo.id}",
-              class: "lp-rpg-input lp-quantity-complete__input",
-              min: "0.01",
-              step: "any",
-              inputmode: "decimal",
-              required: true,
-              autocomplete: "off",
-              placeholder: "0",
-              data: { quantity_complete_target: "amount" } %>
-      </label>
-      <div class="lp-strategy-sheet__footer is-split">
-        <button type="button"
-                class="lp-strategy-sheet__btn is-cancel"
-                data-action="click->quantity-complete#close">
-          <%= t("strategy.rpg.cancel") %>
-        </button>
-        <button type="submit" class="lp-strategy-sheet__btn is-save">
-          <%= t("strategy.quantity.log_confirm") %>
-        </button>
-      </div>
-    </form>
-  </div>
+        data-action="click->quantity-complete#backdropClose close->quantity-complete#closed">
+  <form class="lp-strategy-sheet__panel lp-ask-number__panel"
+        novalidate
+        data-action="submit->quantity-complete#confirm">
+    <button type="button"
+            class="lp-ask-number__close"
+            data-action="click->quantity-complete#close"
+            aria-label="<%= t('strategy.sheet.close') %>"><span aria-hidden="true">×</span></button>
+    <p class="lp-ask-number__battle"><%= todo.title %></p>
+    <h2 class="lp-ask-number__question" id="qty-complete-question-<%= todo.id %>"><%= project.unit.present? ? t("strategy.quantity.ask.question", unit: project.unit) : t("strategy.quantity.ask.question_bare") %></h2>
+    <label class="lp-ask-number__field" for="qty-complete-input-<%= todo.id %>">
+      <%= text_field_tag :dialog_amount, nil,
+            id: "qty-complete-input-#{todo.id}",
+            class: "lp-ask-number__amount",
+            inputmode: "decimal",
+            maxlength: 9,
+            placeholder: "0",
+            autocomplete: "off",
+            enterkeyhint: "done",
+            aria: { labelledby: "qty-complete-question-#{todo.id}" },
+            data: { quantity_complete_target: "amount", action: "input->quantity-complete#typed" } %>
+      <span class="lp-ask-number__unit"><%= project.unit %></span>
+    </label>
+    <p class="lp-ask-number__error" role="alert" hidden data-quantity-complete-target="error"><%= t("strategy.quantity.ask.need_number") %></p>
+    <button type="submit" class="lp-ask-number__win"><%= t("strategy.quantity.ask.win") %></button>
+  </form>
 </dialog>
