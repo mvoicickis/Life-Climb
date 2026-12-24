@@ -492,15 +492,18 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select ".lp-trail-plant input[name='track_quantity']", count: 0
   end
 
-  test "one add a battle page: just do it is picked, counting is folded away" do
+  test "one add a battle page: just do it is picked, counting asks one question at a time" do
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
     assert_select "dialog#trail-battle-add", count: 1
     assert_select "dialog#trail-battle-add" do
       assert_select "input[name=battle_add_way][value=do][checked]"
       assert_select "input[name=battle_add_way][value=count]:not([checked])"
-      assert_select "input[name=battle_add_goal]", count: StrategyGoal::QUANTITY_GOALS.size
-      assert_select "[data-trail-battle-add-target=countFields][hidden]"
+      assert_select "dialog.lp-ask-number:not([open]) [data-step]", count: 3
+      assert_select "[data-step]:not([hidden])", count: 1
+      assert_select "[data-step=unit]:not([hidden]) #trail-battle-add-unit"
+      goals = css_select("[data-step=goal] button[data-goal]").map { |button| button["data-goal"] }
+      assert_equal StrategyGoal::QUANTITY_GOALS.sort + [ "none" ], goals
       assert_select "input[data-trail-battle-add-target=everyDay]:not([checked])"
     end
   end

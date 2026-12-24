@@ -95,6 +95,9 @@ class FeelFoundationContractTest < ActiveSupport::TestCase
     assert_includes @strategy, 'burst(this.element, { density: "strategy"'
     assert_includes @strategy, "sound("
     refute_includes @strategy, "createOscillator"
+    # A battle won on the Mountain gets the same small party as on Today.
+    assert_includes @strategy, 'addEventListener("battle-day:celebrate"'
+    assert_includes @strategy, 'removeEventListener("battle-day:celebrate"'
   end
 
   test "sound module respects setting and reduced motion" do
