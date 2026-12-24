@@ -26,7 +26,7 @@ class FirstCampRevealsControllerTest < ActionDispatch::IntegrationTest
     )
   end
 
-  test "update with open_composer renders composer form visible in stream" do
+  test "update with open_composer asks the camp to open the add page" do
     todo = @user.daily_todos.for_day(Date.current).find_by!(strategy_goal_id: @seed.id)
     todo.update!(completed_at: Time.current)
 
@@ -35,8 +35,7 @@ class FirstCampRevealsControllerTest < ActionDispatch::IntegrationTest
           as: :turbo_stream
 
     assert_response :success
-    assert_includes response.body, "data-trail-battles-target=\"composerForm\""
-    refute_match(/data-trail-battles-target="composerForm"[^>]*\shidden/, response.body)
+    assert_includes response.body, 'data-trail-battles-open-composer-on-connect-value="true"'
   end
 
   test "update clears reveal flag and keeps seed battle" do

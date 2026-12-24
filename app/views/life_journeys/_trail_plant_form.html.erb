@@ -132,19 +132,6 @@
                   autocomplete="off"
                   data-trail-canvas-target="plantDescription"
                   data-action="input->trail-canvas#plantTyped"></textarea>
-        <button type="button"
-                class="lp-trail-plant__advanced-toggle"
-                data-action="click->trail-canvas#toggleAdvanced"
-                aria-expanded="false">
-          <span class="lp-trail-plant__advanced-copy">
-            <strong><%= t("strategy.rpg.trail.count_something") %></strong>
-            <small><%= t("strategy.rpg.trail.count_something_hint") %></small>
-          </span>
-          <span class="lp-trail-camp-edit__chevron" aria-hidden="true">›</span>
-        </button>
-        <div class="lp-trail-plant__advanced" data-trail-canvas-target="advanced" hidden>
-          <%= render "life_journeys/trail_plant_metrics", form_id: "trail-plant-qty" %>
-        </div>
       </div>
     </div>
   </form>

@@ -277,7 +277,8 @@ export default class extends Controller {
 
   onPopState() {
     if (!this._pushedHistory) return
-    if (document.getElementById("trail-camp-edit")?.dataset.ownsBack) return
+    // "Edit camp" or "Add a battle" is open on top: Back closes that page first.
+    if (document.querySelector("dialog[data-owns-back]")) return
     this.teardown()
   }
 

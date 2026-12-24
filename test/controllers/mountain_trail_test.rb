@@ -404,8 +404,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_no_match(/translation_missing/i, response.body)
     assert_select "#trail-base-sheet[data-trail-battles-need-days-value=?]",
                   I18n.t("strategy.rpg.trail.first_camp_reveal.need_days")
-    assert_select "#trail-battles-#{@project.id} .lp-trail-battles__daily-switch"
-    hint_sel = "#trail-battles-#{@project.id} .lp-trail-battles__daily-hint"
+    hint_sel = "dialog#trail-battle-add [data-trail-battle-add-target='everyDayHint']"
     assert_select hint_sel, text: I18n.t("strategy.rpg.trail.every_day_hint_off")
     assert_select "#{hint_sel}[data-on-text=?]", I18n.t("strategy.rpg.trail.every_day_hint_on")
     assert_select "#{hint_sel}[data-off-text=?]", I18n.t("strategy.rpg.trail.every_day_hint_off")
@@ -420,7 +419,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_select "#trail-base-sheet [id^='trail-base-battle-']", count: 0
     assert_select "#trail-base-sheet .lp-trail-battles__dock-spacer"
     assert_select "#trail-base-sheet .lp-trail-battles__composer.is-dock"
-    assert_select "#trail-battles-#{@project.id} textarea.lp-trail-battles__input[enterkeyhint='done']"
+    assert_select "#trail-battles-#{@project.id} form.lp-trail-battles__add", count: 0
     assert_select "#trail-base-sheet input.lp-trail-battles__input[enterkeyhint='done']"
     assert_select "#trail-battles-#{@project.id} .lp-trail-plant__wheel", count: 0
   end
@@ -488,11 +487,22 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_no_match %r{mountain_tent\.webp}, response.body
     assert_select ".lp-trail-plant__wheel", count: 0
     assert_select ".lp-trail-plant__hue-range", count: 0
-    assert_select ".lp-trail-plant__metric-card.is-selected", count: 0
-    assert css_select(".lp-trail-plant input[name='quantity_kind']").none? { |input| input["checked"] }
-    assert_select ".lp-trail-plant__metric-follow[hidden]"
-    assert_select ".lp-trail-plant__metric-fields[hidden]"
-    assert_select ".lp-trail-plant__ask-btn", minimum: 2
+    # Counting belongs to the battle, not to the camp.
+    assert_select ".lp-trail-plant input[name='quantity_kind']", count: 0
+    assert_select ".lp-trail-plant input[name='track_quantity']", count: 0
+  end
+
+  test "one add a battle page: just do it is picked, counting is folded away" do
+    get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
+    assert_response :success
+    assert_select "dialog#trail-battle-add", count: 1
+    assert_select "dialog#trail-battle-add" do
+      assert_select "input[name=battle_add_way][value=do][checked]"
+      assert_select "input[name=battle_add_way][value=count]:not([checked])"
+      assert_select "input[name=battle_add_goal]", count: StrategyGoal::QUANTITY_GOALS.size
+      assert_select "[data-trail-battle-add-target=countFields][hidden]"
+      assert_select "input[data-trail-battle-add-target=everyDay]:not([checked])"
+    end
   end
 
   test "planting a quantified camp without a target still tracks the number" do
@@ -603,7 +613,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match %(action="replace" target="trail-battles-#{@project.id}"), response.body
     assert_no_match %(action="append" target="trail-battles-list-#{@project.id}"), response.body
-    assert_match "data-trail-battles-open-composer-on-connect-value=\"true\"", response.body
+    assert_no_match "data-trail-battles-open-composer-on-connect-value=\"true\"", response.body
   end
 
   test "camp with a battle hides seed suggestion" do

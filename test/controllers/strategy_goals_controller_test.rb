@@ -379,7 +379,7 @@ class StrategyGoalsControllerTest < ActionDispatch::IntegrationTest
     assert_equal Mime[:turbo_stream].to_s, response.media_type
     assert_match %(action="replace" target="trail-battles-#{project.id}"), response.body
     assert_includes response.body, "Stay in sheet battle"
-    assert_includes response.body, 'data-trail-battles-open-composer-on-connect-value="true"'
+    assert_no_match 'data-trail-battles-open-composer-on-connect-value="true"', response.body
     assert_no_match "lp-trail-camp-idle", response.body
     assert_no_match(%r{href=["']/life_journeys/}, response.body)
     assert_no_match "trail-base-sheet", response.body

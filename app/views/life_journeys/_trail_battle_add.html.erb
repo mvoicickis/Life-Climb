@@ -1,0 +1,131 @@
+<%# Full-screen "Add a battle" page, one for all camps. trail-battles#openComposer opens it. locals: journey %>
+<dialog id="trail-battle-add"
+        class="lp-trail-camp-edit lp-trail-battle-add"
+        style="<%= mountain_trail_arrange_photo_style(local_assigns.fetch(:journey)) %>"
+        aria-labelledby="trail-battle-add-title"
+        data-trail-ignore
+        data-controller="trail-battle-add"
+        data-trail-battle-add-url-value="<%= strategy_goals_path %>"
+        data-trail-battle-add-not-saved-value="<%= t('strategy.rpg.trail.battle_add.not_saved') %>"
+        data-trail-battle-add-need-name-value="<%= t('strategy.rpg.trail.battle_add.need_name') %>"
+        data-trail-battle-add-need-unit-value="<%= t('strategy.rpg.trail.battle_add.need_unit') %>"
+        data-trail-battle-add-need-number-value="<%= t('strategy.rpg.trail.battle_add.need_number') %>"
+        data-action="cancel->trail-battle-add#cancel close->trail-battle-add#closed keydown->trail-battle-add#keepKeys">
+  <header class="lp-trail-arrange__top">
+    <div class="lp-trail-arrange__title-row">
+      <button type="button"
+              class="lp-trail-arrange__back"
+              data-action="trail-battle-add#close"
+              aria-label="<%= t('strategy.rpg.trail.arrange.back') %>">
+        <span aria-hidden="true">‹</span>
+      </button>
+      <h1 class="lp-trail-arrange__title" id="trail-battle-add-title"><%= t("strategy.rpg.trail.battle_add.title") %></h1>
+    </div>
+  </header>
+
+  <form class="lp-trail-camp-edit__scroll" novalidate data-action="submit->trail-battle-add#save">
+    <div class="lp-trail-camp-edit__card">
+      <label class="lp-trail-camp-edit__label" for="trail-battle-add-name"><%= t("strategy.rpg.trail.battle_add.name") %></label>
+      <div data-error-spot>
+        <%= render layout: "shared/title_limit_wrap" do %>
+          <input type="text"
+                 id="trail-battle-add-name"
+                 class="lp-trail-camp-edit__field"
+                 maxlength="<%= StrategyGoal::TITLE_MAX %>"
+                 placeholder="<%= t('strategy.rpg.trail.battle_placeholder') %>"
+                 autocomplete="off"
+                 enterkeyhint="done"
+                 data-trail-battle-add-target="name"
+                 data-action="input->trail-battle-add#typed keydown->trail-battle-add#nameKey">
+        <% end %>
+      </div>
+    </div>
+
+    <div class="lp-trail-camp-edit__card lp-trail-battle-add__how">
+      <div role="radiogroup" aria-labelledby="trail-battle-add-how" data-trail-battle-add-target="choices">
+        <p class="lp-trail-camp-edit__label" id="trail-battle-add-how"><%= t("strategy.rpg.trail.battle_add.how") %></p>
+        <% [ [ "do", "✅" ], [ "count", "🔢" ] ].each do |way, icon| %>
+          <label class="lp-trail-battle-add__choice">
+            <input type="radio"
+                   name="battle_add_way"
+                   value="<%= way %>"
+                   class="sr-only"
+                   data-trail-battle-add-target="way"
+                   data-action="change->trail-battle-add#choose"
+                   <%= "checked" if way == "do" %>>
+            <span class="lp-trail-battle-add__icon" aria-hidden="true"><%= icon %></span>
+            <span class="lp-trail-battle-add__words">
+              <strong><%= t("strategy.rpg.trail.battle_add.#{way}_title") %></strong>
+              <small><%= t("strategy.rpg.trail.battle_add.#{way}_hint") %></small>
+            </span>
+            <span class="lp-trail-battle-add__tick" aria-hidden="true">✓</span>
+          </label>
+        <% end %>
+      </div>
+
+      <div data-trail-battle-add-target="doFields">
+        <label class="lp-trail-battle-add__every-day">
+          <span class="lp-trail-battle-add__words">
+            <strong><%= t("strategy.rpg.trail.every_day") %></strong>
+            <small data-trail-battle-add-target="everyDayHint"
+                   data-on-text="<%= t('strategy.rpg.trail.every_day_hint_on') %>"
+                   data-off-text="<%= t('strategy.rpg.trail.every_day_hint_off') %>"><%= t("strategy.rpg.trail.every_day_hint_off") %></small>
+          </span>
+          <input type="checkbox"
+                 role="switch"
+                 class="sr-only"
+                 data-trail-battle-add-target="everyDay"
+                 data-action="change->trail-battle-add#choose">
+          <span class="lp-trail-battle-add__switch" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="lp-trail-battle-add__count" hidden data-trail-battle-add-target="countFields">
+        <label class="lp-trail-camp-edit__label" for="trail-battle-add-unit"><%= t("strategy.rpg.trail.battle_add.unit") %></label>
+        <input type="text"
+               id="trail-battle-add-unit"
+               class="lp-trail-camp-edit__field"
+               maxlength="40"
+               placeholder="<%= t('strategy.rpg.trail.default_unit_pages') %>"
+               autocomplete="off"
+               autocapitalize="none"
+               enterkeyhint="done"
+               data-error-spot
+               data-trail-battle-add-target="unit"
+               data-action="input->trail-battle-add#typed keydown->trail-battle-add#fieldKey">
+
+        <p class="lp-trail-camp-edit__label" id="trail-battle-add-goal"><%= t("strategy.rpg.trail.battle_add.goal") %> <small><%= t("strategy.rpg.trail.battle_add.goal_optional") %></small></p>
+        <div class="lp-trail-battle-add__goals" role="radiogroup" aria-labelledby="trail-battle-add-goal">
+          <% StrategyGoal::QUANTITY_GOALS.each do |goal| %>
+            <label>
+              <input type="radio"
+                     name="battle_add_goal"
+                     value="<%= goal %>"
+                     class="sr-only"
+                     data-trail-battle-add-target="goal"
+                     data-action="change->trail-battle-add#choose"
+                     <%= "checked" if goal == "total" %>>
+              <span><%= t("strategy.rpg.trail.battle_add.goal_#{goal}") %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <div class="lp-trail-battle-add__amount" data-error-spot>
+          <input type="text"
+                 class="lp-trail-camp-edit__field"
+                 inputmode="decimal"
+                 maxlength="9"
+                 autocomplete="off"
+                 enterkeyhint="done"
+                 aria-labelledby="trail-battle-add-goal"
+                 data-trail-battle-add-target="amount"
+                 data-action="input->trail-battle-add#typed keydown->trail-battle-add#fieldKey">
+          <span data-trail-battle-add-target="unitEcho"></span>
+        </div>
+      </div>
+
+      <p class="lp-trail-camp-edit__error" role="alert" hidden data-trail-battle-add-target="error"></p>
+      <button type="submit" class="lp-trail-camp-edit__save" data-trail-battle-add-target="save"><%= t("strategy.rpg.trail.add_battle") %></button>
+    </div>
+  </form>
+</dialog>

@@ -28,60 +28,6 @@
 <% first_camp_win_hint = local_assigns[:first_camp_win_hint] == true %>
 <% journey = local_assigns[:journey] %>
 <% accent = mountain_trail_project_accent(project) %>
-<% add_form = capture do %>
-  <%= form_with url: strategy_goals_path,
-        method: :post,
-        class: "lp-trail-battles__add",
-        data: {
-          turbo: true,
-          action: "submit->trail-battles#parseDraft turbo:submit-start->trail-battles#beginAddSubmit turbo:submit-end->trail-battles#battleAdded"
-        } do %>
-    <%= hidden_field_tag :life_area_id, area.id %>
-    <%= hidden_field_tag :life_journey_id, project.life_journey_id.presence || journey&.id || @journey&.id %>
-    <%= hidden_field_tag :parent_id, project.id %>
-    <%= hidden_field_tag :horizon, "day" %>
-    <%= hidden_field_tag :scheduled_on, Date.current %>
-    <%= hidden_field_tag :repeat, "none", data: { trail_battles_target: "repeatField" } %>
-    <div class="lp-trail-battles__composer-row" data-trail-battles-target="addRow">
-      <label class="lp-trail-battles__field">
-        <span class="sr-only"><%= t("strategy.rpg.trail.battle_placeholder") %></span>
-        <%= render layout: "shared/title_limit_wrap" do %>
-          <%= text_area_tag :title, nil,
-                required: true,
-                maxlength: StrategyGoal::TITLE_MAX,
-                rows: 1,
-                class: "lp-trail-battles__input lp-trail-battles__textarea",
-                placeholder: t("strategy.rpg.trail.battle_placeholder"),
-                autocomplete: "off",
-                enterkeyhint: "done",
-                data: {
-                  trail_battles_target: "titleField",
-                  action: "input->trail-battles#syncComposer input->trail-battles#growComposer keydown->trail-battles#composerKeydown blur->trail-battles#composerBlur"
-                } %>
-        <% end %>
-      </label>
-      <button type="submit"
-              class="lp-trail-battles__composer-add"
-              data-trail-battles-target="composerAddBtn"
-              disabled
-              aria-label="<%= t('strategy.rpg.trail.add_battle') %>">+</button>
-    </div>
-    <label class="lp-trail-battles__daily-switch">
-      <input type="checkbox"
-             class="lp-trail-battles__daily-check sr-only"
-             data-trail-battles-target="dailyToggle"
-             data-action="change->trail-battles#toggleDaily">
-      <span class="lp-trail-battles__body">
-        <span class="lp-trail-battles__daily-label"><%= t("strategy.rpg.trail.every_day") %></span>
-        <p class="lp-trail-battles__daily-hint"
-           data-trail-battles-target="dailyHint"
-           data-on-text="<%= t("strategy.rpg.trail.every_day_hint_on") %>"
-           data-off-text="<%= t("strategy.rpg.trail.every_day_hint_off") %>"><%= t("strategy.rpg.trail.every_day_hint_off") %></p>
-      </span>
-      <span class="lp-trail-battles__switch" aria-hidden="true"></span>
-    </label>
-  <% end %>
-<% end %>
 
 <div class="lp-trail-battles <%= 'is-pages-mode' if pages_mode %>"
      id="trail-battles-<%= project.id %>"
@@ -139,9 +85,7 @@
       <% elsif camp_idle_variant %>
         <%= render "life_journeys/trail_camp_empty_state",
               project: project,
-              variant: camp_idle_variant,
-              add_form: add_form,
-              open_composer: open_composer %>
+              variant: camp_idle_variant %>
       <% else %>
         <% unless composer_only %>
           <ul class="lp-trail-battles__list" id="trail-battles-list-<%= project.id %>">
@@ -156,20 +100,13 @@
           </ul>
         <% end %>
 
-        <div class="lp-trail-battles__composer<%= " is-open" if open_composer %><%= " is-finish-pinned" if composer_only %>"
-             data-trail-battles-target="composer">
+        <div class="lp-trail-battles__composer<%= " is-finish-pinned" if composer_only %>">
           <button type="button"
                   class="lp-trail-battles__composer-trigger"
                   data-trail-battles-target="composerTrigger"
-                  data-action="click->trail-battles#openComposer"
-                  <%= "hidden" if open_composer %>>
+                  data-action="click->trail-battles#openComposer">
             + <%= t("strategy.rpg.trail.add_battle") %>
           </button>
-          <div class="lp-trail-battles__composer-form lp-frost"
-               data-trail-battles-target="composerForm"
-               <%= "hidden" unless open_composer %>>
-            <%= add_form %>
-          </div>
         </div>
       <% end %>
     </div>

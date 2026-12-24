@@ -5945,10 +5945,8 @@ html:has(.lp-rpg.is-focus-phase.is-first-climb.is-v4-phone) body,
   font-weight: 700;
 }
 
-.lp-trail-log__verdict[data-tone="good"] { color: #16a34a; }
-.lp-trail-log__verdict[data-tone="bad"] { color: #dc2626; }
-.lp-trail-log__verdict[data-tone="warn"] { color: #d97706; }
-.lp-trail-log__verdict[data-tone="neutral"] { color: #5a635b; }
+/* Up or down from last time is a fact, not a grade: never red. */
+.lp-trail-log__verdict { color: #5a635b; }
 
 .lp-trail-destination {
   position: absolute;
@@ -7622,6 +7620,194 @@ body.is-arrange-open #trail-toast-host .lp-toast {
   color: var(--lp-muted, #475569);
   font-size: 0.8125rem;
   font-weight: 600;
+}
+
+/* "Add a battle": the same page as "Edit camp", with two ways to win a battle. */
+.lp-trail-battle-add [hidden] {
+  display: none !important;
+}
+
+.lp-trail-battle-add__how {
+  margin-top: 0.75rem;
+}
+
+.lp-trail-battle-add__choice,
+.lp-trail-battle-add__every-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.lp-trail-battle-add__choice {
+  border: 2px solid var(--lp-border, #e2e8f0);
+  background: var(--lp-surface, #fff);
+  transition: border-color 0.15s ease;
+}
+
+.lp-trail-battle-add__choice + .lp-trail-battle-add__choice {
+  margin-top: 0.5rem;
+}
+
+.lp-trail-battle-add__choice:has(input:checked) {
+  border-color: var(--lp-ink);
+}
+
+.lp-trail-battle-add__choice:active {
+  transform: scale(0.98);
+}
+
+.lp-trail-battle-add__icon {
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.lp-trail-battle-add__words {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.lp-trail-battle-add__words strong,
+.lp-trail-battle-add__words small {
+  display: block;
+}
+
+.lp-trail-battle-add__words strong {
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.lp-trail-battle-add__words small,
+.lp-trail-battle-add .lp-trail-camp-edit__label small {
+  color: var(--lp-muted, #475569);
+  font-size: 0.84375rem;
+  font-weight: 700;
+}
+
+.lp-trail-battle-add__tick {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  background: var(--lp-ink);
+  color: var(--lp-surface, #fff);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.15s ease, transform 0.2s cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+
+.lp-trail-battle-add__choice input:checked ~ .lp-trail-battle-add__tick {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.lp-trail-battle-add__every-day {
+  margin-top: 0.75rem;
+  background: color-mix(in srgb, var(--lp-ink) 6%, var(--lp-surface, #fff));
+}
+
+[data-trail-battle-add-target="choices"][hidden] + div .lp-trail-battle-add__every-day {
+  margin-top: 0;
+}
+
+/* In ink, not green: green is only for the one button. */
+.lp-trail-battle-add__switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lp-ink) 28%, var(--lp-surface, #fff));
+  transition: background 0.18s ease;
+}
+
+.lp-trail-battle-add__switch::after {
+  content: "";
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  background: var(--lp-surface, #fff);
+  transition: transform 0.18s ease;
+}
+
+.lp-trail-battle-add input:checked + .lp-trail-battle-add__switch {
+  background: var(--lp-ink);
+}
+
+.lp-trail-battle-add input:checked + .lp-trail-battle-add__switch::after {
+  transform: translateX(1.25rem);
+}
+
+.lp-trail-battle-add__count {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1rem;
+}
+
+.lp-trail-battle-add__count > * + .lp-trail-camp-edit__label {
+  margin-top: 1rem;
+}
+
+.lp-trail-battle-add__goals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--lp-ink) 8%, var(--lp-surface, #fff));
+}
+
+.lp-trail-battle-add__goals span {
+  display: grid;
+  place-items: center;
+  min-height: var(--lp-tap, 2.75rem);
+  border-radius: 12px;
+  color: var(--lp-muted, #475569);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lp-trail-battle-add__goals input:checked + span {
+  background: var(--lp-surface, #fff);
+  color: var(--lp-ink);
+  font-weight: 900;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--lp-ink) 18%, transparent);
+}
+
+.lp-trail-battle-add__amount {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+  font-weight: 800;
+}
+
+.lp-trail-battle-add__amount .lp-trail-camp-edit__field {
+  flex: 0 0 auto;
+  width: 6.5rem;
+  text-align: center;
+}
+
+.lp-trail-battle-add__amount span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lp-trail-battle-add label:has(input:focus-visible) {
+  outline: 3px solid color-mix(in srgb, var(--lp-ink) 30%, transparent);
+  outline-offset: 2px;
 }
 
 .lp-trail-sheet__title[data-action] {
