@@ -501,7 +501,6 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
       assert_select "input[name=battle_add_way][value=count]:not([checked])"
       assert_select "input[name=battle_add_goal]", count: StrategyGoal::QUANTITY_GOALS.size
       assert_select "[data-trail-battle-add-target=countFields][hidden]"
-      assert_select "[data-trail-battle-add-target=more][hidden]"
       assert_select "input[data-trail-battle-add-target=everyDay]:not([checked])"
     end
   end

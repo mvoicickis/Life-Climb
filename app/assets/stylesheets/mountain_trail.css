@@ -5945,10 +5945,8 @@ html:has(.lp-rpg.is-focus-phase.is-first-climb.is-v4-phone) body,
   font-weight: 700;
 }
 
-.lp-trail-log__verdict[data-tone="good"] { color: #16a34a; }
-.lp-trail-log__verdict[data-tone="bad"] { color: #dc2626; }
-.lp-trail-log__verdict[data-tone="warn"] { color: #d97706; }
-.lp-trail-log__verdict[data-tone="neutral"] { color: #5a635b; }
+/* Up or down from last time is a fact, not a grade: never red. */
+.lp-trail-log__verdict { color: #5a635b; }
 
 .lp-trail-destination {
   position: absolute;
@@ -7685,8 +7683,7 @@ body.is-arrange-open #trail-toast-host .lp-toast {
 }
 
 .lp-trail-battle-add__words small,
-.lp-trail-battle-add .lp-trail-camp-edit__label small,
-.lp-trail-battle-add__more-toggle small {
+.lp-trail-battle-add .lp-trail-camp-edit__label small {
   color: var(--lp-muted, #475569);
   font-size: 0.84375rem;
   font-weight: 700;
@@ -7803,45 +7800,9 @@ body.is-arrange-open #trail-toast-host .lp-toast {
   text-align: center;
 }
 
-.lp-trail-battle-add__amount[data-trail-battle-add-target="between"] .lp-trail-camp-edit__field {
-  width: 4.5rem;
-  padding-inline: 0.5rem;
-}
-
 .lp-trail-battle-add__amount span {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-/* With "More" open the numbers come after the choice they belong to. */
-.lp-trail-battle-add__count:has(.lp-trail-battle-add__more:not([hidden]) [aria-expanded="true"]) [data-trail-battle-add-target="amountRow"] {
-  order: 1;
-}
-
-[data-trail-battle-add-target="amountRow"] + .lp-trail-camp-edit__error {
-  order: 1;
-}
-
-.lp-trail-battle-add__more-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: var(--lp-tap, 2.75rem);
-  padding: 0 0.125rem;
-  border: 0;
-  background: transparent;
-  color: var(--lp-ink);
-  font: inherit;
-  cursor: pointer;
-}
-
-.lp-trail-battle-add__more-toggle strong {
-  font-size: 1rem;
-  font-weight: 900;
-}
-
-.lp-trail-battle-add__more-toggle[aria-expanded="true"] .lp-trail-camp-edit__chevron {
-  transform: rotate(90deg);
 }
 
 .lp-trail-battle-add label:has(input:focus-visible) {

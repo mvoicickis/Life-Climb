@@ -584,33 +584,24 @@ export default class extends Controller {
 
     const { kind, rangeMin, rangeMax, lastLog } = this._logContext
     let text
-    let tone = "neutral"
 
     if (kind === "range" && Number.isFinite(rangeMin) && Number.isFinite(rangeMax)) {
       if (val < rangeMin) {
         text = this.verdictTemplate("below")
-        tone = "bad"
       } else if (val > rangeMax) {
         text = this.verdictTemplate("above")
-        tone = "bad"
       } else {
         text = this.verdictTemplate("in_range")
-        tone = "good"
       }
     } else if (!Number.isFinite(lastLog)) {
       text = this.verdictTemplate("first")
-      tone = "neutral"
     } else if (val === lastLog) {
       text = this.verdictTemplate("same", { prev: lastLog })
-      tone = "warn"
     } else {
-      const better = kind === "down" ? val < lastLog : val > lastLog
-      text = this.verdictTemplate(better ? (kind === "down" ? "down_from" : "up_from") : (kind === "down" ? "up_from" : "down_from"), { prev: lastLog })
-      tone = better ? "good" : "bad"
+      text = this.verdictTemplate(val > lastLog ? "up_from" : "down_from", { prev: lastLog })
     }
 
     this.logVerdictTarget.textContent = text
-    this.logVerdictTarget.dataset.tone = tone
     this.logVerdictTarget.hidden = false
   }
 

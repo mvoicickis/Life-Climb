@@ -64,6 +64,11 @@ class MountainTrailCampSheetStylesTest < ActiveSupport::TestCase
     )
   end
 
+  test "a lower number than last time is never shown in red" do
+    assert_match(/\.lp-trail-log__verdict \{ color: #5a635b; \}/, @css)
+    refute_match(/lp-trail-log__verdict\[data-tone/, @css)
+  end
+
   test "no media query narrows camp sheet panel below full width" do
     refute_match(
       /@media[^{]*\{[\s\S]*?\.lp-trail-sheet__panel[\s\S]*?max-width:\s*28rem/m,

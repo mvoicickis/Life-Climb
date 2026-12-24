@@ -1,5 +1,5 @@
 import PageOverCamp from "lib/page_over_camp"
-import { hapticTap, prefersReducedMotion } from "lib/lp_feedback"
+import { hapticTap } from "lib/lp_feedback"
 import { typeClick } from "lib/camp_form_feel"
 import { RESTORE_EVENT } from "controllers/trail_camp_finish_controller"
 
@@ -11,8 +11,7 @@ const EVERY_DAY_WORDS = /^(.*?)\s*,?\s*(?:daily|every day)$/i
 export default class extends PageOverCamp {
   static targets = [
     "name", "choices", "way", "doFields", "countFields", "everyDay", "everyDayHint",
-    "unit", "unitEcho", "goal", "amountRow", "single", "amount", "between", "min", "max",
-    "moreBox", "moreToggle", "moreChoice", "more", "limit", "error", "save"
+    "unit", "unitEcho", "goal", "amount", "error", "save"
   ]
 
   static values = {
@@ -20,9 +19,7 @@ export default class extends PageOverCamp {
     notSaved: String,
     needName: String,
     needUnit: String,
-    needNumber: String,
-    needBoth: String,
-    wrongOrder: String
+    needNumber: String
   }
 
   open(campId) {
@@ -53,14 +50,12 @@ export default class extends PageOverCamp {
   }
 
   reset() {
-    ;[ this.nameTarget, this.unitTarget, this.amountTarget, this.minTarget, this.maxTarget ].forEach((field) => {
+    ;[ this.nameTarget, this.unitTarget, this.amountTarget ].forEach((field) => {
       field.value = ""
     })
     this.everyDayTarget.checked = false
     this.pick(this.wayTargets, "do")
     this.pick(this.goalTargets, "total")
-    this.pick(this.limitTargets, "least")
-    this.setMore(false)
   }
 
   pick(radios, value) {
@@ -73,11 +68,6 @@ export default class extends PageOverCamp {
 
   get counting() {
     return this.picked(this.wayTargets) === "count"
-  }
-
-  // At most and between only make sense for each day.
-  get limit() {
-    return this.picked(this.goalTargets) === "day" ? this.picked(this.limitTargets) : "least"
   }
 
   typed() {
@@ -105,36 +95,11 @@ export default class extends PageOverCamp {
     this.sync()
   }
 
-  toggleMore() {
-    hapticTap()
-    this.setMore(this.moreTarget.hidden)
-    if (!this.moreTarget.hidden) {
-      this.moreTarget.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" })
-    }
-  }
-
-  setMore(open) {
-    this.moreTarget.hidden = !open
-    this.moreToggleTarget.setAttribute("aria-expanded", open ? "true" : "false")
-    this.syncMoreChoice()
-  }
-
-  // A choice that is on stays readable when "More" is folded.
-  syncMoreChoice() {
-    const picked = this.limitTargets.find((radio) => radio.checked)
-    const show = this.moreTarget.hidden && picked && picked.value !== "least"
-    this.moreChoiceTarget.textContent = show ? picked.dataset.label : ""
-  }
-
   sync() {
     this.doFieldsTarget.hidden = this.counting
     this.countFieldsTarget.hidden = !this.counting
-    this.moreBoxTarget.hidden = this.picked(this.goalTargets) !== "day"
-    this.singleTarget.hidden = this.limit === "between"
-    this.betweenTarget.hidden = this.limit !== "between"
     const hint = this.everyDayHintTarget.dataset
     this.everyDayHintTarget.textContent = this.everyDayTarget.checked ? hint.onText : hint.offText
-    this.syncMoreChoice()
     this.syncUnit()
   }
 
@@ -207,36 +172,23 @@ export default class extends PageOverCamp {
     if (!unit) return this.missing(this.unitTarget, this.needUnitValue)
 
     body.set("track_quantity", "1")
+    body.set("quantity_kind", "up")
     body.set("unit", unit)
     body.set("quantity_goal", this.picked(this.goalTargets))
 
-    if (this.limit === "between") {
-      const min = this.number(this.minTarget, { zero: true })
-      const max = this.number(this.maxTarget)
-      if (min === null || min === undefined) return this.missing(this.minTarget, this.needBothValue)
-      if (max === null || max === undefined) return this.missing(this.maxTarget, this.needBothValue)
-      if (min >= max) return this.missing(this.maxTarget, this.wrongOrderValue)
-      body.set("quantity_kind", "range")
-      body.set("range_min", min)
-      body.set("range_max", max)
-      return body
-    }
-
     const amount = this.number(this.amountTarget)
     if (amount === undefined) return this.missing(this.amountTarget, this.needNumberValue)
-    // Without a number there is nothing to stay under, so the battle just counts.
-    body.set("quantity_kind", this.limit === "most" && amount !== null ? "down" : "up")
     if (amount !== null) body.set("target_amount", amount)
     return body
   }
 
   // null: nothing typed. undefined: not a number. "7,5" is a number too.
-  number(field, { zero = false } = {}) {
+  number(field) {
     const text = field.value.trim().replace(",", ".")
     if (!text) return null
     if (!/^\d+(\.\d+)?$/.test(text)) return undefined
     const value = Math.round(Number(text) * 100) / 100
-    return value > 0 || (zero && value === 0) ? value : undefined
+    return value > 0 ? value : undefined
   }
 
   missing(field, message) {
