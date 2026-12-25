@@ -139,6 +139,10 @@
       <% end %>
 
       <%= yield %>
+
+      <% if authenticated? && content_for?(:lp_game) && (camp = camp_day_window_camp) %>
+        <%= render "shared/camp_day_window", camp: camp %>
+      <% end %>
     </main>
   </body>
 </html>

@@ -18,6 +18,7 @@ class LpOverlayQueueTest < ActiveSupport::TestCase
     assert_includes @source, "camp_finished: 15"
     assert_includes @source, "streak: 20"
     assert_includes @source, "climb_reward: 30"
+    assert_includes @source, "camp_day: 35"
     assert_includes @source, "push_offer: 40"
     assert_includes @source, "export function enqueue"
     assert_includes @source, "export function release"

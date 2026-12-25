@@ -5,6 +5,7 @@ class StrategyGoalCompletionsController < ApplicationController
   include MountainSheetRefresh
   include TrailMountainSummitSwap
   include Dashboard::TodaySurface
+  include Dashboard::CampFinishedMoment
 
   before_action :require_planning_v2
   before_action :set_goal
@@ -19,6 +20,9 @@ class StrategyGoalCompletionsController < ApplicationController
     capture_trail_summit_was_summit!(plan)
     @goal.manually_complete!
     Strategy::SyncCompletion.resync!(node: @goal)
+    # "Yes, I made it": Today opens next and shows the party there (dashboard?camp_finished=ID).
+    return head(:no_content) if params[:camp_day].present?
+
     assign_completion_stream_context!
     assign_today_camp_finish_stream!
     assign_today_camp_finished_moment!
@@ -123,15 +127,7 @@ class StrategyGoalCompletionsController < ApplicationController
     return unless today_finish?
     return if @project.blank?
 
-    nodes = Array(@trail&.nodes)
-    @camp_finished_moment = {
-      camp_name: @project.title,
-      battles_won: helpers.mountain_trail_camp_days(@project).count { |day| day.completed_at.present? },
-      days_climbed: @today_days_climbed.to_i,
-      camps_done: nodes.count { |node| node.state == :done },
-      camps_total: [ nodes.size, 1 ].max,
-      summit: nodes.present? && nodes.all? { |node| node.state == :done }
-    }
+    @camp_finished_moment = camp_finished_moment_for(@project, nodes: Array(@trail&.nodes))
   end
 
   def respond_completion(action)

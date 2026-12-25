@@ -16,6 +16,7 @@ export default class extends Controller {
 
   connect() {
     this.readLabelValues()
+    this.dropLinkParam()
     this.element.hidden = true
     this._onBeforeVisit = () => this.clearOverlayOpen()
     document.addEventListener("turbo:before-visit", this._onBeforeVisit)
@@ -29,6 +30,14 @@ export default class extends Controller {
     document.removeEventListener("turbo:before-visit", this._onBeforeVisit)
     this.clearOverlayOpen()
     release("camp_finished")
+  }
+
+  // Opened with ?camp_finished=ID: loading the page again is not a second party.
+  dropLinkParam() {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has("camp_finished")) return
+    url.searchParams.delete("camp_finished")
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`)
   }
 
   readLabelValues() {

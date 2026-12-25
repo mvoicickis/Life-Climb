@@ -329,6 +329,12 @@ class StrategyGoal < ApplicationRecord
     (aim_on - user.local_today).to_i
   end
 
+  # "Your day is here!": the climber's own date has come, and the camp is still open.
+  def aim_day_here?
+    days = days_to_aim
+    days.present? && days <= 0
+  end
+
   def time_marker
     day? ? scheduled_on : due_on
   end

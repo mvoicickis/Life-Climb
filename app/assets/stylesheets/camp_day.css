@@ -1,0 +1,256 @@
+/* "Your day is here!": the climber's animal asks about a camp. The window, and the card in the camp. */
+.lp-camp-day {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: calc(4rem + var(--lp-safe-top, 0px)) 1.25rem calc(1rem + var(--lp-safe-bottom, 0px));
+  border: 0;
+  background: transparent;
+  color: #0f172a;
+  font-family: var(--lp-font-ui, "Nunito", system-ui, sans-serif);
+  overflow: hidden auto;
+}
+
+.lp-camp-day[open] {
+  display: grid;
+  place-items: center;
+}
+
+.lp-camp-day::backdrop {
+  background: rgba(15, 23, 42, 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Everything is dark and blurred once already, behind the first window. */
+.lp-camp-day .lp-ask-number.lp-ask-number::backdrop {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.lp-camp-day__close {
+  position: absolute;
+  top: calc(1rem + var(--lp-safe-top, 0px));
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font: inherit;
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lp-camp-day__stage {
+  width: 100%;
+  max-width: 24rem;
+  text-align: center;
+  transition: opacity 0.18s ease;
+}
+
+.lp-camp-day[open] .lp-camp-day__stage {
+  animation: lp-camp-day-in 0.42s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.lp-camp-day.is-closing .lp-camp-day__stage {
+  animation: lp-camp-day-out 0.22s ease-in forwards;
+}
+
+.lp-camp-day__stage.is-behind {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes lp-camp-day-in {
+  from { opacity: 0; transform: translateY(1.5rem) scale(0.92); }
+}
+
+@keyframes lp-camp-day-out {
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+.lp-camp-day__bubble {
+  position: relative;
+  margin: 0 1.25rem;
+  padding: 0.875rem 1rem;
+  border-radius: 18px;
+  background: #fff;
+  font-size: 1.3125rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.lp-camp-day__bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -0.4375rem;
+  left: 66%;
+  width: 1rem;
+  height: 1rem;
+  background: #fff;
+  transform: rotate(45deg);
+}
+
+.lp-camp-day__pair {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin: 1.375rem 0 -2.875rem;
+}
+
+.lp-camp-day__tent,
+.lp-camp-day__animal {
+  display: grid;
+  place-items: center;
+  width: 7.75rem;
+  height: 7.75rem;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lp-camp-day__tent {
+  border: 6px solid var(--lp-green, #57d35b);
+  background: #eee7dc;
+}
+
+.lp-camp-day__tent img {
+  width: 5.875rem;
+  height: auto;
+}
+
+.lp-camp-day__animal {
+  margin-left: -0.5rem;
+  border: 6px solid #fff;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+}
+
+.lp-camp-day__animal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lp-camp-day__card {
+  padding: 3.875rem 1.25rem 0.75rem;
+  border-radius: 28px;
+  background: #fff;
+}
+
+.lp-camp-day__camp {
+  margin: 0 0 0.25rem;
+  color: #475569;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.lp-camp-day__question {
+  margin: 0;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 1.375rem;
+  font-weight: 900;
+  line-height: 1.2;
+  text-wrap: balance;
+  outline: none;
+}
+
+.lp-camp-day__yes,
+.lp-camp-day__more {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  color: #0f172a;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.lp-camp-day__yes {
+  min-height: 3.375rem;
+  margin-top: 1.125rem;
+  background: var(--lp-green, #57d35b);
+  font-size: 1.125rem;
+  font-weight: 900;
+}
+
+.lp-camp-day__more {
+  min-height: 3rem;
+  margin-top: 0.25rem;
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.lp-camp-day__yes:active,
+.lp-camp-day__more:active {
+  transform: scale(0.97);
+}
+
+.lp-camp-day__yes.is-saving,
+.lp-camp-day__more.is-saving {
+  opacity: 0.6;
+}
+
+.lp-camp-day__error {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+/* "No problem! Your new day is 22 January." */
+.lp-camp-day__stage.is-moved .lp-camp-day__yes,
+.lp-camp-day__stage.is-moved .lp-camp-day__more {
+  display: none;
+}
+
+.lp-camp-day__stage.is-moved .lp-camp-day__card {
+  padding-bottom: 1.5rem;
+}
+
+.lp-camp-day-card {
+  flex-shrink: 0;
+  width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 1.125rem 1rem 0.5rem;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--lp-shadow-card, 0 4px 14px rgba(15, 23, 42, 0.12));
+  color: #0f172a;
+  font-family: var(--lp-font-ui, "Nunito", system-ui, sans-serif);
+  text-align: center;
+}
+
+.lp-camp-day-card .lp-camp-day__question {
+  font-size: 1.25rem;
+}
+
+.lp-camp-day-card .lp-camp-day__yes {
+  margin-top: 0.875rem;
+}
+
+/* One green on the screen: while the question waits, "Add battle" is quiet. */
+.lp-trail.is-v4 .lp-trail-battles:has(.lp-camp-day-card) .lp-trail-battles__composer-trigger {
+  background: var(--lp-surface, #fff);
+  color: var(--lp-ink, #0f172a);
+  box-shadow: var(--lp-shadow-card, 0 4px 14px rgba(15, 23, 42, 0.12));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-camp-day[open] .lp-camp-day__stage,
+  .lp-camp-day.is-closing .lp-camp-day__stage {
+    animation: none;
+  }
+}

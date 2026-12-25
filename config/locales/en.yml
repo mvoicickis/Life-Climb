@@ -1211,6 +1211,16 @@ en:
           why: "Why it matters"
           not_saved: "Not saved. Tap Save to try again."
           need_name: "Give your camp a name."
+        camp_day:
+          bubble: "Your day is here!"
+          question: "Did you finish this camp?"
+          finish: "Yes, I made it"
+          more_time: "Give me more time"
+          more_question: "How much more time do you want?"
+          moved_bubble: "No problem!"
+          moved: "Your new day is %{day}."
+          close: "Close"
+          not_saved: "Not saved. Please try again."
         aim_date:
           words:
             empty: "Aim for a date"

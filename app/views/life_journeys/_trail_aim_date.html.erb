@@ -14,51 +14,5 @@
     <span class="lp-trail-battle-add__arrow" aria-hidden="true">›</span>
   </button>
 
-  <dialog class="lp-ask-number"
-          aria-labelledby="<%= id %>-question"
-          data-aim-date-target="ask"
-          data-action="cancel->aim-date#back close->aim-date#closed click->aim-date#outside keydown->aim-date#keepKeys">
-    <div class="lp-ask-number__panel">
-      <button type="button"
-              class="lp-ask-number__close is-back"
-              data-action="aim-date#back"
-              aria-label="<%= t('strategy.rpg.trail.arrange.back') %>"><span aria-hidden="true">‹</span></button>
-      <p class="lp-ask-number__battle" data-aim-date-target="camp"></p>
-      <h2 class="lp-ask-number__question lp-trail-aim__question"
-          id="<%= id %>-question"
-          tabindex="-1"
-          data-aim-date-target="question"><%= t("strategy.rpg.trail.aim_date.question") %></h2>
-
-      <% %w[week two_weeks month].each do |choice| %>
-        <button type="button"
-                class="lp-trail-battle-add__choice"
-                data-choice="<%= choice %>"
-                data-aim-date-target="choice"
-                data-action="aim-date#pick">
-          <span class="lp-trail-battle-add__words">
-            <strong><%= t("strategy.rpg.trail.aim_date.#{choice}") %></strong>
-            <small></small>
-          </span>
-          <span class="lp-trail-battle-add__arrow" aria-hidden="true"></span>
-        </button>
-      <% end %>
-
-      <%# The phone's own calendar lies invisible over the whole row. form="": Enter in it must not save the camp. %>
-      <label class="lp-trail-battle-add__choice" data-choice="other" data-aim-date-target="choice">
-        <span class="lp-trail-battle-add__words">
-          <strong><%= t("strategy.rpg.trail.aim_date.other") %></strong>
-          <small data-words="<%= t('strategy.rpg.trail.aim_date.other_hint') %>"></small>
-        </span>
-        <span class="lp-trail-battle-add__arrow" aria-hidden="true"></span>
-        <input type="date"
-               form=""
-               class="lp-trail-aim__calendar"
-               aria-label="<%= t('strategy.rpg.trail.aim_date.other') %>"
-               data-aim-date-target="calendar"
-               data-action="change->aim-date#pickFromCalendar">
-      </label>
-
-      <button type="button" class="lp-trail-aim__none" hidden data-aim-date-target="none" data-action="aim-date#clear"><%= t("strategy.rpg.trail.aim_date.none") %></button>
-    </div>
-  </dialog>
+  <%= render "shared/aim_date_window", id: id, question: t("strategy.rpg.trail.aim_date.question") %>
 </div>

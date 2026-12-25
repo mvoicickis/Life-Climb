@@ -106,7 +106,68 @@ class StrategyGoalCampDaysControllerTest < ActionDispatch::IntegrationTest
     assert_equal Date.new(2027, 1, 8), @camp.reload.aim_on
   end
 
+  test "the window comes up on all four tabs, with the camp's name, and only until it was seen" do
+    tabs = [ dashboard_path, mountain_path, life_points_path, settings_path ]
+    tabs.each do |tab|
+      get tab
+      assert_response :success, tab
+      assert_select "#camp-day-window dialog .lp-camp-day__camp", text: "Run my first 5K", count: 1
+      assert_no_match(/translation[_ ]missing/i, css_select("#camp-day-window").to_s)
+    end
+
+    post strategy_goal_camp_day_path(@camp)
+    tabs.each do |tab|
+      get tab
+      assert_select "#camp-day-window", count: 0
+    end
+  end
+
+  test "the question waits in the camp until there is a new day" do
+    post strategy_goal_camp_day_path(@camp)
+    get mountain_path
+    assert_select "#trail-battles-#{@camp.id} .lp-camp-day-card", text: /Did you finish this camp\?/, count: 1
+
+    patch strategy_goal_camp_day_path(@camp), params: { aim_on: "2027-01-22" }
+    get mountain_path
+    assert_select "#trail-battles-#{@camp.id}", count: 1
+    assert_select ".lp-camp-day-card", count: 0
+  end
+
+  test "yes, I made it: the camp is finished and Today shows the party once" do
+    camp!("Read a book", Date.new(2027, 2, 1)) # another open camp, so this is not the top yet
+    post strategy_goal_manual_completion_path(@camp, camp_day: 1)
+    assert_response :no_content
+    assert @camp.reload.manually_completed?
+
+    get dashboard_path(camp_finished: @camp.id)
+    assert_response :success
+    assert_select "#today-camp-finished-host #today-camp-finished-moment", text: /Run my first 5K/, count: 1
+    assert_select "#camp-day-window", count: 0
+    assert_equal "1", response.headers["X-LP-No-Page-Cache"]
+
+    get dashboard_path
+    assert_select "#today-camp-finished-moment", count: 0
+
+    travel_to 11.minutes.from_now
+    get dashboard_path(camp_finished: @camp.id)
+    assert_select "#today-camp-finished-moment", count: 0
+  end
+
+  test "a party link for an open camp or another climber's camp shows nothing" do
+    get dashboard_path(camp_finished: @camp.id)
+    assert_select "#today-camp-finished-moment", count: 0
+
+    @camp.update_columns(user_id: users(:two).id, completed_at: Time.current)
+    get dashboard_path(camp_finished: @camp.id)
+    assert_response :success
+    assert_select "#today-camp-finished-moment", count: 0
+  end
+
   private
+
+  def mountain_path
+    life_journey_path(@journey, goal_id: @plan.parent_id, plan_id: @plan.id)
+  end
 
   def asked_camp
     Strategy::CampDay.for(User.find(@user.id))
