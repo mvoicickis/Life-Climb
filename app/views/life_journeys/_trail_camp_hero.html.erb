@@ -3,7 +3,7 @@
 <% progress = mountain_trail_camp_progress(project) %>
 <% summary = mountain_trail_camp_summary(project, progress) %>
 <% days_to_aim = project.days_to_aim %>
-<div class="lp-camp-hero<%= " is-lit" if mountain_trail_camp_lit?(progress) %>" id="trail-camp-hero-<%= project.id %>">
+<div class="lp-camp-hero<%= " is-lit" if mountain_trail_camp_lit?(project) %>" id="trail-camp-hero-<%= project.id %>">
   <div class="lp-camp-hero__tent" aria-hidden="true">
     <svg class="lp-camp-hero__ring" viewBox="0 0 100 100">
       <circle class="lp-camp-hero__ring-bg" cx="50" cy="50" r="47"></circle>

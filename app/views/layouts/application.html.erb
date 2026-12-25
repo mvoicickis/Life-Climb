@@ -20,7 +20,7 @@
     <% end %>
     <%
       lp_sound_urls = {}
-      %w[win all_won streak_whoosh streak_tick cheer tap page_open page_close key tent_pick camp_fall camp_land camp_sign].each do |name|
+      %w[win all_won streak_whoosh streak_tick cheer tap page_open page_close key tent_pick camp_fall camp_land camp_sign camp_spark camp_light].each do |name|
         file = Rails.root.join("app/assets/sounds/#{name}.mp3")
         next unless file.exist?
 
