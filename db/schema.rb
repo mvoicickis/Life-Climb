@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_110000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -578,6 +578,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
     t.json "repeat_weekdays"
     t.integer "stage", default: 0, null: false
     t.string "quantity_goal"
+    t.date "aim_on"
     t.index ["life_area_id"], name: "index_strategy_goals_on_life_area_id"
     t.index ["life_journey_id", "horizon"], name: "index_strategy_goals_one_holding_per_journey_horizon", unique: true, where: "holding = TRUE"
     t.index ["life_journey_id"], name: "index_strategy_goals_on_life_journey_id"
