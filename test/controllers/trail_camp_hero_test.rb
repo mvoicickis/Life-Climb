@@ -100,7 +100,7 @@ class TrailCampHeroTest < ActionDispatch::IntegrationTest
   end
 
   test "only the camp of the next card is bright on the mountain" do
-    battle!("Run", completed_at: Time.current)
+    battle!("Run", repeat: "weekly", repeat_weekdays: [ (Date.current.wday + 1) % 7 ])
     other = plant!("project", "Read more", @plan)
     @camp = other
     battle!("Read 5 pages")

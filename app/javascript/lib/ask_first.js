@@ -4,6 +4,7 @@ const CLOSE_MS = 220
 
 // Our own question window ("Delete Get strong?") in place of the phone's grey box.
 // A form asks with data from AskFirstHelper#ask_first. The safe answer is the big button.
+// With askGood ("Is it done?") the yes is a good thing: it is the big button then.
 let current = null
 
 export function askFirst(form) {
@@ -21,8 +22,9 @@ export function askFirst(form) {
     add(panel, "h2", "lp-ask-number__question", ask.turboConfirm).id = "ask-first-question"
     if (ask.askText) add(panel, "p", "lp-ask-first__text", ask.askText)
     if (ask.askWarning) add(panel, "p", "lp-ask-first__warning", ask.askWarning)
-    const keep = addButton(panel, "lp-ask-number__win", ask.askKeep)
-    const yes = addButton(panel, "lp-ask-first__yes", ask.askYes)
+    const big = addButton(panel, "lp-ask-number__win", ask.askGood ? ask.askYes : ask.askKeep)
+    const small = addButton(panel, `lp-ask-first__yes ${ask.askGood ? "is-calm" : ""}`.trim(), ask.askGood ? ask.askKeep : ask.askYes)
+    const [ yes, keep ] = ask.askGood ? [ big, small ] : [ small, big ]
 
     let answered = false
     let timer = null
@@ -70,7 +72,7 @@ export function askFirst(form) {
     current = { settle }
     document.body.append(dialog)
     dialog.showModal()
-    keep.focus({ preventScroll: true })
+    big.focus({ preventScroll: true })
     hapticTap()
     sound("page_open")
   })

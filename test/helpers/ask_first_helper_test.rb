@@ -32,6 +32,14 @@ class AskFirstHelperTest < ActionView::TestCase
     assert_equal "You can not undo this.", ask_first_delete_camp(@camp)[:ask_warning]
   end
 
+  test "finishing a camp is a good thing: yes is the big button" do
+    ask = ask_first_finish_camp(@camp)
+
+    assert_equal "Is “Get strong” done?", ask[:turbo_confirm]
+    assert_equal "Your flag goes up on the mountain.", ask[:ask_text]
+    assert_equal [ "Yes, finish camp", "Not yet", true ], ask.values_at(:ask_yes, :ask_keep, :ask_good)
+  end
+
   test "a goal says that there is no way back" do
     ask = ask_first_delete_goal(@goal)
 

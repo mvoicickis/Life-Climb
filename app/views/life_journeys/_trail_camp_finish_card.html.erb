@@ -22,7 +22,7 @@
      data-trail-camp-finish-win-not-saved-value="<%= t('dash.battlefield.win_not_saved') %>"
      data-trail-camp-finish-undo-label-value="<%= t('strategy.rpg.trail.undo') %>"
      data-trail-camp-finish-reopen-label-value="<%= t('strategy.rpg.trail.finish_camp_card.reopen_camp') %>"
-     <% if state == :finished_undo && next_camp.present? %>
+     <% if state.in?(%i[finished_undo finished_settled]) && next_camp.present? %>
      data-trail-camp-finish-next-camp-id-value="<%= next_camp.id %>"
      <% end %>
      <% if state == :finished_undo && next_camp.blank? %>

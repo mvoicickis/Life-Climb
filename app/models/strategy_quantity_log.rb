@@ -11,7 +11,7 @@ class StrategyQuantityLog < ApplicationRecord
   belongs_to :practice_task, optional: true
 
   validates :amount, numericality: { greater_than: 0 }
-  validates :unit, presence: true, length: { maximum: 40 }
+  validates :unit, length: { maximum: 40 }
   validates :logged_on, presence: true
   validates :strategy_goal, presence: true, on: :create
 

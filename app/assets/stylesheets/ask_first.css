@@ -116,3 +116,11 @@
   outline: 3px solid rgba(15, 23, 42, 0.4);
   outline-offset: 2px;
 }
+
+.lp-ask-first__yes.is-calm {
+  color: var(--lp-ask-muted);
+}
+
+.lp-ask-first__yes.is-calm:active {
+  background: rgba(15, 23, 42, 0.08);
+}

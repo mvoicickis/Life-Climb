@@ -94,6 +94,7 @@ export default class extends Controller {
     event?.preventDefault()
     event?.stopPropagation()
     if (!this.nextCampIdValue) return
+    if (this.finishedSettledValue) return this.campSheetController()?.openCampById(this.nextCampIdValue)
 
     this.campSheetController()?.openNextCampAfterFinish(this.nextCampIdValue, this.projectIdValue)
   }

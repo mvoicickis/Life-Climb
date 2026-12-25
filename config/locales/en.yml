@@ -41,6 +41,10 @@ en:
     keep: "Keep it"
     answer_delete: "Delete"
     answer_delete_goal: "Delete goal"
+    finish: "Is “%{title}” done?"
+    flag_goes_up: "Your flag goes up on the mountain."
+    not_yet: "Not yet"
+    answer_finish: "Yes, finish camp"
   title_limit:
     at_max: "%{count} of %{max} letters used"
   companion:
@@ -1275,7 +1279,6 @@ en:
         camp_fold: "Camp"
         delete_camp: "Delete"
         finish_camp: "Mark finished"
-        finish_camp_confirm: "Mark this camp finished? You can reopen it later."
         finish_camp_card:
           title: "All battles won!"
           first_win_title: "First battle won!" # TODO: translate for lv/de/es/ru.
@@ -1283,12 +1286,15 @@ en:
           add_another: "Add another battle"
           finish: "Finish camp"
           finished: "Camp finished"
+          you_did_it: "You did it! 🎉"
+          sign: "Camp finished ✓"
           next_camp: "Next camp: %{name}"
           back_to_mountain: "Back to Mountain"
           reopen_camp: "Reopen camp"
         reopen_camp: "Reopen"
         undo: "Undo"
         deleted_toast: "“%{title}” is deleted"
+        finished_toast: "“%{title}” is finished"
         undo_expired: "Too late to undo."
         no_open_battles: "Add the smallest thing that moves this camp forward."
         camp_idle:

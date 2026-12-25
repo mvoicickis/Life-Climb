@@ -115,7 +115,7 @@ class TrailCampDailyFinishTest < ActionDispatch::IntegrationTest
 
     assert_match %(action="replace" target="trail-camp-finish-#{@project.id}"), response.body
     assert_match I18n.t("strategy.rpg.trail.finish_camp_card.finished"), response.body
-    assert_match %(data-trail-camp-finish-target="undoCard"), response.body
+    assert_match %(data-trail-camp-finish-target="settledCard"), response.body
     assert @project.reload.manually_completed?
   end
 end

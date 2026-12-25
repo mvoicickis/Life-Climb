@@ -443,7 +443,6 @@ lv:
         edit_camp_description: "Apraksts"
         delete_camp: "Dzēst"
         finish_camp: "Atzīmēt kā pabeigtu"
-        finish_camp_confirm: "Atzīmēt šo nometni kā pabeigtu? Vēlāk to varēsi atvērt no jauna."
         first_camp_reveal:
           tap_when_done: "Tap the circle when it's done."  # TODO: translate
         finish_camp_card:

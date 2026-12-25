@@ -63,7 +63,7 @@ class FinishMapReslotStreamTest < ActionDispatch::IntegrationTest
     post strategy_goal_manual_completion_path(@camp1), as: :turbo_stream
     assert_response :success
 
-    stream_map_html = response.body[/turbo-stream[^>]*target="trail-map-camps"[^>]*>.*<template>(.*)<\/template>/m, 1]
+    stream_map_html = response.body[/turbo-stream[^>]*target="trail-map-camps"[^>]*>\s*<template>(.*?)<\/template>/m, 1]
     assert stream_map_html.present?, "expected trail-map-camps turbo template in response"
 
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)

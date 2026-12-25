@@ -1,4 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
+import { clearWinSaveNotice, showWinSaveNotice, turboSubmitOk } from "lib/battle_win_feedback"
+import { hapticTap } from "lib/lp_feedback"
 
 // Mountain dock: tick wins must not open the camp sheet behind the card.
 export default class extends Controller {
@@ -12,6 +14,16 @@ export default class extends Controller {
     camps.querySelectorAll(".lp-trail-camp.is-current").forEach((camp) => camp.classList.replace("is-current", "is-locked"))
     next.classList.remove("is-locked")
     next.classList.add("is-current")
+  }
+
+  // "Finish camp": the button answers at once, the party comes when it is saved.
+  finishSent(event) {
+    hapticTap()
+    clearWinSaveNotice(event.target.parentElement)
+  }
+
+  finishAnswered(event) {
+    if (!turboSubmitOk(event)) showWinSaveNotice(event.target.parentElement, event.target.dataset.winNotSaved)
   }
 
   stopBubble(event) {

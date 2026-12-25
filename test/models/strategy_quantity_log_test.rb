@@ -38,6 +38,15 @@ class StrategyQuantityLogTest < ActiveSupport::TestCase
     assert_equal "Read a book", log.reload.goal_snapshot["title"]
   end
 
+  test "a camp that counts just a number, without a word, saves too" do
+    @camp.update!(unit: nil)
+
+    log = Strategy::Quantity::Log.call(project: @camp, amount: 5, user: @user)
+
+    assert_equal "", log.unit
+    assert_equal BigDecimal("5"), @camp.reload.current_amount
+  end
+
   test "a new number always needs a camp or battle" do
     log = @user.strategy_quantity_logs.new(amount: 5, unit: "pages", logged_on: Date.current)
 

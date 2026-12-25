@@ -24,6 +24,18 @@ Turbo.StreamActions.pack_trail_camp = function () {
   else change()
 }
 
+// A finished camp: its flag goes up first, then the mountain changes. What changes is inside this stream.
+Turbo.StreamActions.finish_trail_camp = function () {
+  const root = this.targetElements?.[0]
+  const streams = this.templateContent
+  const change = () => document.documentElement.append(streams)
+  const mountain = root && application.getControllerForElementAndIdentifier(root, "trail-canvas")
+  const texts = { words: this.getAttribute("words"), sign: this.getAttribute("sign") }
+
+  if (mountain) mountain.finishCamp(this.getAttribute("camp_id"), texts, change)
+  else change()
+}
+
 // Opens a trail camp sheet, for example after "Undo" of a finished camp.
 Turbo.StreamActions.open_trail_camp = function () {
   // turbo_stream_action_tag emits camp_id= (underscore); not camp-id.

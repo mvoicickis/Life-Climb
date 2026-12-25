@@ -41,8 +41,9 @@
           form: {
             class: "lp-climb-path__menu-form",
             data: {
-              turbo: false,
-              turbo_confirm: t("strategy.rpg.trail.finish_camp_confirm")
+              turbo: true,
+              action: "submit->plan-card-menu#close turbo:submit-start->trail-camp-sheet#leave",
+              **ask_first_finish_camp(project)
             }
           } %>
   <% end %>
@@ -52,6 +53,6 @@
         class: "lp-climb-path__menu-item is-danger",
         form: {
           class: "lp-climb-path__menu-form",
-          data: { turbo: true, action: "submit->plan-card-menu#close", **ask_first_delete_camp(project) }
+          data: { turbo: true, action: "submit->plan-card-menu#close turbo:submit-start->trail-camp-sheet#leave", **ask_first_delete_camp(project) }
         } %>
 </div>

@@ -123,7 +123,10 @@ export default class extends Controller {
       this.move(this.prop(extra("lp-camp-glow", ""), tent), [ { opacity: 0.9 }, { opacity: 0 } ], { duration: 700, easing: "ease-out" })
       this.move(picture, [ { scale: "1" }, { scale: "1.14", offset: 0.35 }, { scale: "1" } ], { duration: 380, easing: "ease-out" })
       if (ring) this.move(ring.line, [ { strokeDashoffset: ring.at(star - 1) }, { strokeDashoffset: ring.at(star) } ], { duration: RING_MS, easing: "ease-out" })
-      if (star === stars) this.dress(tent)
+      if (star !== stars) return
+      this.dress(tent)
+      // Only the tent of the "Next" card stays bright.
+      this.later(RING_MS + 150, () => tent.classList.remove("is-in-scene"))
     })
   }
 
