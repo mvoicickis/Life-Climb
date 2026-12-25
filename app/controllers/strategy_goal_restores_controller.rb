@@ -33,6 +33,7 @@ class StrategyGoalRestoresController < ApplicationController
     goal.stage_explicit = true if goal.project?
     goal.save!
     relink_quantity_logs!(goal, stash["old_id"])
+    relink_kept_wins!(goal, stash["old_id"])
 
     if goal.project? && reparented_battle_ids.any?
       restore_battles_from_holding!(goal:, battle_ids: reparented_battle_ids)
@@ -97,6 +98,14 @@ class StrategyGoalRestoresController < ApplicationController
     goal.update!(
       current_amount: goal.quantity_range? ? StrategyQuantityLog.latest_amount_for(goal) : logs.sum(:amount)
     )
+  end
+
+  # The battle is back, so its wins belong to it again and count once.
+  def relink_kept_wins!(goal, old_id)
+    return if old_id.blank? || !goal.day?
+
+    current_user.daily_todos.where(kept_goal_id: old_id, strategy_goal_id: nil)
+                .update_all(strategy_goal_id: goal.id, kept_goal_id: nil, kept_journey_id: nil)
   end
 
   def restore_fail(alert:)

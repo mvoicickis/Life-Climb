@@ -37,10 +37,9 @@ module Battles
         user: @user,
         from: from,
         to: to
-      ).where.not(strategy_goals: { life_journey_id: nil })
-        .group("strategy_goals.life_journey_id")
+      ).group(WinsOnLocalDate::TODO_JOURNEY_ID)
         .count
-        .each { |journey_id, wins| counts[journey_id] += wins }
+        .each { |journey_id, wins| counts[journey_id] += wins if journey_id }
 
       counts
     end

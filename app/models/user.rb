@@ -505,7 +505,7 @@ class User < ApplicationRecord
   # sit outside around_destroy. Wrap the whole destroy so camp→holding reparent
   # cannot create a strategy_goals.parent_id row under a dying destination goal.
   def destroy
-    StrategyGoal.with_holding_destroy { super }
+    StrategyGoal.with_holding_destroy(forget_wins: true) { super }
   end
 
   before_destroy :destroy_strategy_goals_depth_first, prepend: true

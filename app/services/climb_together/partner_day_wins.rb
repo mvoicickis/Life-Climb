@@ -33,7 +33,7 @@ module ClimbTogether
         user: partner,
         from: on,
         to: on
-      ).includes(:strategy_goal).to_a
+      ).where.not(strategy_goal_id: nil).includes(:strategy_goal).to_a
 
       battle, daily_todo = latest_win(one_shots, todos)
       cheered = HighFive.exists_for_partner_day?(

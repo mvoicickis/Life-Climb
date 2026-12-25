@@ -40,9 +40,10 @@ module Battles
         user: @user,
         from: from,
         to: to
-      ).where.not(strategy_goals: { life_journey_id: nil })
-        .pluck("strategy_goals.life_journey_id", :scheduled_on)
+      ).pluck(WinsOnLocalDate::TODO_JOURNEY_ID, :scheduled_on)
         .each do |journey_id, scheduled_on|
+          next if journey_id.nil?
+
           counts[journey_id][scheduled_on] += 1
         end
 
