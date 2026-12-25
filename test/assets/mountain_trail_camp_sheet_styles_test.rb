@@ -67,6 +67,10 @@ class MountainTrailCampSheetStylesTest < ActiveSupport::TestCase
     assert menu, "expected the menu block of the camp screen"
     assert_match(/background: #fff;/, menu)
 
+    sheet = camp[/\.lp-trail-sheet:not\(\[hidden\]\):has\(> \.is-camp-screen\) \{[^}]+\}/]
+    assert sheet, "expected the sheet behind the camp screen"
+    assert_match(/background: none;/, sheet)
+
     script = Rails.root.join("app/javascript/controllers/plan_card_menu_controller.js").read
     assert_operator script.index('menu.style.position = "fixed"'), :<, script.index("this.buttonTarget.getBoundingClientRect()"),
                     "the menu must leave the row before its button is measured"
