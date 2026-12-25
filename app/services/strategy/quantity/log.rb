@@ -39,7 +39,7 @@ module Strategy
             daily_todo: @daily_todo,
             practice_task: @practice_task,
             amount: @amount,
-            unit: @project.unit,
+            unit: @project.unit.to_s, # "Just a number" has no word
             logged_on: @logged_on
           )
 

@@ -17,6 +17,20 @@ module AskFirstHelper
     }.compact
   end
 
+  def ask_first_finish_camp(project)
+    {
+      turbo_confirm: t("ask_first.finish", title: project.title),
+      ask_text: t("ask_first.flag_goes_up"),
+      ask_keep: t("ask_first.not_yet"),
+      ask_yes: t("ask_first.answer_finish"),
+      ask_good: true,
+      ask_look: "tent",
+      ask_picture: mountain_trail_tent_image_path(project),
+      ask_light: image_path("camp_tent_light.webp"),
+      ask_camp: project.id
+    }
+  end
+
   def ask_first_delete_battle(battle)
     {
       turbo_confirm: t("ask_first.delete_battle"),

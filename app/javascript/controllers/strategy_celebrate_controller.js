@@ -20,15 +20,16 @@ export default class extends Controller {
     document.removeEventListener("battle-day:celebrate", this._onWin)
   }
 
-  // A battle won in an open camp gets the same small party as on Today, on top of the camp.
+  // A won battle gets the same small party as on Today: on top of the open camp, or at the "Next" card.
   battleWon({ celebrate = false, boss = false }) {
     if (!celebrate) return
 
-    const camp = document.querySelector(".lp-trail-sheet.is-open .lp-trail-sheet__panel")
     // The number window first slides away.
     const wait = document.querySelector("dialog.lp-ask-number[open]") ? 220 : 0
     window.setTimeout(() => {
-      burst(camp || this.element, { density: "dash", boss })
+      // Found now, because the win draws a new card.
+      const place = document.querySelector(".lp-trail-sheet.is-open .lp-trail-sheet__panel") || document.getElementById("trail-dock")
+      burst(place || this.element, { density: "dash", boss })
       sound(boss ? "win_boss" : "win", { boss })
     }, wait)
   }

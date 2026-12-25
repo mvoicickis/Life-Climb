@@ -1,7 +1,8 @@
-<%# Mountain undo toast. locals: title, restore (bool), restore_arrange_open (bool), restore_here (bool: Undo without a reload) %>
+<%# Mountain undo toast. locals: title, restore (bool), restore_arrange_open (bool), restore_here (bool: Undo without a reload), undo: { path:, method: } (default: a deleted camp or battle) %>
 <% title = local_assigns.fetch(:title) %>
 <% restore = local_assigns.fetch(:restore, false) %>
 <% restore_arrange_open = local_assigns.fetch(:restore_arrange_open, false) %>
+<% undo = local_assigns.fetch(:undo) { { path: strategy_goal_restores_path(arrange_open: (restore_arrange_open ? 1 : nil)), method: :post } } %>
 <% restore_here = local_assigns.fetch(:restore_here, false) || restore_arrange_open %>
 <div class="lp-toast is-trail <%= "is-undo" if restore %>"
      role="status"
@@ -13,8 +14,8 @@
   </div>
   <% if restore %>
     <%= button_to t("strategy.rpg.trail.undo"),
-          strategy_goal_restores_path(arrange_open: (restore_arrange_open ? 1 : nil)),
-          method: :post,
+          undo[:path],
+          method: undo[:method],
           class: "lp-toast__undo",
           form: {
             data: {

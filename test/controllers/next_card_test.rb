@@ -22,14 +22,47 @@ class NextCardTest < ActionDispatch::IntegrationTest
     @second.update_columns(stage: 1, position: 1)
   end
 
-  test "a camp that is all won does not hide a battle in the next camp" do
-    battle!(@first, "Find a piano", completed_at: Time.current)
+  test "a camp without a battle for today does not hide a battle in the next camp" do
+    battle!(@first, "Find a piano", repeat: "weekly", repeat_weekdays: [ (Date.current.wday + 1) % 7 ])
     battle!(@second, "Put up the tent")
 
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
 
     assert_response :success
     assert_select "#trail-dock", text: /Tent test\s+Put up the tent/
+  end
+
+  test "a camp with all battles won asks to be finished, then the next battle comes" do
+    battle!(@first, "Put up the tent")
+    battle!(@second, "Find a piano", completed_at: Time.current)
+
+    get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
+
+    assert_select "#trail-dock [data-camp-id='#{@second.id}'] form[action='#{strategy_goal_manual_completion_path(@second)}'] button",
+                  text: "Finish camp"
+    assert_equal [ "trail-camp-#{@second.id}" ], css_select("#trail-camps .is-current").map { |tent| tent["id"] }
+
+    post strategy_goal_manual_completion_path(@second), as: :turbo_stream
+
+    film = css_select("turbo-stream[action=finish_trail_camp]").first
+    assert_equal [ @second.id.to_s, "You did it! 🎉", "Camp finished ✓" ], film.to_h.values_at("camp_id", "words", "sign")
+    assert_match "Put up the tent", card
+    assert_match "“Tent test” is finished", response.body
+    assert_no_match(/translation[_ ]missing/i, response.body)
+
+    delete strategy_goal_manual_completion_path(@second), as: :turbo_stream
+
+    assert_match "Finish camp", card
+    assert_match %(action="update" target="trail-map-toast"), response.body
+    assert_not @second.reload.completed?
+  end
+
+  test "winning the last battle on the card brings the finish button" do
+    battle = battle!(@first, "Find a piano")
+
+    post battle_win_path(battle), params: { source: "camp_sheet" }, as: :turbo_stream
+
+    assert_match "Finish camp", card
   end
 
   test "the lower camp still comes first" do

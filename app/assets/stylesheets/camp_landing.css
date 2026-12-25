@@ -248,3 +248,87 @@
 .lp-toast.is-undo form[aria-busy="true"] {
   opacity: 0.6;
 }
+
+/* All battles of a camp are won: the "Next" card is one green button. */
+.lp-trail-base-card__main.is-finish {
+  flex-direction: column;
+  cursor: default;
+}
+
+.lp-trail.is-v4 .lp-trail-base-card.is-finish-camp {
+  flex-shrink: 0;
+}
+
+.lp-trail-base-card__main.is-finish .lp-battle-win-save-notice {
+  margin: 0;
+  text-align: center;
+}
+
+.lp-trail-base-card__finish-form {
+  width: 100%;
+}
+
+.lp-trail-base-card__finish {
+  width: 100%;
+  min-height: 3rem;
+  border: 0;
+  border-radius: 1.125rem;
+  background: #57d35b;
+  color: #0f172a;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.lp-trail-base-card__finish:active,
+.lp-trail-base-card__finish:disabled {
+  background: #45b849;
+}
+
+.lp-trail-base-card__finish:focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: -5px;
+}
+
+/* The big finish (lib/camp_finish): the card says "You did it!", the flag stands on the tent. */
+.lp-trail-base-card {
+  position: relative;
+}
+
+.lp-camp-cheer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.lp-camp-flag {
+  position: absolute;
+  left: 50%;
+  margin-left: 0.125rem;
+  transform-origin: 4% 100%;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+  pointer-events: none;
+}
+
+.lp-camp-flag svg {
+  display: block;
+  width: auto;
+  height: 100%;
+  overflow: visible;
+}
+
+.lp-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

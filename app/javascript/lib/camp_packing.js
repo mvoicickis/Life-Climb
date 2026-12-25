@@ -7,6 +7,8 @@ const FOLD_MS = 480
 const ROLL_MS = 260
 const LOOK_MS = 160
 const STAY_MS = 350
+// The mountain gets smaller while the roll flies, so the roll grows against it.
+const ROLL_END = 1.5
 const SETTLE_MS = 550
 
 const POP = "cubic-bezier(0.34, 1.56, 0.64, 1)"
@@ -64,9 +66,9 @@ export function startPacking(root, campId) {
           haptic(40)
           const inside = [ end[0], end[1] + size * 0.45 ]
           move(roll, [
-            { opacity: 1, transform: at(end, -360, 0.9) },
-            { opacity: 1, transform: at([ end[0], end[1] - size * 0.2 ], -360, 0.9), offset: 0.35 },
-            { opacity: 0, transform: at(inside, -360, 0.6) }
+            { opacity: 1, transform: at(end, -360, ROLL_END) },
+            { opacity: 1, transform: at([ end[0], end[1] - size * 0.2 ], -360, ROLL_END), offset: 0.35 },
+            { opacity: 0, transform: at(inside, -360, ROLL_END * 0.7) }
           ], { duration: STAY_MS - 50, easing: "ease-in" })
         })
       })
@@ -115,7 +117,7 @@ function jump(start, end, size) {
   return Array.from({ length: steps + 1 }, (_, step) => {
     const t = step / steps
     const point = [ 0, 1 ].map((axis) => (1 - t) ** 2 * start[axis] + 2 * (1 - t) * t * top[axis] + t ** 2 * end[axis])
-    return { opacity: 1, transform: at(point, -360 * t, 1 - 0.1 * t) }
+    return { opacity: 1, transform: at(point, -360 * t, 1 + (ROLL_END - 1) * t) }
   })
 }
 

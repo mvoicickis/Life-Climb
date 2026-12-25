@@ -1,11 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 import { bounceTent, calmTents, placeTentFrame, typeClick } from "lib/camp_form_feel"
+import { startFinish } from "lib/camp_finish"
 import { startLanding } from "lib/camp_landing"
 import { settleTents, startPacking, tentPlaces } from "lib/camp_packing"
-import { hapticTap, prefersReducedMotion, sound } from "lib/lp_feedback"
+import { hapticTap, prefersReducedMotion, requestReview, sound } from "lib/lp_feedback"
 import { attachTitleLimit } from "lib/title_limit"
 
 const PLANT_CLOSE_MS = 380
+const REVIEW_MS = 5000
 
 // Mountain terraced trail: FAB opens composer, camps land on stage ledges.
 export default class extends Controller {
@@ -65,6 +67,7 @@ export default class extends Controller {
     this.teardownGoalTitleEdit()
     this.unbindPlantEscape()
     window.clearTimeout(this._plantCloseTimer)
+    window.clearTimeout(this._reviewTimer)
     this._landing?.finish()
     document.body.classList.remove("is-trail-plant-open")
   }
@@ -129,10 +132,34 @@ export default class extends Controller {
 
   // The server deleted the camp: its tent packs up, then change() shows the mountain without it.
   packCamp(campId, change) {
+    this.filmThenChange(change, () => startPacking(this.element, campId))
+  }
+
+  // The server saved the finished camp: the flag goes up, then change() shows the next step.
+  finishCamp(campId, texts, change) {
+    const finished = () => {
+      change()
+      window.clearTimeout(this._reviewTimer)
+      this._reviewTimer = window.setTimeout(() => this.askForReview(), REVIEW_MS)
+    }
+    this.filmThenChange(finished, () => {
+      const tent = this.element.querySelector(`#trail-camp-${campId}`)
+      if (tent) this.application.getControllerForElementAndIdentifier(this.element, "trail-stars")?.dress(tent)
+      return startFinish(this.element, campId, texts)
+    })
+  }
+
+  // Not after "Undo" (then the line is gone). The top of the mountain asks by itself.
+  askForReview() {
+    if (this.element.classList.contains("is-summit-reached")) return
+    if (this.element.querySelector("#trail-map-toast .lp-toast")) requestReview()
+  }
+
+  filmThenChange(change, startFilm) {
     this._landing?.finish()
     this.application.getControllerForElementAndIdentifier(this.element, "trail-camp-sheet")?.leave()
 
-    const scene = startPacking(this.element, campId)
+    const scene = startFilm()
     if (!scene || scene.still) return change()
 
     this._landing = scene

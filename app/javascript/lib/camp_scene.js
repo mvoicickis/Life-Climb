@@ -1,7 +1,7 @@
 import { prefersReducedMotion } from "lib/lp_feedback"
 
 // One short film on the mountain: the camera comes closer to a tent, something happens, it goes back.
-// lib/camp_landing (a new tent falls), lib/camp_light (its light goes on) and lib/camp_packing play in it.
+// lib/camp_landing (a new tent falls), lib/camp_light (its light goes on), lib/camp_packing and lib/camp_finish play in it.
 export const CAMERA_MS = 800
 const ZOOM = 2.05
 const SIGN_SCALE = String(1.15 / ZOOM)

@@ -1,11 +1,15 @@
 <% if @project.present? %>
+<%# On the mountain: the flag goes up first, and only then all of this happens. %>
+<%= turbo_stream.finish_trail_camp(@project.id,
+      words: t("strategy.rpg.trail.finish_camp_card.you_did_it"),
+      sign: t("strategy.rpg.trail.finish_camp_card.sign")) do %>
   <%= turbo_stream.replace "trail-camp-finish-#{@project.id}" do %>
     <%= render "life_journeys/trail_camp_finish_card",
           project: @project,
           plan: @plan,
           goal: @goal,
           next_camp: @next_camp,
-          state: :finished_undo %>
+          state: :finished_settled %>
   <% end %>
   <%= turbo_stream.replace "trail-sheet-menu-#{@project.id}" do %>
     <div id="trail-sheet-menu-<%= @project.id %>"
@@ -14,17 +18,6 @@
          data-camp-menu-panel="<%= @project.id %>">
       <%= render "life_journeys/trail_camp_sheet_menu", project: @project %>
     </div>
-  <% end %>
-  <%= turbo_stream.replace "trail-sheet-finish-undo-bar" do %>
-    <% if @next_camp.present? %>
-      <%= render "life_journeys/trail_camp_finish_undo_bar", finished_camp: @project, visible: false %>
-    <% else %>
-      <div id="trail-sheet-finish-undo-bar"
-           class="lp-trail-sheet__finish-undo-bar"
-           data-trail-camp-sheet-target="finishUndoBar"
-           hidden
-           aria-hidden="true"></div>
-    <% end %>
   <% end %>
   <% if @mount_next_camp_sheet && @next_camp.present? %>
     <%= turbo_stream.append "trail-sheet-title-row" do %>
@@ -70,5 +63,14 @@
           journey: @journey,
           ensure_visible_id: @next_camp&.id %>
   <% end %>
+  <%= render "life_journeys/trail_dock_stream" if @dock_today_card.present? && !@trail_summit_state_flipped %>
   <%= render "life_journeys/trail_mountain_state_streams" if @trail_summit_state_flipped %>
+  <%= turbo_stream.update "trail-map-toast" do %>
+    <%= render "life_journeys/trail_toast",
+          title: t("strategy.rpg.trail.finished_toast", title: @project.title),
+          restore: true,
+          restore_here: true,
+          undo: { path: strategy_goal_manual_completion_path(@project), method: :delete } %>
+  <% end %>
+<% end %>
 <% end %>

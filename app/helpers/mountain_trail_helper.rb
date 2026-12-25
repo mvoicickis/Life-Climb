@@ -1203,10 +1203,15 @@ module MountainTrailHelper
     camps.min_by { |project| [ project.position.to_i, project.id ] }
   end
 
-  # The next battle to win, from the lowest camp up. A camp that is all won must not hide a battle higher up.
+  # Open camps from the lowest one up.
+  def mountain_trail_camps_in_order(projects)
+    Array(projects).reject(&:completed?).reject(&:pages_mode?)
+      .sort_by { |camp| [ camp.stage.to_i, camp.position.to_i, camp.id ] }
+  end
+
+  # The next battle to win, from the lowest camp up. A camp without a battle for today must not hide one higher up.
   def mountain_trail_dock_next_battle(projects:, user: nil)
-    camps = Array(projects).reject(&:completed?).reject(&:pages_mode?)
-    camps.sort_by { |camp| [ camp.stage.to_i, camp.position.to_i, camp.id ] }.each do |camp|
+    mountain_trail_camps_in_order(projects).each do |camp|
       open = mountain_trail_dock_open_battles(camp, user: user)
       battle = open.first
       return { battle: battle, camp: camp } if battle.present?
@@ -1215,7 +1220,7 @@ module MountainTrailHelper
     nil
   end
 
-  # Dock card: camp fight first, then quiet forward CTAs (no cheer / win counts on Mountain).
+  # Dock card: a full camp first, then the next battle, then quiet forward CTAs (no cheer / win counts on Mountain).
   def mountain_trail_dock_card(projects: [], open_battles: [], won_today: 0, journey: nil, user: nil)
     camps = Array(projects)
     viewer = user || mountain_trail_viewer
@@ -1223,6 +1228,12 @@ module MountainTrailHelper
     if camps.any? && viewer.present?
       all_days = camps.flat_map { |project| mountain_trail_camp_days(project) }
       mountain_trail_preload_done_today!(viewer, all_days)
+    end
+
+    # A full ring comes first: the climber did it, and the flag is one tap away.
+    ready = viewer && mountain_trail_camps_in_order(camps).find { |camp| mountain_trail_finish_camp_card?(camp, user: viewer) }
+    if ready
+      return meadow_plaque(mode: "finish_camp", headline: ready.title.to_s, sub: "", camp_id: ready.id, camp: ready)
     end
 
     dock_next = mountain_trail_dock_next_battle(projects: camps, user: viewer)

@@ -11,6 +11,23 @@
 <% pill_total = pills[:total].to_i %>
 <% first_pill = pills[:items].first %>
 <% more_count = pill_total > 1 ? pill_total - 1 : 0 %>
+<% if mode == "finish_camp" %>
+<div class="lp-trail-base-card__main is-finish" data-camp-id="<%= camp_id %>">
+  <%= button_to t("strategy.rpg.trail.finish_camp_card.finish"),
+        strategy_goal_manual_completion_path(today_card[:camp]),
+        method: :post,
+        class: "lp-trail-base-card__finish",
+        aria: { label: "#{t('strategy.rpg.trail.finish_camp_card.finish')}: #{today_card[:headline]}" },
+        form: {
+          class: "lp-trail-base-card__finish-form",
+          data: {
+            turbo: true,
+            win_not_saved: t("dash.battlefield.win_not_saved"),
+            action: "turbo:submit-start->trail-dock#finishSent turbo:submit-end->trail-dock#finishAnswered"
+          }
+        } %>
+</div>
+<% else %>
 <div class="lp-trail-base-card__main"
      role="button"
      tabindex="0"
@@ -52,6 +69,7 @@
     <span class="lp-trail-base-card__chev" aria-hidden="true">›</span>
   <% end %>
 </div>
+<% end %>
 <% if today_card[:battle].present? %>
   <span class="lp-trail-base-card__tick-slot"
         data-action="click->trail-dock#stopBubble pointerdown->trail-dock#stopBubble">

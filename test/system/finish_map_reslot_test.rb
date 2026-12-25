@@ -128,13 +128,11 @@ class FinishMapReslotTest < ApplicationSystemTestCase
     assert_equal 1, page.evaluate_script('document.querySelectorAll("#trail-map-camps").length')
 
     install_stream_action_logger!
-    find("#trail-camp-#{@camp1.id}", visible: :all).click
-    assert_selector ".lp-trail-sheet.is-open", wait: 5
-    assert_selector "#trail-camp-finish-#{@camp1.id} [data-trail-camp-finish-target='promptCard']", wait: 5
+    find("#trail-dock .lp-trail-base-card__finish").click
 
-    click_button I18n.t("strategy.rpg.trail.finish_camp_card.finish")
-
-    assert_selector "#trail-camp-finish-#{@camp1.id} [data-trail-camp-finish-target='undoCard']", wait: 10
+    # The flag goes up first. Then the mountain changes and Undo comes.
+    assert_selector ".lp-camp-flag", visible: :all, wait: 10
+    assert_selector "#trail-map-toast .lp-toast__undo", wait: 15
 
     streams = logged_stream_actions
     assert streams.any? { |s| s["action"] == "replace" && s["target"] == "trail-map-camps" },
@@ -163,11 +161,13 @@ class FinishMapReslotTest < ApplicationSystemTestCase
 
     find("#trail-camp-#{@camp1.id}", visible: :all).click
     assert_selector ".lp-trail-sheet.is-open", wait: 5
-    click_button I18n.t("strategy.rpg.trail.finish_camp_card.finish")
-    assert_selector "#trail-camp-finish-#{@camp1.id} [data-trail-camp-finish-target='undoCard']", wait: 10
+    within("#trail-camp-finish-#{@camp1.id}") { click_button I18n.t("strategy.rpg.trail.finish_camp_card.finish") }
+    assert_no_selector ".lp-trail-sheet.is-open", wait: 10
+    assert_selector "#trail-map-toast .lp-toast__undo", wait: 15
+    wait_until_still!("#trail-map-toast")
 
-    click_button I18n.t("strategy.rpg.trail.undo")
-    assert_selector "#trail-camp-finish-#{@camp1.id} [data-trail-camp-finish-target='promptCard']", wait: 10
+    find("#trail-map-toast .lp-toast__undo").click
+    assert_selector "#trail-dock .lp-trail-base-card__finish", wait: 10
 
     assert_selector "#trail-map-camps #trail-camp-#{@camp1.id}"
     assert_in_delta expected_trail_y_for(@camp1.id), camp_trail_y(@camp1.id), 0.0001

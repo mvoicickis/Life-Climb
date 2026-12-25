@@ -1247,8 +1247,8 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     @user.habits.destroy_all
     @project.children.create!(
       user: @user, life_area: @area, life_journey: @journey,
-      horizon: "day", title: "Done once", scheduled_on: Date.yesterday,
-      position: 0, completed_at: 1.day.ago
+      horizon: "day", title: "Not today", scheduled_on: Date.yesterday,
+      position: 0, repeat: "weekly", repeat_weekdays: [ (Date.current.wday + 1) % 7 ]
     )
 
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
