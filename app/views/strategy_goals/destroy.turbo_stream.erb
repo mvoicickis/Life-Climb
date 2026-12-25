@@ -1,5 +1,6 @@
 <% if @removed_was_day %>
   <%= turbo_stream.remove "trail-battle-#{@removed_id}" %>
+  <%= render "life_journeys/mountain_battle_streams" if @project.present? && @plan.present? %>
 <% end %>
 
 <% if @removed_was_project %>

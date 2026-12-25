@@ -111,6 +111,7 @@ class StrategyGoalsController < ApplicationController
             @prior_open_count = days.count do |d|
               d.id != @created.id && !helpers.mountain_trail_done_today?(d)
             end
+            assign_mountain_dock_card!
             render :create
           end
           format.html do
@@ -203,6 +204,8 @@ class StrategyGoalsController < ApplicationController
       @goal = current_user.strategy_goals.find_by(id: root_id)
       prepare_trail_mountain_summit_swap!(plan: plan_for_project, journey: @journey, goal: @goal)
     end
+    # The camp counts one battle less, and "Next" may not show a battle that is gone.
+    assign_mountain_sheet_for!(parent) if @removed_was_day && parent&.project? && !parent.holding?
     @removed_id = removed_id
     respond_to do |format|
       format.turbo_stream { render :destroy }
@@ -292,6 +295,7 @@ class StrategyGoalsController < ApplicationController
       end
       prepare_world_for!(goal, focus_id: focus_id)
       prepare_camp_edit_refresh!(goal) if params[:camp_edit].present?
+      assign_mountain_dock_card! if goal.day? && !schedule_only
       respond_to do |format|
         # Schedule toggles always reload Mountain so Practice Category state stays in sync.
         if schedule_only
