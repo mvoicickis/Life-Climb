@@ -23,7 +23,7 @@ class AskFirstHelperTest < ActionView::TestCase
     assert_equal "Delete “Get strong”?", ask[:turbo_confirm]
     assert_equal "Its open battles stay on Today.\nYour wins stay yours.", ask[:ask_text]
     assert_nil ask[:ask_warning]
-    assert_nil ask[:ask_light]
+    assert_equal @camp.id, ask[:ask_camp]
   end
 
   test "a counting camp has no undo and says so" do

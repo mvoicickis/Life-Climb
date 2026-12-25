@@ -1,7 +1,7 @@
 import { prefersReducedMotion } from "lib/lp_feedback"
 
 // One short film on the mountain: the camera comes closer to a tent, something happens, it goes back.
-// lib/camp_landing (a new tent falls) and lib/camp_light (its light goes on) play in it.
+// lib/camp_landing (a new tent falls), lib/camp_light (its light goes on) and lib/camp_packing play in it.
 export const CAMERA_MS = 800
 const ZOOM = 2.05
 const SIGN_SCALE = String(1.15 / ZOOM)
@@ -74,13 +74,13 @@ export function openScene(root, campId) {
     return place.fall
   }
 
-  // The story is told: from here a tap is a normal tap again.
-  const goBack = () => {
+  // The story is told: from here a tap is a normal tap again. stay: how long the last thing still needs.
+  const goBack = ({ stay = 0 } = {}) => {
     window.removeEventListener("pointerdown", skip, true)
     signs.forEach((one) => move(one, [ { opacity: 1, scale: SIGN_SCALE }, { opacity: 1, scale: "1" } ], { duration: CAMERA_MS, easing: GLIDE }))
     root.classList.add("is-landing-done")
     move(world, [ ...camera ].reverse(), { duration: CAMERA_MS, easing: GLIDE })
-    later(CAMERA_MS, finish)
+    later(CAMERA_MS + stay, finish)
   }
 
   root.classList.add("is-landing-camp")

@@ -194,3 +194,57 @@
   font-weight: 900;
   line-height: 1;
 }
+
+/* A deleted camp: the rolled tent on its way to the backpack (lib/camp_packing). */
+.lp-camp-roll {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 31;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+.lp-camp-roll svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* "Get strong is deleted, Undo": on the mountain, above the "Next" card. */
+.lp-trail.is-v4 .lp-trail-toast-host.is-on-map {
+  position: fixed;
+  right: 0;
+  bottom: calc(10.25rem + var(--lp-safe-bottom, 0px));
+  left: 0;
+  z-index: 8;
+  padding: 0 0.75rem;
+}
+
+.lp-toast.is-undo {
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: #0f172a;
+  color: #fff;
+}
+
+.lp-toast.is-undo .lp-toast__tx {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.lp-toast.is-undo .lp-toast__undo {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 0.9375rem;
+  font-weight: 900;
+}
+
+.lp-toast.is-undo form[aria-busy="true"] {
+  opacity: 0.6;
+}

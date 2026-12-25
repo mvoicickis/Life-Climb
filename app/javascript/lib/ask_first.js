@@ -92,7 +92,9 @@ function addPicture(panel, ask) {
   }
 
   const night = document.querySelector(".lp-trail.is-night") && ask.askPictureNight
-  const pictures = [ night || ask.askPicture, ask.askLight ].filter(Boolean)
+  // The page knows best if the light in the tent is on.
+  const lit = document.getElementById(`trail-camp-hero-${ask.askCamp}`)?.classList.contains("is-lit")
+  const pictures = [ night || ask.askPicture, lit && ask.askLight ].filter(Boolean)
   if (pictures.length === 0) return
 
   const box = add(panel, "div", `lp-ask-first__picture is-${ask.askLook}`)

@@ -52,6 +52,6 @@
         class: "lp-climb-path__menu-item is-danger",
         form: {
           class: "lp-climb-path__menu-form",
-          data: { turbo: true, **ask_first_delete_camp(project) }
+          data: { turbo: true, action: "submit->plan-card-menu#close", **ask_first_delete_camp(project) }
         } %>
 </div>

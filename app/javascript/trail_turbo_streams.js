@@ -12,6 +12,18 @@ Turbo.StreamActions.land_trail_camp = function () {
   application.getControllerForElementAndIdentifier(root, "trail-canvas")?.landCamp(campId)
 }
 
+// A deleted camp: its tent packs up first, then the mountain changes. What changes is inside this stream.
+Turbo.StreamActions.pack_trail_camp = function () {
+  const campId = this.getAttribute("camp_id")
+  const root = this.targetElements?.[0]
+  const streams = this.templateContent
+  const change = () => document.documentElement.append(streams)
+  const mountain = root && application.getControllerForElementAndIdentifier(root, "trail-canvas")
+
+  if (mountain) mountain.packCamp(campId, change)
+  else change()
+}
+
 // Opens a trail camp sheet, for example after "Undo" of a finished camp.
 Turbo.StreamActions.open_trail_camp = function () {
   // turbo_stream_action_tag emits camp_id= (underscore); not camp-id.

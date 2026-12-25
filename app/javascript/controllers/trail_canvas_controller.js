@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { bounceTent, calmTents, placeTentFrame, typeClick } from "lib/camp_form_feel"
 import { startLanding } from "lib/camp_landing"
+import { settleTents, startPacking, tentPlaces } from "lib/camp_packing"
 import { hapticTap, prefersReducedMotion, sound } from "lib/lp_feedback"
 import { attachTitleLimit } from "lib/title_limit"
 
@@ -124,6 +125,24 @@ export default class extends Controller {
     if (this._landing) return
 
     this.application.getControllerForElementAndIdentifier(this.element, "trail-camp-sheet")?.openCampById(campId)
+  }
+
+  // The server deleted the camp: its tent packs up, then change() shows the mountain without it.
+  packCamp(campId, change) {
+    this._landing?.finish()
+    this.application.getControllerForElementAndIdentifier(this.element, "trail-camp-sheet")?.leave()
+
+    const scene = startPacking(this.element, campId)
+    if (!scene || scene.still) return change()
+
+    this._landing = scene
+    scene.over.then(() => {
+      if (!this.element.isConnected) return
+
+      const places = tentPlaces(this.element)
+      change()
+      settleTents(this.element, places)
+    })
   }
 
   campClick(_event) {

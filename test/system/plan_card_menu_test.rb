@@ -135,6 +135,28 @@ class PlanCardMenuTest < ApplicationSystemTestCase
     assert_not StrategyGoal.exists?(@goal.id)
   end
 
+  test "a deleted camp leaves the mountain and Undo brings it back with its battle" do
+    camp = @plan_a.children.for_kind("project").first
+    sign_in_and_visit_mountain!
+    visit life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan_a.id, open_camp: camp.id)
+    assert_selector ".lp-trail-sheet.is-open", wait: 5
+
+    page.execute_script("document.querySelector('#trail-sheet-menu-#{camp.id} .is-danger').click()")
+    assert_selector ".lp-ask-first[open]", wait: 5
+    wait_until_still!(".lp-ask-first")
+    within(".lp-ask-first") { click_button "Delete" }
+
+    assert_selector "#trail-map-toast .lp-toast", text: "is deleted", wait: 10
+    assert_no_selector "#trail-camp-#{camp.id}"
+    assert_no_selector ".lp-trail-sheet.is-open"
+
+    page.execute_script("document.querySelector('#trail-map-toast .lp-toast__undo').click()")
+    assert_selector "#trail-camps .lp-trail-camp", visible: :all, wait: 10
+    assert_no_selector "#trail-map-toast .lp-toast"
+    restored = @plan_a.children.for_kind("project").find_by!(title: "Camp 0")
+    assert_selector "#trail-sheet-camp-#{restored.id} .lp-trail-battles__name", text: "Fight 0", visible: :all, wait: 5
+  end
+
   private
 
   def ask_to_delete_goal!
