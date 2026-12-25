@@ -58,6 +58,13 @@ class MountainTrailCampSheetStylesTest < ActiveSupport::TestCase
     refute_match(/#dc2626|\bred\b/, camp)
   end
 
+  test "the won and undo bar of a camp is solid, so the won row never shines through" do
+    camp = Rails.root.join("app/assets/stylesheets/camp_screen.css").read
+    toast = camp[/\.is-camp-screen \.lp-trail-battles__win-toast \{[^}]+\}/]
+    assert toast, "expected the win toast block of the camp screen"
+    assert_match(/background: #fff;/, toast)
+  end
+
   test "lp-frost uses solid surface by default with glass only in supports" do
     assert_match(
       /\.lp-frost\s*\{\s*background:\s*var\(--lp-surface\);\s*\}/,

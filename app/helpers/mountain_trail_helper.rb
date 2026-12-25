@@ -862,7 +862,7 @@ module MountainTrailHelper
   def mountain_trail_camp_summary(project, progress)
     return t("strategy.rpg.trail.camp_line.finished") if project.completed?
     return strategy_quantity_progress_label(project).to_s if progress[:kind] == :pages
-    return t("strategy.rpg.trail.camp_line.empty") if progress[:total].zero?
+    return "" if progress[:total].zero? # the card below already asks for the first battle
     return t("strategy.rpg.trail.battles_won", count: progress[:won]) if progress[:open].zero?
 
     ready = t("strategy.rpg.trail.camp_line.ready", count: progress[:open])

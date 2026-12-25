@@ -29,7 +29,8 @@ class TrailCampHeroTest < ActionDispatch::IntegrationTest
     assert_select "#{@hero}.is-lit", count: 0
     assert_select "#{@hero} .lp-camp-hero__ring-won", count: 0
     assert_select "#{@hero} .lp-camp-hero__title", text: "First 5K"
-    assert_select "#{@hero} .lp-camp-hero__line", text: "Your next stop"
+    assert_equal "", css_select("#{@hero} .lp-camp-hero__line").first.inner_html
+    assert_no_match(/next stop/i, css_select(@hero).to_s)
   end
 
   test "the first battle turns the light on, and half won fills half the ring" do

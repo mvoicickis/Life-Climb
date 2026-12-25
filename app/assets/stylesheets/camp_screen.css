@@ -199,6 +199,10 @@
   line-height: 1.3;
 }
 
+.lp-camp-hero__line:empty {
+  display: none;
+}
+
 .lp-camp-hero__note {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -383,8 +387,25 @@
   display: none;
 }
 
+/* "Won, Undo" covers the "2 battles won" row for a moment. Solid, so two texts never mix. */
 .lp-trail.is-v4:not(.is-first-camp-reveal) .is-camp-screen .lp-trail-sheet__win-toast-slot {
-  bottom: calc(0.65rem + var(--lp-safe-bottom, 0px));
+  right: 0.875rem;
+  bottom: calc(1.125rem + var(--lp-safe-bottom, 0px));
+  left: 0.875rem;
+}
+
+.lp-trail.is-v4:not(.is-first-camp-reveal) .is-camp-screen .lp-trail-battles__win-toast {
+  min-height: 3.75rem;
+  padding-block: 0;
+  border-color: #fff;
+  border-radius: 1.25rem;
+  background: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.lp-trail.is-v4:not(.is-first-camp-reveal) .is-camp-screen .lp-trail-battles__win-toast .lp-trail-battles__reopen-form {
+  width: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -109,7 +109,7 @@ class CampEditTest < ApplicationSystemTestCase
     within("#trail-camp-edit") { click_button "Save" }
 
     assert_no_selector "dialog#trail-camp-edit[open]", wait: 8
-    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__line", text: "Your next stop"
+    assert_no_selector ".lp-trail-sheet.is-open .lp-camp-hero__line"
     assert_nil camp.reload.aim_on
   end
 end
