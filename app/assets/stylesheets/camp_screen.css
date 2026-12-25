@@ -46,6 +46,23 @@
   pointer-events: none;
 }
 
+/* The menu of "...": solid, so the name of the camp never shines through. */
+.lp-trail.is-v4:not(.is-first-camp-reveal) .is-camp-screen .lp-trail-sheet__camp-menu .lp-climb-path__menu {
+  border: 0;
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
+.lp-trail.is-v4:not(.is-first-camp-reveal) .is-camp-screen .lp-trail-sheet__camp-menu .lp-climb-path__menu-item {
+  min-height: 2.75rem;
+  color: var(--lp-ink);
+  font-size: 0.9375rem;
+}
+
+.lp-trail.is-v4:not(.is-first-camp-reveal) .is-camp-screen .lp-trail-sheet__camp-menu .lp-climb-path__menu-item.is-danger {
+  color: #b91c1c;
+}
+
 /* "... was deleted, Undo" stands at the bottom, never on the tent. */
 .lp-trail.is-v4:not(.is-first-camp-reveal) .is-camp-screen .lp-trail-sheet__header .lp-trail-toast-host {
   top: auto;
