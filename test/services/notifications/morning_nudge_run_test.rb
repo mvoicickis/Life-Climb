@@ -295,6 +295,46 @@ module Notifications
       end
     end
 
+    test "on the day of a camp it says your day is here, without the camp's name" do
+      travel_to Time.find_zone!("Europe/Berlin").local(2026, 8, 6, 8, 0, 0) do
+        camp = camp_with_day!(Date.new(2026, 8, 6))
+
+        result = run_nudge_and_deliver
+        assert_equal 1, result.sent
+        assert_equal 1, @send_calls, "the same one notification, not an extra one"
+        assert_equal [ "Your day is here! ⛺", "Did you finish your camp?", "/dashboard" ],
+                     @last_payload.values_at("title", "body", "url")
+        assert_equal [ "morning", "daily-nudge" ], @last_payload.values_at("kind", "tag")
+        refute_includes @last_payload.to_json, camp.title
+        assert_equal camp, Strategy::CampDay.for(@user.reload), "the window still comes up in the app"
+      end
+    end
+
+    test "the day after it is the normal morning text again" do
+      travel_to Time.find_zone!("Europe/Berlin").local(2026, 8, 7, 8, 0, 0) do
+        camp_with_day!(Date.new(2026, 8, 6))
+
+        run_nudge_and_deliver
+        assert_equal "Get my driving license", @last_payload["title"]
+      end
+    end
+
+    test "a camp that was already asked about gets the normal morning text" do
+      travel_to Time.find_zone!("Europe/Berlin").local(2026, 8, 6, 8, 0, 0) do
+        camp_with_day!(Date.new(2026, 8, 6)).update_columns(aim_asked_for: Date.new(2026, 8, 6))
+
+        run_nudge_and_deliver
+        assert_equal "Get my driving license", @last_payload["title"]
+      end
+    end
+
+    def camp_with_day!(day)
+      seed_climb!(@user, title: "Get my driving license", today_mission: "Warm up")
+      camp = @user.strategy_goals.for_kind("project").not_holding.first
+      camp.update!(title: "Pass the theory test", aim_on: day)
+      camp
+    end
+
     def morning_fallback_for(date)
       Notifications::NudgeFallbackLine.for(user: @user, date: date, kind: :morning, locale: :en)
     end
