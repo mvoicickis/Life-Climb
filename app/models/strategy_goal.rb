@@ -321,6 +321,14 @@ class StrategyGoal < ApplicationRecord
     marker.present? && marker < Date.current
   end
 
+  # Days until the climber's own date for a camp, on the climber's own clock.
+  # 0 = the day is here, below 0 = it has passed, nil = no date or already finished.
+  def days_to_aim
+    return if aim_on.blank? || completed?
+
+    (aim_on - user.local_today).to_i
+  end
+
   def time_marker
     day? ? scheduled_on : due_on
   end

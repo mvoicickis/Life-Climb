@@ -46,6 +46,17 @@ class StrategyGoalRestoresControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
   end
 
+  test "undo brings back the camp with its own date" do
+    project = @user.strategy_goals.create!(
+      title: "Undo my date", horizon: "project", parent: @plan,
+      life_area: @area, life_journey: @journey, position: 99, aim_on: Date.new(2027, 1, 8)
+    )
+    delete strategy_goal_path(project)
+    post strategy_goal_restores_path
+
+    assert_equal Date.new(2027, 1, 8), @user.strategy_goals.find_by!(title: "Undo my date").aim_on
+  end
+
   test "restoring deleted project reparents battles from holding" do
     holding = Strategy::HoldingProject.ensure!(user: @user, journey: @journey)
     loose = holding.children.create!(

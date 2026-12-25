@@ -46,6 +46,7 @@ class StrategyGoalsController < ApplicationController
     apply_color_key_params!(goal) if kind == "project"
     apply_camp_mode_params!(goal) if kind == "project"
     apply_trail_params!(goal) if kind == "project"
+    apply_aim_on_param!(goal) if kind == "project"
     new_terrace_stage = new_terrace_stage_requested? && kind == "project" && parent&.plan?
     assign_open_stage!(goal) if kind == "project" && !new_terrace_stage
 
@@ -253,6 +254,7 @@ class StrategyGoalsController < ApplicationController
     apply_color_key_params!(goal) if goal.project?
     apply_camp_mode_params!(goal) if goal.project?
     apply_trail_params!(goal) if goal.project?
+    apply_aim_on_param!(goal) if goal.project?
 
     if goal.day? && params.key?(:repeat)
       goal.repeat = parse_repeat("day")
@@ -572,6 +574,15 @@ class StrategyGoalsController < ApplicationController
     goal.trail_y = slot[:trail_y]
   end
 
+  # "Aim for a date": empty takes the date away, a date we can't read changes nothing.
+  def apply_aim_on_param!(goal)
+    return unless params.key?(:aim_on)
+
+    goal.aim_on = params[:aim_on].presence && Date.iso8601(params[:aim_on].to_s)
+  rescue ArgumentError
+    nil
+  end
+
   def new_terrace_stage_requested?
     params[:new_terrace_stage].present?
   end
@@ -654,6 +665,7 @@ class StrategyGoalsController < ApplicationController
         "position" => goal.position,
         "stage" => goal.stage,
         "due_on" => goal.due_on,
+        "aim_on" => goal.aim_on,
         "completed_at" => goal.completed_at,
         "manually_completed_at" => goal.manually_completed_at,
         "scheduled_on" => goal.scheduled_on,
