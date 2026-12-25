@@ -1,0 +1,62 @@
+/* One camp in focus: the bright tent is where to go now. Everything else on the mountain is quiet. */
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__peg-visual {
+  transition: scale 0.35s ease, opacity 0.35s ease;
+}
+
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__light {
+  transition: opacity 0.35s ease;
+}
+
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent:not(.is-current) .lp-trail-camp__ring,
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent:not(.is-current) .lp-trail-camp__status {
+  display: none;
+}
+
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent:not(.is-current, .is-in-scene) .lp-trail-camp__peg-visual {
+  scale: 0.72;
+  opacity: 0.62;
+}
+
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent:not(.is-current, .is-in-scene) .lp-trail-camp__light {
+  opacity: 0;
+}
+
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent:not(.is-current, .is-in-scene) .lp-trail-camp__caption,
+.lp-trail.is-v4 .lp-trail-camps-sign__label,
+.lp-trail.is-v4 .lp-trail-base-sign__label {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent:not(.is-current, .is-in-scene) .lp-trail-camp__title,
+.lp-trail.is-v4 .lp-trail-camps-sign__label,
+.lp-trail.is-v4 .lp-trail-base-sign__label,
+.lp-trail.is-v4 .lp-trail-base-sign__label > span {
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 700;
+  text-shadow: 0 0 2px rgba(15, 23, 42, 0.75), 0 1px 5px rgba(15, 23, 42, 0.85);
+}
+
+.lp-trail-camps-sign__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4em;
+  height: 1.4em;
+  margin-left: 0.3em;
+  padding: 0 0.3em;
+  border-radius: 999px;
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  font-size: 0.9em;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: none;
+}
+
+/* One green thing on the screen. The plus is green only while there is no camp yet. */
+body:has(.lp-trail.is-v4 .lp-trail-camp.is-map-tent) .lp-dash-nav__fab {
+  border: 2px solid var(--lp-border);
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+}

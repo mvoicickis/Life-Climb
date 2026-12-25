@@ -20,7 +20,7 @@
             data-trail-ignore
             data-action="click->trail-canvas#openArrangeCamps"
             aria-label="<%= mountain_trail_camps_sign_label(ahead: camps_ahead, finished: camps_finished) %>">
-      <span class="lp-trail-camps-sign__label"><%= t("strategy.rpg.trail.camps_sign") %></span>
+      <span class="lp-trail-camps-sign__label"><%= t("strategy.rpg.trail.camps_sign") %><% if (to_go = mountain_trail_camps_to_go(trail)) %><b class="lp-trail-camps-sign__count" aria-hidden="true"><%= to_go %></b><% end %></span>
     </button>
   <% else %>
     <div class="lp-trail-map-sign-stack">

@@ -249,4 +249,12 @@ class MountainTrailCampSheetStylesTest < ActiveSupport::TestCase
     refute_match(/text-transform:\s*uppercase/, section_label)
     refute_match(/background:/, section_label)
   end
+
+  test "the other camps are quiet, and the plus is green only without a camp" do
+    quiet = Rails.root.join("app/assets/stylesheets/quiet_mountain.css").read
+    assert_match(/:not\(\.is-current, \.is-in-scene\) \.lp-trail-camp__peg-visual \{\s*scale: 0\.72;/, quiet)
+    assert_match(/:not\(\.is-current\) \.lp-trail-camp__status \{\s*display: none;/, quiet)
+    assert_match(/body:has\(\.lp-trail\.is-v4 \.lp-trail-camp\.is-map-tent\) \.lp-dash-nav__fab \{/, quiet)
+    assert_includes Rails.root.join("app/assets/tailwind/application.css").read, "quiet_mountain.css"
+  end
 end

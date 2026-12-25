@@ -87,7 +87,6 @@ export default class extends Controller {
     if (keepWords) return
 
     tent._look = null
-    if (!tent.classList.contains("is-current")) return
     tent.querySelector(".lp-trail-camp__status")?.remove()
     const words = look.querySelector(".lp-trail-camp__status")
     if (words) tent.querySelector(".lp-trail-camp__caption")?.append(words)
