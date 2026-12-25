@@ -12,7 +12,8 @@ module AskFirstHelper
       ask_yes: t("ask_first.answer_delete"),
       ask_look: "tent",
       ask_picture: mountain_trail_tent_image_path(project),
-      ask_light: (image_path("camp_tent_light.webp") if mountain_trail_camp_lit?(project))
+      ask_light: image_path("camp_tent_light.webp"),
+      ask_camp: project.id
     }.compact
   end
 

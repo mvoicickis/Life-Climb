@@ -196,6 +196,7 @@ class StrategyGoalsController < ApplicationController
     prepare_world_for_area!(area_id, focus_id: next_focus_id || parent_id)
     if was_project && plan_for_project.present? && @journey.present?
       @removed_was_project = true
+      @arrange_overlay_requested = params[:arrange_open].present?
       assign_camp_arrangement_trail_refresh!(
         plan: plan_for_project,
         journey: @journey,
@@ -645,7 +646,7 @@ class StrategyGoalsController < ApplicationController
     todo.update(start_time: start_time, end_time: end_time)
   end
 
-  # Short-lived undo snapshot for Mountain toast (flat node only; 5s TTL).
+  # Short-lived undo snapshot for Mountain toast (flat node only).
   def stash_destroyed_goal!(goal)
     reparented_battle_ids =
       if goal.project?

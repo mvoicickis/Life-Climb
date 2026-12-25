@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
 # Restore the last destroyed strategy goal from a short-lived session stash (Mountain undo toast).
-# Limitation: restores one flat node snapshot only (no deep child tree). TTL 5 seconds.
+# Limitation: restores one flat node snapshot only (no deep child tree).
+# The bar shows for 10 seconds. A slow phone gets a little more.
 class StrategyGoalRestoresController < ApplicationController
   include CampArrangementTrailRefresh
   include TrailMountainSummitSwap
 
-  TTL_SECONDS = 5
+  TTL_SECONDS = 20
 
   def create
     stash = session[:last_destroyed_goal]
@@ -42,6 +43,8 @@ class StrategyGoalRestoresController < ApplicationController
     Strategy::CascadeToDaily.call(user: current_user, life_area: goal.life_area) if goal.day?
     Strategy::SyncCompletion.resync!(node: goal.parent) if goal.parent
 
+    @restored = goal.reload
+    @arrange_overlay_requested = params[:arrange_open].present?
     plan = goal.parent if goal.project? && goal.parent&.plan?
     plan ||= goal.ancestor_chain.reverse.find(&:plan?) if goal.project?
     if plan.present?
@@ -58,9 +61,8 @@ class StrategyGoalRestoresController < ApplicationController
     respond_to do |format|
       format.turbo_stream { render :create }
       format.html do
-        redirect_to restore_return_path(goal),
-                    notice: t("strategy.rpg.trail.restored", title: goal.title),
-                    status: :see_other
+        # What came back is there to see, so no message pushes the page down.
+        redirect_to restore_return_path(goal), status: :see_other
       end
     end
   rescue ActiveRecord::RecordInvalid, KeyError, TypeError
@@ -110,7 +112,11 @@ class StrategyGoalRestoresController < ApplicationController
 
   def restore_fail(alert:)
     respond_to do |format|
-      format.turbo_stream { head :unprocessable_entity }
+      format.turbo_stream do
+        host = params[:arrange_open].present? ? "trail-toast-host" : "trail-map-toast"
+        render turbo_stream: turbo_stream.update(host, partial: "life_journeys/trail_toast", locals: { title: alert }),
+               status: :unprocessable_entity
+      end
       format.html { redirect_back_fallback(alert: alert) }
     end
   end
@@ -124,7 +130,8 @@ class StrategyGoalRestoresController < ApplicationController
     when "day"
       project = goal.parent
       plan = project&.parent
-      life_journey_path(journey, goal_id: goal.root_goal&.id, plan_id: plan&.id, focus_id: project&.id)
+      # Back to the open camp, where the battle was deleted.
+      life_journey_path(journey, goal_id: goal.root_goal&.id, plan_id: plan&.id, focus_id: project&.id, open_camp: project&.id)
     else
       life_journey_path(journey)
     end

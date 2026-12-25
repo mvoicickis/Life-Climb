@@ -36,7 +36,7 @@ export function startLight(root, campId) {
         hapticTap()
         burst(scene, door, size)
         move(light, [ 0, 0.6, 0.2, 0.8, 0.5, 1 ].map((opacity) => ({ opacity })), { duration: LIGHT_MS, easing: "ease-out" })
-        later(LIGHT_MS + LOOK_MS, scene.goBack)
+        later(LIGHT_MS + LOOK_MS, () => scene.goBack())
       })
     })
   })

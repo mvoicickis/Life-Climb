@@ -1,4 +1,10 @@
 <% if @plan.present? %>
   <%= render "life_journeys/camp_arrangement_trail_streams" %>
   <%= render "life_journeys/trail_mountain_state_streams" if @trail_summit_state_flipped %>
+  <% unless @arrange_overlay_requested %>
+    <%# Its sheet left the page when the camp was deleted. Then the tent falls again. %>
+    <%= render "life_journeys/trail_sheet_camp_streams", camp: @restored, goal: @goal, plan: @plan %>
+    <%= turbo_stream.update "trail-map-toast", "" %>
+    <%= turbo_stream.land_trail_camp(@restored.id) %>
+  <% end %>
 <% end %>

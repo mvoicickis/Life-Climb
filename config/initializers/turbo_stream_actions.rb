@@ -10,6 +10,11 @@ module TurboStreamActionsHelper
     turbo_stream_action_tag :land_trail_camp, target: "mountain-trail", "camp-id": camp_id
   end
 
+  # A deleted camp: its tent packs up (lib/camp_packing), then the streams in the block change the mountain.
+  def pack_trail_camp(camp_id, &block)
+    turbo_stream_action_tag :pack_trail_camp, target: "mountain-trail", camp_id: camp_id, template: @view_context.capture(&block)
+  end
+
   # The tent on the mountain after a win, an undo or a new battle (trail_stars_controller).
   def refresh_trail_tent(camp_id, won:, done:, total:, &block)
     turbo_stream_action_tag :refresh_trail_tent, target: "trail-camp-#{camp_id}", won: won, done: done, total: total,

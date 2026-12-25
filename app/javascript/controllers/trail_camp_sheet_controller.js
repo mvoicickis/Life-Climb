@@ -311,6 +311,15 @@ export default class extends Controller {
     this.teardown()
   }
 
+  // The open camp is gone: close without its light or stars, another film plays now.
+  leave() {
+    if (!this._openCampId) return
+
+    this._leaving = true
+    this.teardown()
+    this._leaving = false
+  }
+
   closeOnBackdrop(event) {
     if (event.target === event.currentTarget || event.target.classList?.contains("lp-trail-sheet__backdrop")) {
       this.close(event)

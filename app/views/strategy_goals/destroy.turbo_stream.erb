@@ -3,7 +3,24 @@
   <%= render "life_journeys/mountain_battle_streams" if @project.present? && @plan.present? %>
 <% end %>
 
-<% if @removed_was_project %>
+<% if @removed_was_project && !@arrange_overlay_requested %>
+  <%# On the mountain: the tent packs up first, and only then all of this happens. %>
+  <%= turbo_stream.pack_trail_camp(@removed_id) do %>
+    <%= render "life_journeys/camp_arrangement_trail_streams" %>
+    <%= render "life_journeys/trail_mountain_state_streams" if @trail_summit_state_flipped %>
+    <% %w[trail-sheet-menu trail-sheet-camp trail-camp-finish trail-camp-win-toast-slot trail-battles-done-slot].each do |part| %>
+      <%= turbo_stream.remove "#{part}-#{@removed_id}" %>
+    <% end %>
+    <% if flash[:trail_undo].present? %>
+      <%= turbo_stream.update "trail-map-toast" do %>
+        <%= render "life_journeys/trail_toast",
+              title: flash[:trail_undo][:title] || flash[:trail_undo]["title"],
+              restore: true,
+              restore_here: true %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% elsif @removed_was_project %>
   <%= render "life_journeys/camp_arrangement_trail_streams" %>
   <%= render "life_journeys/trail_mountain_state_streams" if @trail_summit_state_flipped %>
 <% else %>
@@ -12,7 +29,7 @@
   <% end %>
 <% end %>
 
-<% if flash[:trail_undo].present? %>
+<% if flash[:trail_undo].present? && (!@removed_was_project || @arrange_overlay_requested) %>
   <%= turbo_stream.update "trail-toast-host" do %>
     <%= render "life_journeys/trail_toast",
           title: flash[:trail_undo][:title] || flash[:trail_undo]["title"],

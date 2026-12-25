@@ -1,0 +1,45 @@
+<%# A camp that was not on the page yet gets its own sheet. locals: camp, goal, plan %>
+<% camp = local_assigns.fetch(:camp) %>
+<% goal = local_assigns.fetch(:goal) %>
+<% plan = local_assigns.fetch(:plan) %>
+<%= turbo_stream.append "trail-sheet-title-row" do %>
+  <div id="trail-sheet-menu-<%= camp.id %>"
+       class="lp-trail-sheet__camp-menu"
+       data-controller="plan-card-menu"
+       data-camp-menu-panel="<%= camp.id %>"
+       hidden>
+    <%= render "life_journeys/trail_camp_sheet_menu", project: camp %>
+  </div>
+<% end %>
+<%= turbo_stream.append "trail-sheet-body" do %>
+  <div class="lp-trail-sheet__camp"
+       id="trail-sheet-camp-<%= camp.id %>"
+       data-camp-panel="<%= camp.id %>"
+       data-camp-id="<%= camp.id %>"
+       data-camp-title="<%= camp.title %>"
+       data-camp-sheet-title="<%= mountain_trail_camp_sheet_title(camp) %>"
+       data-camp-description="<%= camp.description.to_s %>"
+       data-accent="<%= mountain_trail_picker_fill(camp) %>"
+       hidden>
+    <%= render "life_journeys/trail_camp_battles",
+          project: camp,
+          goal: goal,
+          plan: plan,
+          area: camp.life_area %>
+  </div>
+<% end %>
+<%= turbo_stream.remove "trail-camp-finish-#{camp.id}" %>
+<%= turbo_stream.append "trail-sheet-stage" do %>
+  <%= render "life_journeys/trail_camp_finish_card",
+        project: camp,
+        visible: mountain_trail_finish_camp_card?(camp) %>
+<% end %>
+<%= turbo_stream.remove "trail-camp-win-toast-slot-#{camp.id}" %>
+<%= turbo_stream.remove "trail-battles-done-slot-#{camp.id}" %>
+<%= turbo_stream.append "trail-sheet-panel-overlays" do %>
+  <%= render "life_journeys/trail_camp_panel_overlays",
+        project: camp,
+        goal: goal,
+        plan: plan,
+        area: camp.life_area %>
+<% end %>

@@ -1288,8 +1288,7 @@ en:
           reopen_camp: "Reopen camp"
         reopen_camp: "Reopen"
         undo: "Undo"
-        deleted_toast: "Deleted “%{title}”"
-        restored: "Restored “%{title}”"
+        deleted_toast: "“%{title}” is deleted"
         undo_expired: "Too late to undo."
         no_open_battles: "Add the smallest thing that moves this camp forward."
         camp_idle:

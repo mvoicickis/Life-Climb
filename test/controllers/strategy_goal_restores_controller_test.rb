@@ -159,6 +159,53 @@ class StrategyGoalRestoresControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, count_after
   end
 
+  test "deleting a camp packs its tent up and undo lets it fall again, without a reload" do
+    camp_with_battle!("Read more", "Read 5 pages")
+    camp, battle = camp_with_battle!("Get strong", "Train")
+
+    delete strategy_goal_path(camp), as: :turbo_stream
+    assert_response :success
+    pack = css_select("turbo-stream[action='pack_trail_camp']").first
+    assert_equal camp.id.to_s, pack["camp_id"]
+    assert_equal "mountain-trail", pack["target"]
+    # Everything that changes the mountain waits inside, behind the film.
+    assert_equal 1, css_select("turbo-stream[target='trail-map-camps']").size
+    assert_match %r{action="pack_trail_camp".*trail-map-camps.*trail-sheet-camp-#{camp.id}.*“Get strong” is deleted}m, response.body
+    assert_no_match "trail-toast-host", response.body
+    assert_select "form[action='#{strategy_goal_restores_path}'][data-turbo='true']", count: 1
+
+    travel 15.seconds
+    post strategy_goal_restores_path, as: :turbo_stream
+    assert_response :success
+    restored = @user.strategy_goals.find_by!(title: "Get strong")
+    assert_equal restored.id, battle.reload.parent_id
+    assert_select "turbo-stream[action='land_trail_camp'][camp-id='#{restored.id}']", count: 1
+    assert_match %(id="trail-sheet-camp-#{restored.id}"), response.body
+    assert_match %(id="trail-battle-#{battle.id}"), response.body
+    assert_no_match(/translation[_ ]missing/i, response.body)
+  end
+
+  test "undo that comes too late says so" do
+    camp, = camp_with_battle!("Get strong", "Train")
+    delete strategy_goal_path(camp), as: :turbo_stream
+
+    travel 1.minute
+    post strategy_goal_restores_path, as: :turbo_stream
+    assert_response :unprocessable_entity
+    assert_select "turbo-stream[target='trail-map-toast']", count: 1
+    assert_match "Too late to undo.", response.body
+    assert_nil @user.strategy_goals.find_by(title: "Get strong")
+  end
+
+  test "undo of a battle goes back to its open camp" do
+    camp, battle = camp_with_battle!("Get strong", "Train")
+    delete strategy_goal_path(battle), as: :turbo_stream
+    post strategy_goal_restores_path
+
+    assert_match "open_camp=#{camp.id}", response.location
+    assert_nil flash[:notice]
+  end
+
   test "missing stash redirects with alert" do
     post strategy_goal_restores_path
     assert_response :redirect
@@ -182,5 +229,19 @@ class StrategyGoalRestoresControllerTest < ActionDispatch::IntegrationTest
     restored = @user.strategy_goals.find_by!(title: "Guitar")
     assert restored.repeat_weekly?
     assert_equal [ 1, 3, 5 ], restored.repeat_weekdays_array
+  end
+
+  private
+
+  def camp_with_battle!(title, battle_title)
+    camp = @user.strategy_goals.create!(
+      title: title, horizon: "project", parent: @plan,
+      life_area: @area, life_journey: @journey, position: 0
+    )
+    battle = camp.children.create!(
+      user: @user, life_area: @area, life_journey: @journey,
+      horizon: "day", title: battle_title, scheduled_on: Date.current, position: 0
+    )
+    [ camp, battle ]
   end
 end
