@@ -35,6 +35,7 @@ class CampEditTest < ApplicationSystemTestCase
     page.execute_script("window.__samePage = true")
     find(".lp-trail-sheet.is-open .lp-camp-hero__name").click
     assert_selector "dialog#trail-camp-edit[open]", wait: 5
+    wait_until_still!("#trail-camp-edit")
 
     fill_in "trail-camp-edit-name", with: "Run my first 5K"
     find("#trail-camp-edit .lp-trail-camp-edit__tent:has(input[value='purple'])").click
@@ -51,6 +52,7 @@ class CampEditTest < ApplicationSystemTestCase
   test "back closes the edit page and leaves the camp open" do
     find(".lp-trail-sheet.is-open .lp-camp-hero__name").click
     assert_selector "dialog#trail-camp-edit[open]", wait: 5
+    wait_until_still!("#trail-camp-edit")
 
     page.go_back
     assert_no_selector "dialog#trail-camp-edit[open]", wait: 5
@@ -85,6 +87,7 @@ class CampEditTest < ApplicationSystemTestCase
       fill_in "title", with: "Run my first 5K"
       click_button "Aim for a date"
       assert_selector "dialog[open]", text: "When do you want to finish this camp?", wait: 5
+      wait_until_still!(".lp-trail-plant dialog[open]")
       find("dialog [data-choice='two_weeks']").click
       assert_no_selector "dialog[open]", wait: 5
       assert_selector ".lp-trail-aim__line", text: "14 days to go"
@@ -97,7 +100,10 @@ class CampEditTest < ApplicationSystemTestCase
 
     find(".lp-trail-sheet.is-open .lp-camp-hero__name").click
     assert_selector "dialog#trail-camp-edit[open]", wait: 5
+    wait_until_still!("#trail-camp-edit")
     find("#trail-camp-edit .lp-trail-aim__line").click
+    assert_selector "#trail-camp-edit dialog[open]", wait: 5
+    wait_until_still!("#trail-camp-edit dialog[open]")
     click_button "No date"
     assert_no_selector "#trail-camp-edit dialog[open]", wait: 5
     within("#trail-camp-edit") { click_button "Save" }
