@@ -63,6 +63,13 @@ class MountainTrailCampSheetStylesTest < ActiveSupport::TestCase
     toast = camp[/\.is-camp-screen \.lp-trail-battles__win-toast \{[^}]+\}/]
     assert toast, "expected the win toast block of the camp screen"
     assert_match(/background: #fff;/, toast)
+    menu = camp[/\.lp-trail-sheet__camp-menu \.lp-climb-path__menu \{[^}]+\}/]
+    assert menu, "expected the menu block of the camp screen"
+    assert_match(/background: #fff;/, menu)
+
+    script = Rails.root.join("app/javascript/controllers/plan_card_menu_controller.js").read
+    assert_operator script.index('menu.style.position = "fixed"'), :<, script.index("this.buttonTarget.getBoundingClientRect()"),
+                    "the menu must leave the row before its button is measured"
   end
 
   test "lp-frost uses solid surface by default with glass only in supports" do

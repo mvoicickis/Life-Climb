@@ -171,9 +171,10 @@ export default class extends Controller {
   positionMenu() {
     if (!this.hasMenuTarget || this.menuTarget.hidden || !this.hasButtonTarget) return
 
-    const rect = this.buttonTarget.getBoundingClientRect()
+    // Lift the menu out first: while it stands in the row, it pushes its own button aside.
     const menu = this.menuTarget
     menu.style.position = "fixed"
+    const rect = this.buttonTarget.getBoundingClientRect()
     menu.style.top = `${Math.round(rect.bottom + 4)}px`
     menu.style.left = "auto"
     menu.style.right = `${Math.round(window.innerWidth - rect.right)}px`
