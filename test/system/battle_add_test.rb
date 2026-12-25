@@ -47,10 +47,13 @@ class BattleAddTest < ApplicationSystemTestCase
     fill_in "trail-battle-add-name", with: "Read"
     find("#trail-battle-add .lp-trail-battle-add__choice", text: "Count it").click
     within("#trail-battle-add > form") { click_button "Next" }
+    assert_selector "#trail-battle-add dialog[open]", wait: 5
+    wait_until_still!("#trail-battle-add dialog[open]")
 
     assert_selector "#trail-battle-add dialog[open]", text: "What do you count?", wait: 5
     fill_in "trail-battle-add-unit", with: "pages"
     within("#trail-battle-add dialog") { click_button "Next" }
+    wait_until_still!("#trail-battle-add dialog[open]")
     assert_selector "#trail-battle-add dialog", text: "Do you want a goal for your pages?"
     find("#trail-battle-add [data-answer='yes']").click
     find("#trail-battle-add [data-answer='total']").click
@@ -70,8 +73,11 @@ class BattleAddTest < ApplicationSystemTestCase
     fill_in "trail-battle-add-name", with: "Drink"
     find("#trail-battle-add .lp-trail-battle-add__choice", text: "Count it").click
     within("#trail-battle-add > form") { click_button "Next" }
+    assert_selector "#trail-battle-add dialog[open]", wait: 5
+    wait_until_still!("#trail-battle-add dialog[open]")
     fill_in "trail-battle-add-unit", with: "glasses"
     within("#trail-battle-add dialog") { click_button "Next" }
+    wait_until_still!("#trail-battle-add dialog[open]")
     find("#trail-battle-add [data-answer='no']").click
 
     assert_no_selector "dialog#trail-battle-add[open]", wait: 8
@@ -92,6 +98,7 @@ class BattleAddTest < ApplicationSystemTestCase
 
     find("#trail-battle-#{battle.id} .lp-trail-battles__tick").click
     assert_selector "dialog#trail-battle-number[open]", text: "How many pages today?", wait: 5
+    wait_until_still!("#trail-battle-number")
     assert_equal "amount", page.evaluate_script("document.activeElement.name")
     find("#trail-battle-number .lp-ask-number__amount").set("20")
     click_button "Win this battle"
@@ -113,12 +120,7 @@ class BattleAddTest < ApplicationSystemTestCase
   def open_add_page!
     find("#trail-battles-#{@camp.id} .lp-trail-battles__composer-trigger").click
     assert_selector "dialog#trail-battle-add[open]", wait: 5
-    # The page slides in. A click on a moving button can miss it, so wait until it stands still.
-    page.evaluate_async_script(<<~JS)
-      const done = arguments[0]
-      const slides = document.getElementById("trail-battle-add").getAnimations()
-      Promise.allSettled(slides.map((slide) => slide.finished)).then(() => done(true))
-    JS
+    wait_until_still!("#trail-battle-add")
   end
 
   def add_battle!
