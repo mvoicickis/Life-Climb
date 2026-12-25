@@ -57,7 +57,7 @@
           strategy_goal_path(goal),
           method: :delete,
           class: "lp-trail__peak-item is-danger",
-          form: { class: "lp-trail__photo-form", data: { turbo_confirm: t("strategy.rpg.trail.delete_destination_confirm") } } %>
+          form: { class: "lp-trail__photo-form", data: ask_first_delete_goal(goal) } %>
   </div>
 </div>
 <% end %>

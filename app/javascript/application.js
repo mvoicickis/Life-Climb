@@ -5,10 +5,12 @@ import "controllers"
 import { ensureCapture } from "pwa_install_prompt"
 import { startNavTransition } from "nav_transition"
 import "lib/lp_sound"
+import { startAskFirst } from "lib/ask_first"
 
 // Capture beforeinstallprompt early so Settings and Today share one deferred event.
 ensureCapture()
 startNavTransition()
+startAskFirst()
 
 // Cheap Android: skip ambient mountain motion when cores are scarce.
 if ((navigator.hardwareConcurrency || 8) <= 4) {

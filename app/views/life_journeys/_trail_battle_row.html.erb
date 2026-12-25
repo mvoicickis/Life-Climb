@@ -75,8 +75,8 @@
               form: {
                 data: {
                   turbo: true,
-                  turbo_confirm: t("strategy.rpg.trail.delete_battle_body", title: battle.title),
-                  action: "submit->trail-battles#stashBattleDelete"
+                  action: "submit->trail-battles#stashBattleDelete",
+                  **ask_first_delete_battle(battle)
                 }
               } %>
       </div>
