@@ -12,6 +12,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     driver_options.add_argument("--disable-dev-shm-usage")
   end
 
+  # All tests share one browser. A test that asks for "less motion" must not switch off the films of the next one.
+  setup do
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+  end
+
   def visit(location, **kwargs)
     super
     dismiss_first_tip_overlay!
