@@ -36,6 +36,7 @@
      data-project-id="<%= project.id %>"
      data-project-title="<%= project.title %>"
      data-project-description="<%= project.description.to_s %>"
+     data-project-aim="<%= project.aim_on&.iso8601 %>"
      data-project-tent="<%= picker_key_for_fill(project) %>"
      data-update-url="<%= strategy_goal_path(project) %>"
      data-delete-url="<%= strategy_goal_path(project) %>"

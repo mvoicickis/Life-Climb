@@ -99,7 +99,7 @@ export default class extends Controller {
   bindPlantEscape() {
     this._plantEscapeHandler = (event) => {
       if (event.key !== "Escape") return
-      if (!this.isPlantOpen()) return
+      if (!this.isPlantOpen() || this.plantFormTarget.querySelector("dialog[open]")) return
       event.preventDefault()
       event.stopPropagation()
       this.closePlant(event)
@@ -409,6 +409,8 @@ export default class extends Controller {
     const body = new FormData()
     body.set("title", title)
     if (description) body.set("description", description)
+    const aim = this.plantAim.querySelector("[name='aim_on']").value
+    if (aim) body.set("aim_on", aim)
     body.set("horizon", "project")
     body.set("color_key", color)
     if (this.hasAccentHexTarget && this.accentHexTarget.value) {
@@ -578,7 +580,13 @@ export default class extends Controller {
     this.plantFormTarget.setAttribute("aria-hidden", "true")
     if (this.hasPlantTitleTarget) this.plantTitleTarget.value = ""
     if (this.hasPlantDescriptionTarget) this.plantDescriptionTarget.value = ""
+    this.plantAim.dispatchEvent(new CustomEvent("aim-date:fill", { detail: "" }))
     this.closePlantFolds()
+  }
+
+  // The line "Aim for a date" in New camp.
+  get plantAim() {
+    return this.plantFormTarget.querySelector("[data-controller='aim-date']")
   }
 
   showPlantError(message) {

@@ -6,6 +6,7 @@
       data-title="<%= project.title %>"
       data-sheet-title="<%= mountain_trail_camp_sheet_title(project) %>"
       data-description="<%= project.description.to_s %>"
+      data-aim="<%= project.aim_on&.iso8601 %>"
       data-tent="<%= picker_key_for_fill(project) %>"
       data-fill="<%= mountain_trail_picker_fill(project) %>"
       data-accent="<%= mountain_trail_project_accent(project) %>"></span>

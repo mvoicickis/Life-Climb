@@ -53,6 +53,8 @@
         <span class="lp-trail-camp-edit__pick" aria-hidden="true"><span class="lp-trail-camp-edit__tick">✓</span></span>
       </div>
 
+      <%= render "life_journeys/trail_aim_date", id: "trail-camp-edit-aim" %>
+
       <p class="lp-trail-camp-edit__error" role="alert" hidden data-trail-camp-edit-target="error"></p>
       <button type="submit" class="lp-trail-camp-edit__save" data-trail-camp-edit-target="save"><%= t("strategy.rpg.save") %></button>
     </div>

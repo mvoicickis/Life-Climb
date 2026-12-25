@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { dayName, daysLeft } from "lib/aim_date"
 import { lockWinSubmit, turboSubmitOk } from "lib/battle_win_feedback"
 
 const AUTO_NEXT_MS = 2000
@@ -8,7 +9,7 @@ const FINISH_UNDO_BAR_MS = 5000
 // Android back closes the sheet (history.pushState) instead of leaving Mountain.
 export default class extends Controller {
   static targets = [
-    "sheet", "panel", "title", "subtitle", "body", "accent", "terraceSheet", "terraceSheetTitle", "terraceSheetBody",
+    "sheet", "panel", "title", "aim", "subtitle", "body", "accent", "terraceSheet", "terraceSheetTitle", "terraceSheetBody",
     "finishUndoBar", "barUndoForm", "barUndoButton", "barSaveNotice"
   ]
 
@@ -178,6 +179,7 @@ export default class extends Controller {
       this.accentTarget.dataset.accent = accent
     }
     if (this.hasTitleTarget) this.titleTarget.textContent = this.baseTitle()
+    this.showAim(null)
     this.setSubtitle(this.baseTaglineValue || "")
 
     this.onBeforeCampOpen("base")
@@ -214,7 +216,20 @@ export default class extends Controller {
     }
 
     if (this.hasTitleTarget) this.titleTarget.textContent = this.campTitleFor(camp)
+    this.showAim(camp.dataset.campId)
     this.setSubtitle(camp.dataset.campDescription || "")
+  }
+
+  // "8 January, 14 days to go", small under the name. A finished camp has nowhere to go.
+  showAim(campId) {
+    if (!this.hasAimTarget) return
+
+    const battles = campId && document.getElementById(`trail-battles-${campId}`)
+    const day = battles && !battles.querySelector(".is-camp-completed") && battles.dataset.projectAim
+    this.aimTarget.hidden = !day
+    this.aimTarget.textContent = day
+      ? [ dayName(day), daysLeft(day, JSON.parse(this.aimTarget.dataset.words)) ].filter(Boolean).join(", ")
+      : ""
   }
 
   open(event) {

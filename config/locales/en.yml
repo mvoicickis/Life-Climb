@@ -1211,6 +1211,20 @@ en:
           why: "Why it matters"
           not_saved: "Not saved. Tap Save to try again."
           need_name: "Give your camp a name."
+        aim_date:
+          words:
+            empty: "Aim for a date"
+            empty_hint: "if you want"
+            today: "today"
+            one: "1 day to go"
+            other: "%{count} days to go"
+          question: "When do you want to finish this camp?"
+          week: "1 week"
+          two_weeks: "2 weeks"
+          month: "1 month"
+          other: "Another day"
+          other_hint: "Pick it in the calendar"
+          none: "No date"
         battle_add:
           title: "Add a battle"
           name: "What will you do?"

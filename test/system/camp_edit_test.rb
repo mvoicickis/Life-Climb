@@ -74,4 +74,35 @@ class CampEditTest < ApplicationSystemTestCase
     assert_equal [ "blue" ], camps.map(&:color_key)
     assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Read more", wait: 8
   end
+
+  test "aim for a date in a new camp, then take it away in edit camp" do
+    visit life_journey_path(@user.primary_focused_journey, goal_id: @plan.root_goal.id, plan_id: @plan.id)
+    assert_selector "#mountain-trail", wait: 10
+    open_v4_plant_composer!
+
+    within(".lp-trail-plant.is-open") do
+      fill_in "title", with: "Run my first 5K"
+      click_button "Aim for a date"
+      assert_selector "dialog[open]", text: "When do you want to finish this camp?", wait: 5
+      find("dialog [data-choice='two_weeks']").click
+      assert_no_selector "dialog[open]", wait: 5
+      assert_selector ".lp-trail-aim__line", text: "14 days to go"
+      click_button "Plant camp"
+    end
+
+    assert_selector ".lp-trail-sheet.is-open .lp-trail-sheet__aim", text: "14 days to go", wait: 10
+    camp = @plan.reload.children.for_kind("project").find_by!(title: "Run my first 5K")
+    assert camp.aim_on.present?
+
+    find("#trail-sheet-title").click
+    assert_selector "dialog#trail-camp-edit[open]", wait: 5
+    find("#trail-camp-edit .lp-trail-aim__line").click
+    click_button "No date"
+    assert_no_selector "#trail-camp-edit dialog[open]", wait: 5
+    within("#trail-camp-edit") { click_button "Save" }
+
+    assert_no_selector "dialog#trail-camp-edit[open]", wait: 8
+    assert_no_selector ".lp-trail-sheet__aim"
+    assert_nil camp.reload.aim_on
+  end
 end
