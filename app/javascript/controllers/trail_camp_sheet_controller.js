@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { dayName, daysLeft } from "lib/aim_date"
+import { startLight } from "lib/camp_light"
 import { lockWinSubmit, turboSubmitOk } from "lib/battle_win_feedback"
 
 const AUTO_NEXT_MS = 2000
@@ -32,6 +33,7 @@ export default class extends Controller {
       this.syncViewportInsets()
     }
     this._openCampId = null
+    this._leaving = false
     this._pushedHistory = false
     this._autoNextTimer = null
     this._barHideTimer = null
@@ -47,6 +49,8 @@ export default class extends Controller {
     window.removeEventListener("popstate", this._onPopState)
     if (this._onTerraceKey) document.removeEventListener("keydown", this._onTerraceKey)
     this.clearFinishCampTimers()
+    this._light?.finish()
+    this._leaving = true
     this.teardown()
   }
 
@@ -223,6 +227,21 @@ export default class extends Controller {
     this.setSubtitle(camp.dataset.campDescription || "")
   }
 
+  campIsLit(campId) {
+    return Boolean(document.getElementById(`trail-camp-hero-${campId}`)?.classList.contains("is-lit"))
+  }
+
+  // The tent on the mountain has the same light as the big tent in its camp.
+  // Returns true when the first battle has just switched it on.
+  lightTent(campId) {
+    const tent = campId && this.element.querySelector(`#trail-camp-${campId}`)
+    if (!tent || !document.getElementById(`trail-camp-hero-${campId}`)) return false
+
+    const lit = this.campIsLit(campId)
+    tent.classList.toggle("is-lit", lit)
+    return lit && !this._litBefore
+  }
+
   // The date of the open camp changed without a reload ("Give me more time").
   refreshAim(campId) {
     if (String(this._openCampId) === String(campId)) this.showAim(campId)
@@ -262,6 +281,10 @@ export default class extends Controller {
 
     const alreadyOpen = this.sheetTarget.classList.contains("is-open") && !this.sheetTarget.hidden
 
+    if (camp.dataset.campId !== this._openCampId) {
+      this.lightTent(this._openCampId)
+      this._litBefore = this.campIsLit(camp.dataset.campId)
+    }
     this.paintHeader(camp)
     this.revealBodyFor(camp)
     this._openCampId = camp.dataset.campId || null
@@ -798,6 +821,12 @@ export default class extends Controller {
     this.sheetTarget.hidden = true
     this._openCampId = null
     this._pushedHistory = false
+
+    const firstLight = this.lightTent(closingId)
+    if (firstLight && !this._leaving && !this.element.classList.contains("is-first-camp-reveal")) {
+      this._light?.finish()
+      this._light = startLight(this.element, closingId)
+    }
 
     if (closingId === "base" && this.revealPendingValue) {
       reveal?.resumeAfterBaseCampClose()

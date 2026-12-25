@@ -61,9 +61,22 @@ class TrailCampEditContractTest < ActiveSupport::TestCase
       assert Rails.root.join("app/assets/sounds/#{name}.mp3").size.positive?, "missing #{name}.mp3"
       assert_match(/%w\[[^\]]*\b#{name}\b/, @layout)
     end
-    assert_includes landing, "prefersReducedMotion()"
-    assert_includes landing, 'window.addEventListener("pointerdown", skip, true)'
-    assert_includes landing, 'classList.remove("is-landing-camp", "is-landing-done")'
+    scene = Rails.root.join("app/javascript/lib/camp_scene.js").read
+    assert_includes scene, "prefersReducedMotion()"
+    assert_includes scene, 'window.addEventListener("pointerdown", skip, true)'
+    assert_includes scene, 'classList.remove("is-landing-camp", "is-landing-done")'
+  end
+
+  test "the first light has its two sounds and plays only when the first battle switched it on" do
+    light = Rails.root.join("app/javascript/lib/camp_light.js").read
+    names = light.scan(/sound\("(\w+)"\)/).flatten
+    assert_equal %w[camp_spark camp_light], names
+    names.each do |name|
+      assert Rails.root.join("app/assets/sounds/#{name}.mp3").size.positive?, "missing #{name}.mp3"
+      assert_match(/%w\[[^\]]*\b#{name}\b/, @layout)
+    end
+    assert_includes light, "openScene(root, campId)"
+    assert_includes @sheet, "return lit && !this._litBefore"
   end
 
   test "every sound the camp pages play has a file in the sound list" do

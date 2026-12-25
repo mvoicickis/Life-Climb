@@ -27,6 +27,8 @@ class TrailCampHeroTest < ActionDispatch::IntegrationTest
     open_mountain
 
     assert_select "#{@hero}.is-lit", count: 0
+    assert_select "#trail-camp-#{@camp.id}.is-map-tent", count: 1
+    assert_select "#trail-camp-#{@camp.id}.is-lit", count: 0
     assert_select "#{@hero} .lp-camp-hero__ring-won", count: 0
     assert_select "#{@hero} .lp-camp-hero__title", text: "First 5K"
     assert_equal "", css_select("#{@hero} .lp-camp-hero__line").first.inner_html
@@ -39,6 +41,7 @@ class TrailCampHeroTest < ActionDispatch::IntegrationTest
     open_mountain
 
     assert_select "#{@hero}.is-lit"
+    assert_select "#trail-camp-#{@camp.id}.is-lit .lp-trail-camp__light img", count: 1
     assert_equal "50.0", css_select("#{@hero} .lp-camp-hero__ring-won").first["stroke-dashoffset"]
     assert_select "#{@hero} .lp-camp-hero__line", text: "1 battle ready, 1 won"
     assert_select "#trail-camp-won-#{@camp.id} button", text: /1 battle won/

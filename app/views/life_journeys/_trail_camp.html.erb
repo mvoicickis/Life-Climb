@@ -23,7 +23,7 @@
 <% progress_ratio = current ? mountain_trail_camp_progress(project)[:ratio] : 0 %>
 
 <button type="button"
-        class="lp-trail-camp <%= "has-color is-#{color_key}" if color_key %> is-<%= state %> <%= 'is-pages' if project.pages_mode? %> <%= 'is-fogged' if fogged %> <%= 'is-map-tent' if map_mode %>"
+        class="lp-trail-camp <%= "has-color is-#{color_key}" if color_key %> is-<%= state %> <%= 'is-pages' if project.pages_mode? %> <%= 'is-fogged' if fogged %> <%= 'is-map-tent' if map_mode %> <%= 'is-lit' if map_mode && mountain_trail_camp_lit?(project) %>"
         id="trail-camp-<%= project.id %>"
         style="--lp-trail-x: <%= layout[:x] %>; --lp-trail-y: <%= layout[:y] %>; --lp-trail-accent: <%= map_fill %>; --lp-trail-caption-max: <%= mountain_trail_map_caption_max_rem(layout[:x]) %>rem;<%= " --lp-tent-width-frac: #{tent_width_frac}; --lp-tent-scale: #{tent_scale}; --lp-camp-scale: #{tent_scale}; --lp-ring-stroke: #{ring_stroke_px}px;" if map_mode %>"
         data-camp-id="<%= project.id %>"
@@ -43,7 +43,7 @@
         <% end %>
         <span class="lp-trail-camp__tent"
               style="--lp-tent-image: url('<%= mountain_trail_tent_image_path(project) %>')"
-              aria-hidden="true"></span>
+              aria-hidden="true"><span class="lp-trail-camp__light"><%= image_tag "camp_tent_light.webp", alt: "", decoding: "async" %></span></span>
         <% if current %>
           <span class="lp-trail-camp__fire" aria-hidden="true"></span>
         <% end %>

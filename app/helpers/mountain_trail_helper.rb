@@ -854,8 +854,8 @@ module MountainTrailHelper
   end
 
   # The lantern in the tent goes on with the first battle, and stays on.
-  def mountain_trail_camp_lit?(progress)
-    progress[:kind] == :pages || progress[:total].positive?
+  def mountain_trail_camp_lit?(project)
+    project.pages_mode? || project.quantified? || mountain_trail_camp_days(project).any?
   end
 
   # The small line under the camp's name, when the camp has no date.

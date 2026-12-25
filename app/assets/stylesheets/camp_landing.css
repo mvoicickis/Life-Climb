@@ -80,6 +80,78 @@
   height: 24px;
 }
 
+/* The light in the tent: on from the first battle (lib/camp_light plays the moment itself). */
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent .lp-trail-camp__tent {
+  position: relative;
+}
+
+.lp-trail-camp__light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lp-trail-camp.is-lit .lp-trail-camp__light {
+  opacity: 1;
+}
+
+.lp-trail-camp__light::before {
+  content: "";
+  position: absolute;
+  inset: -35% -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 54% 62%, rgba(255, 206, 122, 0.4), rgba(255, 206, 122, 0) 68%);
+}
+
+.lp-trail-camp__light img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.lp-trail .lp-trail-camp.is-in-scene {
+  z-index: 30;
+}
+
+.lp-camp-spark {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lp-camp-spark.is-burst {
+  opacity: 1;
+}
+
+.lp-camp-spark i {
+  position: absolute;
+  top: -13px;
+  left: -13px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 120, 0.85), rgba(255, 206, 122, 0) 68%);
+}
+
+.lp-camp-spark b {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  background: #fff3cf;
+  clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 61%, 81% 98%, 50% 77%, 19% 98%, 29% 61%, 0 38%, 37% 35%);
+}
+
 /* The "Next" card of a new camp: its tent, and one green plus. */
 .lp-trail-base-card__tent {
   display: grid;
