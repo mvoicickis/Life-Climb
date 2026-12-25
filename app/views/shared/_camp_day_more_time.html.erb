@@ -1,0 +1,12 @@
+<%# "Give me more time": the same small window as "Aim for a date". locals: camp, id %>
+<div class="lp-trail-aim"
+     data-controller="aim-date"
+     data-aim-date-words-value="<%= t('strategy.rpg.trail.aim_date.words').to_json %>"
+     data-camp-day-target="moreTime"
+     data-action="aim-date:open->aim-date#open aim-date:fill->aim-date#fill aim-date:picked->camp-day#picked aim-date:closed->camp-day#askClosed">
+  <input type="hidden" value="" autocomplete="off" data-aim-date-target="field">
+  <%= render "shared/aim_date_window",
+        id: "#{local_assigns.fetch(:id)}-more",
+        question: t("strategy.rpg.trail.camp_day.more_question"),
+        camp: local_assigns.fetch(:camp).title %>
+</div>

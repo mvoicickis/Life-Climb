@@ -1,5 +1,6 @@
 class DashboardController < ApplicationController
   include Dashboard::TodaySurface
+  include Dashboard::CampFinishedMoment
   include PushOfferEndpoint
   include FirstTips::Assign
 
@@ -82,6 +83,7 @@ class DashboardController < ApplicationController
     @push_offer_show_on_visit = push_offer_show_on_today_visit?
     assign_streak_moment!
     assign_today_camp_done_prompt!
+    assign_camp_finished_moment_from_link!
     if @camp_done_card.present? || helpers.camp_finished_next_preview?
       @first_tip = nil
     else

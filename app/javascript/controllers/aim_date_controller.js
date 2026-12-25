@@ -7,9 +7,14 @@ const CLOSE_MS = 220
 
 // The quiet line "Aim for a date" in New camp and Edit camp, and its small window with one question.
 // The page around it reads the hidden field, and fills it with the event "aim-date:fill".
+// "Your day is here!" uses only the window: it sends "aim-date:open" and hears "aim-date:picked".
 export default class extends Controller {
   static targets = [ "field", "name", "hint", "ask", "camp", "question", "choice", "calendar", "none" ]
   static values = { words: Object }
+
+  connect() {
+    if (this.askTarget.open) this.askTarget.close()
+  }
 
   disconnect() {
     this.close(0)
@@ -21,13 +26,16 @@ export default class extends Controller {
 
   setDay(iso) {
     this.fieldTarget.value = iso
+    if (!this.hasNameTarget) return
+
     this.nameTarget.textContent = iso ? dayName(iso) : this.wordsValue.empty
     this.hintTarget.textContent = iso ? daysLeft(iso, this.wordsValue) : this.wordsValue.empty_hint
   }
 
   open() {
     hapticTap()
-    this.campTarget.textContent = this.element.closest("form").querySelector("input[type='text']").value.trim()
+    const name = this.element.closest("form")?.querySelector("input[type='text']")
+    if (name) this.campTarget.textContent = name.value.trim()
     this.showChoices()
     window.clearTimeout(this._closeTimer)
     this.askTarget.classList.remove("is-closing")
@@ -78,6 +86,7 @@ export default class extends Controller {
     hapticTap()
     this.setDay(day)
     this.close()
+    this.dispatch("picked", { detail: { day } })
   }
 
   back(event) {
@@ -108,5 +117,6 @@ export default class extends Controller {
     this.askTarget.classList.remove("is-closing")
     this._stopFollowing?.()
     this._stopFollowing = null
+    this.dispatch("closed")
   }
 }

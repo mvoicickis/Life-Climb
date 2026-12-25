@@ -152,6 +152,8 @@
             days_climbed: preview_days_climbed,
             camps_done: 2,
             camps_total: 4 %>
+    <% elsif @camp_finished_moment.present? %>
+      <%= render "dashboard/today_camp_finished_moment", **@camp_finished_moment %>
     <% end %>
   </div>
 

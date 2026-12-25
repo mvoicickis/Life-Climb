@@ -1,0 +1,30 @@
+<%# "Your day is here!": comes up once, on any tab, on the day the climber picked for a camp. locals: camp %>
+<% camp = local_assigns.fetch(:camp) %>
+<div id="camp-day-window"
+     data-controller="camp-day"
+     data-camp-day-key-value="<%= "#{camp.id}-#{camp.aim_on.iso8601}" %>"
+     <%= tag.attributes(data: camp_day_data(camp)) %>>
+  <dialog class="lp-camp-day"
+          aria-labelledby="camp-day-window-question"
+          data-camp-day-target="window"
+          data-action="cancel->camp-day#cancel close->camp-day#closed keydown->camp-day#keepKeys">
+    <button type="button"
+            class="lp-camp-day__close"
+            data-action="camp-day#close"
+            aria-label="<%= t('strategy.rpg.trail.camp_day.close') %>"><span aria-hidden="true">×</span></button>
+
+    <div class="lp-camp-day__stage" data-camp-day-target="stage">
+      <p class="lp-camp-day__bubble" data-camp-day-target="bubble" aria-live="polite"><%= t("strategy.rpg.trail.camp_day.bubble") %></p>
+      <div class="lp-camp-day__pair" aria-hidden="true">
+        <span class="lp-camp-day__tent"><img src="<%= mountain_trail_tent_image_path(camp) %>" alt=""></span>
+        <span class="lp-camp-day__animal"><%= image_tag today_bubble_avatar_path(current_user), alt: "" %></span>
+      </div>
+      <div class="lp-camp-day__card">
+        <p class="lp-camp-day__camp"><%= camp.title %></p>
+        <%= render "shared/camp_day_answers", id: "camp-day-window" %>
+      </div>
+    </div>
+
+    <%= render "shared/camp_day_more_time", camp: camp, id: "camp-day-window" %>
+  </dialog>
+</div>

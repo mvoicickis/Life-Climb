@@ -79,6 +79,9 @@
     </div>
   <% else %>
     <div class="lp-trail-battles__scroll<%= " is-idle" if camp_idle_variant %><%= " is-finish-composer" if composer_only %><%= " is-camp-completed" if camp_sheet_completed %>">
+      <% if project.aim_day_here? && !show_finish_card %>
+        <%= render "life_journeys/trail_camp_day_card", camp: project %>
+      <% end %>
       <% if camp_sheet_completed %>
       <% elsif camp_idle_variant %>
         <%= render "life_journeys/trail_camp_empty_state",

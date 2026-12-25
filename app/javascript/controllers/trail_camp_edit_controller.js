@@ -121,6 +121,7 @@ export default class extends PageOverCamp {
       battles.dataset.projectTitle = data.title
       battles.dataset.projectDescription = data.description
       battles.dataset.projectTent = data.tent
+      if (data.aim !== battles.dataset.projectAim) battles.querySelector("[data-controller='camp-day']")?.remove()
       battles.dataset.projectAim = data.aim
       battles.style.setProperty("--lp-trail-accent", data.accent)
       battles.querySelectorAll("[data-project-title]").forEach((el) => { el.dataset.projectTitle = data.title })

@@ -59,6 +59,28 @@ module ApplicationHelper
   end
 
   # Today top-card bubble only — painted You avatars, never cartoon companions.
+  CAMP_DAY_PAGES = %w[dashboard life_journeys life_points settings].freeze
+
+  # "Your day is here!" can come up on the four tabs, but never on top of the party for a finished camp.
+  def camp_day_window_camp
+    return unless CAMP_DAY_PAGES.include?(controller_name) && action_name == "show"
+    return if params[:camp_finished].present? || read_only_impersonation?
+
+    Strategy::CampDay.for(current_user)
+  end
+
+  # What the camp-day controller needs, in the window and in the camp.
+  def camp_day_data(camp)
+    {
+      camp_day_id_value: camp.id,
+      camp_day_url_value: strategy_goal_camp_day_path(camp),
+      camp_day_finish_url_value: strategy_goal_manual_completion_path(camp, camp_day: 1),
+      camp_day_party_url_value: dashboard_path(camp_finished: camp.id),
+      camp_day_moved_bubble_value: t("strategy.rpg.trail.camp_day.moved_bubble"),
+      camp_day_moved_value: t("strategy.rpg.trail.camp_day.moved")
+    }
+  end
+
   def today_bubble_avatar_path(user)
     return "avatars/bird.webp" if user.blank?
 

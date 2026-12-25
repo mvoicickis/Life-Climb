@@ -1,0 +1,6 @@
+<%# The question of "Your day is here!" waits here when the window was closed. locals: camp %>
+<% camp = local_assigns.fetch(:camp) %>
+<div class="lp-camp-day-card" data-controller="camp-day" <%= tag.attributes(data: camp_day_data(camp)) %>>
+  <%= render "shared/camp_day_answers", id: "camp-day-#{camp.id}" %>
+  <%= render "shared/camp_day_more_time", camp: camp, id: "camp-day-#{camp.id}" %>
+</div>

@@ -220,6 +220,11 @@ export default class extends Controller {
     this.setSubtitle(camp.dataset.campDescription || "")
   }
 
+  // The date of the open camp changed without a reload ("Give me more time").
+  refreshAim(campId) {
+    if (String(this._openCampId) === String(campId)) this.showAim(campId)
+  }
+
   // "8 January, 14 days to go", small under the name. A finished camp has nowhere to go.
   showAim(campId) {
     if (!this.hasAimTarget) return

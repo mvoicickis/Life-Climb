@@ -1,0 +1,5 @@
+<%# The question and its two answers, in the window and in the camp. locals: id %>
+<h2 class="lp-camp-day__question" id="<%= local_assigns.fetch(:id) %>-question" tabindex="-1" data-camp-day-target="question"><%= t("strategy.rpg.trail.camp_day.question") %></h2>
+<button type="button" class="lp-camp-day__yes" data-camp-day-target="button" data-action="camp-day#finish"><%= t("strategy.rpg.trail.camp_day.finish") %></button>
+<button type="button" class="lp-camp-day__more" data-camp-day-target="button" data-action="camp-day#more"><%= t("strategy.rpg.trail.camp_day.more_time") %></button>
+<p class="lp-camp-day__error" role="alert" hidden data-camp-day-target="error"><%= t("strategy.rpg.trail.camp_day.not_saved") %></p>
