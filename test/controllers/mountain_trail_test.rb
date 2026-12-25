@@ -745,7 +745,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_equal StrategyGoal::PICKER_COLOR_KEYS,
                  css_select("#trail-camp-edit input[name='camp_edit_tent']").map { |input| input["value"] }
     assert_select "#trail-camp-edit button[type='submit']", text: "Save", count: 1
-    assert_select "#trail-sheet-title[data-action*='trail-camp-sheet#editCampFromTitle']"
+    assert_select "#trail-camp-hero-#{@project.id} button.lp-camp-hero__name[data-action='click->trail-camp-sheet#editCamp']"
     assert_select "#trail-battles-#{@project.id}[data-project-tent='blue']"
     assert_no_match(/translation[_ ]missing/i, css_select("#trail-camp-edit").to_s)
     sounds = JSON.parse(css_select("meta[name='lp-sound-urls']").first["content"])
@@ -778,7 +778,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
       assert_no_match(/translation[_ ]missing/i, css_select("#{page} .lp-trail-aim").to_s)
     end
     assert_select "#trail-battles-#{@project.id}[data-project-aim='2027-01-08']"
-    words = JSON.parse(css_select("#trail-sheet-title-row [data-trail-camp-sheet-target='aim']").first["data-words"])
+    words = JSON.parse(css_select("#trail-camp-hero-#{@project.id} [data-camp-line]").first["data-words"])
     assert_equal "%{count} days to go", words["other"]
   end
 
@@ -864,7 +864,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
     assert_response :success
     assert_select "#trail-battles-won-strip-#{@project.id}",
-                  text: /#{I18n.t("strategy.rpg.trail.won_battles_strip")} \(1\)/
+                  text: /1 battle won/
     assert_select "#trail-battles-done-list-#{@project.id} #trail-battle-#{battle.id}.is-won"
     assert_select "#trail-battle-#{battle.id} form.lp-trail-battles__reopen-form[action=?][data-turbo-stream=?]",
                   battle_reopen_path(battle), "true"

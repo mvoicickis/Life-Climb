@@ -1,0 +1,28 @@
+<%# The big tent on top of an open camp: ring, name and date. Drawn again after every win. locals: project %>
+<% project = local_assigns.fetch(:project) %>
+<% progress = mountain_trail_camp_progress(project) %>
+<% summary = mountain_trail_camp_summary(project, progress) %>
+<% days_to_aim = project.days_to_aim %>
+<div class="lp-camp-hero<%= " is-lit" if mountain_trail_camp_lit?(progress) %>" id="trail-camp-hero-<%= project.id %>">
+  <div class="lp-camp-hero__tent" aria-hidden="true">
+    <svg class="lp-camp-hero__ring" viewBox="0 0 100 100">
+      <circle class="lp-camp-hero__ring-bg" cx="50" cy="50" r="47"></circle>
+      <% if progress[:ratio].positive? %>
+        <circle class="lp-camp-hero__ring-won" cx="50" cy="50" r="47" pathLength="100"
+                stroke-dasharray="100" stroke-dashoffset="<%= (100 * (1 - progress[:ratio])).round(2) %>"></circle>
+      <% end %>
+    </svg>
+    <%= image_tag mountain_trail_tent_image_path(project), class: "lp-camp-hero__tent-img", alt: "", decoding: "async" %>
+    <%= image_tag "camp_tent_light.webp", class: "lp-camp-hero__light", alt: "", decoding: "async" %>
+  </div>
+  <button type="button" class="lp-camp-hero__name" data-action="click->trail-camp-sheet#editCamp">
+    <span class="lp-camp-hero__title"><%= mountain_trail_camp_sheet_title(project) %></span>
+    <span class="lp-camp-hero__line"
+          data-camp-line
+          data-summary="<%= summary %>"
+          data-words="<%= t("strategy.rpg.trail.aim_date.words").to_json %>"><%= days_to_aim ? mountain_trail_aim_line(project.aim_on, days_to_aim) : summary %></span>
+  </button>
+  <% if project.description.present? %>
+    <p class="lp-camp-hero__note"><%= project.description %></p>
+  <% end %>
+</div>

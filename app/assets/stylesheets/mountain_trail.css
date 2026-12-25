@@ -6037,46 +6037,6 @@ html:has(.lp-rpg.is-focus-phase.is-first-climb.is-v4-phone) body,
   pointer-events: none;
 }
 
-.lp-trail.is-v4 .lp-trail-battles__won-strip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  display: none;
-  pointer-events: auto;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  min-height: var(--lp-tap);
-  padding: 0 1.2rem;
-  background: var(--lp-paper-soft);
-  border: 0;
-  border-top: 1px solid var(--lp-border);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--lp-muted);
-  cursor: pointer;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.lp-trail.is-v4 .lp-trail-sheet__done-slot.has-won-today .lp-trail-battles__won-strip {
-  display: flex;
-}
-
-.lp-trail.is-v4 .lp-trail-battles__won-strip-chevron {
-  display: inline-block;
-  font-size: 0.72rem;
-  line-height: 1;
-  transition: transform 0.22s ease;
-}
-
-.lp-trail.is-v4 .lp-trail-battles__won-strip[aria-expanded="true"] .lp-trail-battles__won-strip-chevron {
-  transform: rotate(180deg);
-}
-
 .lp-trail.is-v4 .lp-trail-battles__won-panel {
   position: absolute;
   inset: 0;
@@ -7770,19 +7730,6 @@ body.is-arrange-open #trail-toast-host .lp-toast {
 .lp-trail-sheet__name {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.lp-trail-sheet__aim {
-  margin: 0.125rem 0 0;
-  color: var(--lp-muted, #475569);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.lp-trail-sheet__aim[data-action],
-.lp-trail-sheet__title[data-action] {
-  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: reduce) {

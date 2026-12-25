@@ -28,12 +28,12 @@ class CampEditTest < ApplicationSystemTestCase
     click_button "Sign in"
     assert_selector ".lp-dash-nav", wait: 8
     visit life_journey_path(@user.primary_focused_journey, goal_id: @plan.root_goal.id, plan_id: @plan.id, open_camp: @camp.id)
-    assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Alpha", wait: 10
+    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__title", text: "Alpha", wait: 10
   end
 
   test "tap the name, change name and tent, save, and the camp shows it" do
     page.execute_script("window.__samePage = true")
-    find("#trail-sheet-title").click
+    find(".lp-trail-sheet.is-open .lp-camp-hero__name").click
     assert_selector "dialog#trail-camp-edit[open]", wait: 5
 
     fill_in "trail-camp-edit-name", with: "Run my first 5K"
@@ -41,19 +41,20 @@ class CampEditTest < ApplicationSystemTestCase
     within("#trail-camp-edit") { click_button "Save" }
 
     assert_no_selector "dialog#trail-camp-edit[open]", wait: 8
-    assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Run my first 5K"
+    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__title", text: "Run my first 5K"
     assert_selector "#trail-camp-#{@camp.id} .lp-trail-camp__tent[style*='camp_tent_purple']", visible: :all
+    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__tent-img[src*='camp_tent_purple']"
     assert page.evaluate_script("window.__samePage === true"), "the page was reloaded"
     assert_equal [ "Run my first 5K", "purple" ], @camp.reload.slice(:title, :color_key).values
   end
 
   test "back closes the edit page and leaves the camp open" do
-    find("#trail-sheet-title").click
+    find(".lp-trail-sheet.is-open .lp-camp-hero__name").click
     assert_selector "dialog#trail-camp-edit[open]", wait: 5
 
     page.go_back
     assert_no_selector "dialog#trail-camp-edit[open]", wait: 5
-    assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Alpha"
+    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__title", text: "Alpha"
   end
 
   test "a new camp from an idea, with a blue tent, is planted once and opens" do
@@ -72,7 +73,7 @@ class CampEditTest < ApplicationSystemTestCase
     assert_no_selector ".lp-trail-plant.is-open", wait: 10
     camps = @plan.reload.children.for_kind("project").where(title: "Read more")
     assert_equal [ "blue" ], camps.map(&:color_key)
-    assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Read more", wait: 8
+    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__title", text: "Read more", wait: 8
   end
 
   test "aim for a date in a new camp, then take it away in edit camp" do
@@ -90,11 +91,11 @@ class CampEditTest < ApplicationSystemTestCase
       click_button "Plant camp"
     end
 
-    assert_selector ".lp-trail-sheet.is-open .lp-trail-sheet__aim", text: "14 days to go", wait: 10
+    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__line", text: "14 days to go", wait: 10
     camp = @plan.reload.children.for_kind("project").find_by!(title: "Run my first 5K")
     assert camp.aim_on.present?
 
-    find("#trail-sheet-title").click
+    find(".lp-trail-sheet.is-open .lp-camp-hero__name").click
     assert_selector "dialog#trail-camp-edit[open]", wait: 5
     find("#trail-camp-edit .lp-trail-aim__line").click
     click_button "No date"
@@ -102,7 +103,7 @@ class CampEditTest < ApplicationSystemTestCase
     within("#trail-camp-edit") { click_button "Save" }
 
     assert_no_selector "dialog#trail-camp-edit[open]", wait: 8
-    assert_no_selector ".lp-trail-sheet__aim"
+    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__line", text: "Your next stop"
     assert_nil camp.reload.aim_on
   end
 end

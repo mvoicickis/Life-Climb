@@ -1,0 +1,98 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# The big tent on top of an open camp: the ring, the light, the name and the small line under it.
+class TrailCampHeroTest < ActionDispatch::IntegrationTest
+  include ActiveSupport::Testing::TimeHelpers
+
+  setup do
+    travel_to Time.zone.local(2026, 12, 25, 12)
+    @user = users(:one)
+    sign_in_as @user
+    allow_extra_climbs!(@user)
+    Onboarding::Run.call(
+      user: @user, area_key: "career", title: "Get fit", ideal_scene: "Fit", current_reality: "Tired",
+      next_win: "Run", today_mission: "Walk", closer_percent: 20
+    )
+    @journey = @user.reload.primary_focused_journey
+    @area = @journey.life_area
+    @goal = plant!("goal", "Get fit")
+    @plan = plant!("plan", "Main path", @goal)
+    @camp = plant!("project", "First 5K", @plan)
+    @hero = "#trail-camp-hero-#{@camp.id}"
+  end
+
+  test "an empty camp has a dark tent and an empty ring" do
+    open_mountain
+
+    assert_select "#{@hero}.is-lit", count: 0
+    assert_select "#{@hero} .lp-camp-hero__ring-won", count: 0
+    assert_select "#{@hero} .lp-camp-hero__title", text: "First 5K"
+    assert_select "#{@hero} .lp-camp-hero__line", text: "Your next stop"
+  end
+
+  test "the first battle turns the light on, and half won fills half the ring" do
+    battle!("Run")
+    battle!("Buy shoes", completed_at: Time.current)
+    open_mountain
+
+    assert_select "#{@hero}.is-lit"
+    assert_equal "50.0", css_select("#{@hero} .lp-camp-hero__ring-won").first["stroke-dashoffset"]
+    assert_select "#{@hero} .lp-camp-hero__line", text: "1 battle ready, 1 won"
+    assert_select "#trail-camp-won-#{@camp.id} button", text: /1 battle won/
+  end
+
+  test "a camp with a date shows the date instead" do
+    battle!("Run")
+    @camp.update!(aim_on: @user.local_today + 14)
+    open_mountain
+    assert_select "#{@hero} .lp-camp-hero__line", text: "8 January, 14 days to go"
+
+    @camp.update!(aim_on: @user.local_today - 3)
+    open_mountain
+    assert_select "#{@hero} .lp-camp-hero__line", text: "22 December"
+  end
+
+  test "a win draws the ring and the won row again" do
+    battle = battle!("Run")
+    battle!("Buy shoes")
+    battle!("Stretch")
+
+    post battle_win_path(battle), params: { source: "camp_sheet" }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action=replace][method=morph][target=?]", "trail-camp-hero-#{@camp.id}", count: 1
+    assert_select "turbo-stream[action=replace][target=?]", "trail-camp-won-#{@camp.id}", count: 1
+    assert_includes response.body, "2 battles ready, 1 won"
+    assert_no_match(/translation[_ ]missing/i, response.body)
+  end
+
+  test "edit camp draws the tent in its new colour" do
+    patch strategy_goal_path(@camp), params: { camp_edit: "1", title: "Run", color_key: "purple" }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[target=?]", "trail-camp-hero-#{@camp.id}", count: 1
+    assert_match(/camp_tent_purple/, css_select("turbo-stream[target='trail-camp-hero-#{@camp.id}']").to_s)
+  end
+
+  private
+
+  def plant!(horizon, title, parent = nil)
+    post strategy_goals_path, params: {
+      life_area_id: @area.id, life_journey_id: @journey.id, parent_id: parent&.id, horizon: horizon, title: title
+    }.compact
+    @user.strategy_goals.for_kind(horizon).order(:id).last
+  end
+
+  def open_mountain
+    get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
+    assert_response :success
+    assert_no_match(/translation[_ ]missing/i, css_select(@hero).to_s)
+  end
+
+  def battle!(title, **more)
+    @camp.children.create!(user: @user, life_area: @area, life_journey: @journey, horizon: "day",
+                           title: title, scheduled_on: Date.current, position: @camp.children.count, **more)
+  end
+end

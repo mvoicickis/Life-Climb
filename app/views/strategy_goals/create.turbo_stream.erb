@@ -22,6 +22,9 @@
             show_move_up: @prior_open_count.positive?,
             show_move_down: false %>
     <% end %>
+    <%= turbo_stream.replace "trail-camp-hero-#{@project.id}", method: :morph do %>
+      <%= render "life_journeys/trail_camp_hero", project: @project %>
+    <% end %>
   <% end %>
   <% if @created.repeat_recurring? %>
     <%= turbo_stream.replace "trail-base-sheet" do %>
