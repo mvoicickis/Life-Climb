@@ -1346,7 +1346,6 @@ en:
           one: "%{count} battle won"
           other: "%{count} battles won"
         camp_line:
-          empty: "Your next stop"
           finished: "Finished"
           ready:
             one: "%{count} battle ready"
