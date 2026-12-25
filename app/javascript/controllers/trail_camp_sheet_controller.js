@@ -57,6 +57,8 @@ export default class extends Controller {
     event.preventDefault()
     event.stopPropagation()
     this.openCampById(campId)
+    // "Add your first battle": one tap to the page, with the camp waiting behind it.
+    if (event.currentTarget.dataset.addBattle) this.activeTrailBattlesController()?.openComposer()
   }
 
   openCampById(campId) {

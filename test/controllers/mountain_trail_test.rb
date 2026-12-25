@@ -525,6 +525,21 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert camp.target_amount.blank?
   end
 
+  test "after planting, the Next card belongs to the new camp and opens its first battle" do
+    post strategy_goals_path, params: {
+      life_area_id: @area.id, life_journey_id: @journey.id, parent_id: @plan.id,
+      horizon: "project", title: "Ridge camp", color_key: "purple"
+    }, as: :turbo_stream
+
+    created = @plan.children.for_kind("project").find_by!(title: "Ridge camp")
+    card = css_select("turbo-stream[target='trail-dock']").to_s
+    assert_match(/Ridge camp.*Add your first battle/m, card)
+    assert_match(/data-camp-id="#{created.id}"\s+data-add-battle="1"/, card)
+    assert_match(/camp_tent_purple/, card)
+    assert_operator response.body.index('target="trail-dock"'), :<, response.body.index('action="land_trail_camp"')
+    assert_no_match(/translation[_ ]missing/i, response.body)
+  end
+
   test "planting a project via turbo stream appends a trail camp" do
     assert_difference -> { @plan.children.for_kind("project").count }, 1 do
       post strategy_goals_path, params: {
@@ -542,7 +557,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     created = @plan.children.for_kind("project").find_by!(title: "Ridge camp")
     assert_includes response.body, "trail-map-camps"
     assert_includes response.body, "trail-camp-#{created.id}"
-    assert_includes response.body, 'action="open_trail_camp"'
+    assert_includes response.body, 'action="land_trail_camp"'
     assert_includes response.body, 'target="mountain-trail"'
     assert_includes response.body, "camp-id=\"#{created.id}\""
     assert_equal @project.stage, created.stage
@@ -946,7 +961,7 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     end
 
     created = @plan.children.for_kind("project").find_by!(title: "Summit camp")
-    assert_includes response.body, 'action="open_trail_camp"'
+    assert_includes response.body, 'action="land_trail_camp"'
     assert_includes response.body, "camp-id=\"#{created.id}\""
     assert_not_includes response.body, 'action="open_terrace_sheet"'
     assert_not_includes response.body, "terrace-sheet-overflow"

@@ -108,6 +108,13 @@
             area: @created.life_area %>
     <% end %>
     <%= render "life_journeys/trail_mountain_state_streams" if @trail_summit_state_flipped %>
-    <%= turbo_stream.open_trail_camp(@created.id) %>
+    <%# "Next" asks for the first battle of this camp, then the tent falls. %>
+    <%= turbo_stream.replace "trail-dock" do %>
+      <%= render "life_journeys/trail_dock",
+            today_card: mountain_trail_new_camp_card(@created),
+            journey: @journey,
+            projects: trail_projects %>
+    <% end %>
+    <%= turbo_stream.land_trail_camp(@created.id) %>
   <% end %>
 <% end %>

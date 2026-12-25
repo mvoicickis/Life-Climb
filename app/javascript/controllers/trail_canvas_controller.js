@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { bounceTent, calmTents, placeTentFrame, typeClick } from "lib/camp_form_feel"
+import { startLanding } from "lib/camp_landing"
 import { hapticTap, prefersReducedMotion, sound } from "lib/lp_feedback"
 import { attachTitleLimit } from "lib/title_limit"
 
@@ -63,6 +64,7 @@ export default class extends Controller {
     this.teardownGoalTitleEdit()
     this.unbindPlantEscape()
     window.clearTimeout(this._plantCloseTimer)
+    this._landing?.finish()
     document.body.classList.remove("is-trail-plant-open")
   }
 
@@ -111,6 +113,17 @@ export default class extends Controller {
     if (this._plantEscapeHandler) {
       window.removeEventListener("keydown", this._plantEscapeHandler, true)
     }
+  }
+
+  // The server saved the new camp: its tent falls while "New camp" slides away.
+  landCamp(campId) {
+    this._landing?.finish()
+    this.application.getControllerForElementAndIdentifier(this.element, "trail-coach")?.notePlanted()
+
+    this._landing = startLanding(this.element, campId, { wait: this._plantClosing ? PLANT_CLOSE_MS : 0 })
+    if (this._landing) return
+
+    this.application.getControllerForElementAndIdentifier(this.element, "trail-camp-sheet")?.openCampById(campId)
   }
 
   campClick(_event) {

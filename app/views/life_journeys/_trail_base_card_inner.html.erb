@@ -7,7 +7,7 @@
 <% base_open_label = local_assigns.fetch(:base_open_label) %>
 <% camp_id = local_assigns[:camp_id] %>
 <% mode = today_card[:mode].to_s %>
-<% camp_kicker_modes = %w[battle forward add_battle] %>
+<% camp_kicker_modes = %w[battle forward add_battle first_battle] %>
 <% pill_total = pills[:total].to_i %>
 <% first_pill = pills[:items].first %>
 <% more_count = pill_total > 1 ? pill_total - 1 : 0 %>
@@ -17,13 +17,22 @@
      <% if camp_id.present? %>
      data-camp-id="<%= camp_id %>"
      <% end %>
+     <% if mode == "first_battle" %>
+     data-add-battle="1"
+     <% end %>
      data-action="<%= dock_main_action %> keydown->trail-dock#keydown">
-  <%= image_tag today_bubble_avatar_path(current_user),
-        class: "lp-trail-base-card__animal",
-        alt: "",
-        width: 48,
-        height: 48,
-        decoding: "async" %>
+  <% if mode == "first_battle" %>
+    <span class="lp-trail-base-card__tent" aria-hidden="true">
+      <%= image_tag mountain_trail_tent_image_path(today_card[:camp]), alt: "", width: 36, decoding: "async" %>
+    </span>
+  <% else %>
+    <%= image_tag today_bubble_avatar_path(current_user),
+          class: "lp-trail-base-card__animal",
+          alt: "",
+          width: 48,
+          height: 48,
+          decoding: "async" %>
+  <% end %>
   <span class="lp-trail-base-card__copy">
     <% if camp_kicker_modes.include?(mode) && today_card[:sub].present? %>
       <span class="lp-trail-base-card__kicker"><%= today_card[:sub] %></span>
@@ -37,7 +46,9 @@
       <span class="lp-trail-base-card__sub"><%= today_card[:sub] %></span>
     <% end %>
   </span>
-  <% if today_card[:battle].blank? %>
+  <% if mode == "first_battle" %>
+    <span class="lp-trail-base-card__plus" aria-hidden="true">+</span>
+  <% elsif today_card[:battle].blank? %>
     <span class="lp-trail-base-card__chev" aria-hidden="true">›</span>
   <% end %>
 </div>

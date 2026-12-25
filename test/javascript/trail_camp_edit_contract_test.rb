@@ -53,6 +53,19 @@ class TrailCampEditContractTest < ActiveSupport::TestCase
     assert_includes @sheet, "this.openCampEdit({ more: true })"
   end
 
+  test "the falling tent has its three sounds, can be skipped and respects less motion" do
+    landing = Rails.root.join("app/javascript/lib/camp_landing.js").read
+    names = landing.scan(/sound\("(\w+)"\)/).flatten
+    assert_equal %w[camp_fall camp_land camp_sign], names
+    names.each do |name|
+      assert Rails.root.join("app/assets/sounds/#{name}.mp3").size.positive?, "missing #{name}.mp3"
+      assert_match(/%w\[[^\]]*\b#{name}\b/, @layout)
+    end
+    assert_includes landing, "prefersReducedMotion()"
+    assert_includes landing, 'window.addEventListener("pointerdown", skip, true)'
+    assert_includes landing, 'classList.remove("is-landing-camp", "is-landing-done")'
+  end
+
   test "every sound the camp pages play has a file in the sound list" do
     names = [ @edit, @plant, @feel ].join.scan(/sound\("(\w+)"\)/).flatten.uniq
     assert_equal %w[key page_close page_open tent_pick], names.sort
