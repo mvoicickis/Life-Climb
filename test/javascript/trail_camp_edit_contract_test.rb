@@ -41,6 +41,13 @@ class TrailCampEditContractTest < ActiveSupport::TestCase
     assert_no_match(/scheduled_on|toISOString/, @add)
   end
 
+  test "the date window is counted on the phone's own clock and never says late" do
+    aim = Rails.root.join("app/javascript/lib/aim_date.js").read
+    assert_no_match(/toISOString|getUTC/, aim)
+    assert_includes aim, 'if (days < 0) return ""'
+    assert_includes @edit, 'if (aim !== this._aim) body.set("aim_on", aim)'
+  end
+
   test "edit and description both open the edit page" do
     assert_includes @sheet, "this.openCampEdit()"
     assert_includes @sheet, "this.openCampEdit({ more: true })"

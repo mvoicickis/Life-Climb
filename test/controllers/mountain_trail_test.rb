@@ -764,6 +764,31 @@ class MountainTrailTest < ActionDispatch::IntegrationTest
     assert_no_match(/translation[_ ]missing/i, css_select(".lp-trail-plant").to_s)
   end
 
+  test "new camp and edit camp both ask for a date in one small window" do
+    @project.update!(aim_on: Date.new(2027, 1, 8))
+    get life_journey_path(@journey, goal_id: @goal.id, plan_id: @plan.id)
+    assert_response :success
+
+    [ ".lp-trail-plant", "#trail-camp-edit" ].each do |page|
+      assert_select "#{page} .lp-trail-aim__line", text: /Aim for a date/, count: 1
+      assert_select "#{page} input[name='aim_on'][value='']", count: 1
+      assert_select "#{page} dialog h2", text: "When do you want to finish this camp?", count: 1
+      assert_select "#{page} dialog [data-choice]", count: 4
+      assert_select "#{page} dialog input[type='date'][form='']", count: 1
+      assert_no_match(/translation[_ ]missing/i, css_select("#{page} .lp-trail-aim").to_s)
+    end
+    assert_select "#trail-battles-#{@project.id}[data-project-aim='2027-01-08']"
+    words = JSON.parse(css_select("#trail-sheet-title-row [data-trail-camp-sheet-target='aim']").first["data-words"])
+    assert_equal "%{count} days to go", words["other"]
+  end
+
+  test "edit camp answers with the date it saved" do
+    patch strategy_goal_path(@project), params: { camp_edit: "1", title: "Run", aim_on: "2027-01-08" }, as: :turbo_stream
+
+    assert_response :success
+    assert_includes response.body, 'data-aim="2027-01-08"'
+  end
+
   test "a new camp can be edited right away" do
     post strategy_goals_path, params: {
       life_area_id: @area.id, life_journey_id: @journey.id, parent_id: @plan.id,

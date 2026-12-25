@@ -14,9 +14,11 @@ export default class extends PageOverCamp {
 
     this._url = camp.dataset.updateUrl
     this._tent = camp.dataset.projectTent
+    this._aim = camp.dataset.projectAim || ""
     this.nameTarget.value = camp.dataset.projectTitle || ""
     this.descriptionTarget.value = camp.dataset.projectDescription || ""
     this.tentTargets.forEach((input) => { input.checked = input.value === this._tent })
+    this.aimLine.dispatchEvent(new CustomEvent("aim-date:fill", { detail: this._aim }))
     calmTents(this.tentsTarget)
     placeTentFrame(this.tentsTarget)
     this.showError("")
@@ -25,6 +27,16 @@ export default class extends PageOverCamp {
 
     this.showOver(campId)
     if (more) this.descriptionTarget.focus()
+  }
+
+  get aimLine() {
+    return this.element.querySelector("[data-controller='aim-date']")
+  }
+
+  // Back can close this page while the date window is still open on top of it.
+  close(event) {
+    this.aimLine.querySelector("dialog[open]")?.close()
+    super.close(event)
   }
 
   typed() {
@@ -73,6 +85,8 @@ export default class extends PageOverCamp {
       body.set("color_key", tent.value)
       body.set("accent_hex", tent.dataset.hex)
     }
+    const aim = this.aimLine.querySelector("[name='aim_on']").value
+    if (aim !== this._aim) body.set("aim_on", aim)
 
     try {
       const response = await fetch(this._url, {
@@ -107,6 +121,7 @@ export default class extends PageOverCamp {
       battles.dataset.projectTitle = data.title
       battles.dataset.projectDescription = data.description
       battles.dataset.projectTent = data.tent
+      battles.dataset.projectAim = data.aim
       battles.style.setProperty("--lp-trail-accent", data.accent)
       battles.querySelectorAll("[data-project-title]").forEach((el) => { el.dataset.projectTitle = data.title })
     }
