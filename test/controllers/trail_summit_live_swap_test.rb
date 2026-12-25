@@ -97,7 +97,7 @@ class TrailSummitLiveSwapTest < ActionDispatch::IntegrationTest
     assert_response :success
     new_camp = @plan.reload.children.for_kind("project").find_by!(title: "Fresh ridge")
     assert_match %(target="trail-mountain-world"), response.body
-    assert_match %(action="open_trail_camp"), response.body
+    assert_match %(action="land_trail_camp"), response.body
     assert_match "trail-map-camps", response.body
     assert_match "trail-camp-#{new_camp.id}", response.body
     refute_match "lp-trail-summit-scene", response.body

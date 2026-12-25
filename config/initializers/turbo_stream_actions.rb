@@ -5,6 +5,11 @@ module TurboStreamActionsHelper
     turbo_stream_action_tag :open_trail_camp, target: "mountain-trail", "camp-id": camp_id
   end
 
+  # A new camp: its tent falls on the mountain (lib/camp_landing).
+  def land_trail_camp(camp_id)
+    turbo_stream_action_tag :land_trail_camp, target: "mountain-trail", "camp-id": camp_id
+  end
+
   def update_mountain_trail_root(summit_reached:, dormant:, summit_glow:, climb_frac:, trail_energy:)
     turbo_stream_action_tag :update_mountain_trail_root,
                             target: "mountain-trail",

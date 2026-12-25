@@ -32215,6 +32215,7 @@ html.is-android .lp-landing-hero__body {
 
 @import "../stylesheets/mountain_trail.css";
 @import "../stylesheets/camp_screen.css";
+@import "../stylesheets/camp_landing.css";
 @import "../stylesheets/my_world.css";
 @import "../stylesheets/today_v2.css";
 @import "../stylesheets/streak_moment.css";

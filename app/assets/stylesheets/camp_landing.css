@@ -1,0 +1,111 @@
+/* A new camp's tent falls on the mountain (lib/camp_landing). The moves themselves are in the script. */
+.lp-trail.is-landing-camp .lp-trail__scroll {
+  overflow: hidden;
+}
+
+.lp-trail.is-landing-camp .lp-trail__world {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.lp-trail.is-landing-camp .lp-trail-camp__caption {
+  /* The sign is centred with a move to the left, so it grows from its left corner. */
+  transform-origin: 0 0;
+}
+
+.lp-trail .lp-trail__my-world-corner,
+.lp-trail .lp-trail__summit,
+.lp-trail .lp-trail-hud,
+.lp-trail .lp-trail-camps-sign,
+.lp-trail .lp-trail-map-sign-stack,
+.lp-trail .lp-trail-base-sign {
+  transition: opacity 0.3s ease;
+}
+
+.lp-trail.is-landing-camp:not(.is-landing-done) .lp-trail__my-world-corner,
+.lp-trail.is-landing-camp:not(.is-landing-done) .lp-trail__summit,
+.lp-trail.is-landing-camp:not(.is-landing-done) .lp-trail-hud,
+.lp-trail.is-landing-camp:not(.is-landing-done) .lp-trail-camps-sign,
+.lp-trail.is-landing-camp:not(.is-landing-done) .lp-trail-map-sign-stack,
+.lp-trail.is-landing-camp:not(.is-landing-done) .lp-trail-base-sign {
+  opacity: 0;
+}
+
+.lp-camp-dust {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.lp-camp-dust i {
+  position: absolute;
+  bottom: -4px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 230, 200, 1) 20%, rgba(226, 200, 160, 0.8) 55%, rgba(214, 186, 146, 0) 72%);
+}
+
+.lp-camp-dust b {
+  position: absolute;
+  bottom: -5px;
+  left: -26px;
+  width: 52px;
+  height: 11px;
+  border: 1px solid rgba(255, 248, 232, 0.85);
+  border-radius: 50%;
+}
+
+/* Thin lines above the tent while it falls. */
+.lp-camp-lines {
+  position: absolute;
+  bottom: 85%;
+  left: 50%;
+  display: flex;
+  gap: 5px;
+  transform: translateX(-50%);
+}
+
+.lp-camp-lines i {
+  width: 1px;
+  height: 16px;
+  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.85));
+}
+
+.lp-camp-lines i:nth-child(even) {
+  height: 24px;
+}
+
+/* The "Next" card of a new camp: its tent, and one green plus. */
+.lp-trail-base-card__tent {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #e8eef7;
+}
+
+.lp-trail-base-card__tent img {
+  width: 2.25rem;
+  height: auto;
+}
+
+.lp-trail-base-card__plus {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #57d35b;
+  color: #0f172a;
+  font-size: 1.625rem;
+  font-weight: 900;
+  line-height: 1;
+}

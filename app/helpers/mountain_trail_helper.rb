@@ -1272,6 +1272,18 @@ module MountainTrailHelper
     )
   end
 
+  # Right after "Plant camp": the card belongs to the new camp and opens "Add a battle" in one tap.
+  def mountain_trail_new_camp_card(camp)
+    meadow_plaque(
+      mode: "first_battle",
+      headline: I18n.t("strategy.rpg.trail.camp_idle.start_button"),
+      sub: mountain_trail_camp_sheet_title(camp),
+      busy: true,
+      camp_id: camp.id,
+      camp: camp
+    )
+  end
+
   # Meadow plaque: one next step, or a short win.
   # open_battles: due daily rows (mountain_trail_base_due_battles), not @today_battles.
   def mountain_trail_today_card(projects: [], open_battles: [], won_today: 0, journey: nil, user: nil)

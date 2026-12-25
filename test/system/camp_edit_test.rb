@@ -75,6 +75,13 @@ class CampEditTest < ApplicationSystemTestCase
     assert_no_selector ".lp-trail-plant.is-open", wait: 10
     camps = @plan.reload.children.for_kind("project").where(title: "Read more")
     assert_equal [ "blue" ], camps.map(&:color_key)
+
+    # The tent falls, then the card asks for the first battle, with the camp behind the page.
+    wait_for_landing!
+    find("#trail-dock .lp-trail-base-card__main", text: "Add your first battle").click
+    assert_selector "dialog#trail-battle-add[open]", wait: 8
+    wait_until_still!("#trail-battle-add")
+    page.go_back
     assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__title", text: "Read more", wait: 8
   end
 
@@ -94,8 +101,10 @@ class CampEditTest < ApplicationSystemTestCase
       click_button "Plant camp"
     end
 
-    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__line", text: "14 days to go", wait: 10
+    wait_for_landing!
     camp = @plan.reload.children.for_kind("project").find_by!(title: "Run my first 5K")
+    find("#trail-camp-#{camp.id}").click
+    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__line", text: "14 days to go", wait: 10
     assert camp.aim_on.present?
 
     find(".lp-trail-sheet.is-open .lp-camp-hero__name").click
@@ -111,5 +120,12 @@ class CampEditTest < ApplicationSystemTestCase
     assert_no_selector "dialog#trail-camp-edit[open]", wait: 8
     assert_no_selector ".lp-trail-sheet.is-open .lp-camp-hero__line"
     assert_nil camp.reload.aim_on
+  end
+
+  private
+
+  def wait_for_landing!
+    assert_selector "#trail-dock", text: "Add your first battle", visible: :all, wait: 10
+    assert_no_selector "#mountain-trail.is-landing-camp", wait: 10
   end
 end
