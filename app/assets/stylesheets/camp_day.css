@@ -248,6 +248,11 @@
   box-shadow: var(--lp-shadow-card, 0 4px 14px rgba(15, 23, 42, 0.12));
 }
 
+/* And one way to finish: "Finish camp" comes back when the question is gone. */
+.lp-trail.is-v4 .lp-trail-battles:has(.lp-camp-day-card) .lp-trail-camp-idle__finish-form {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lp-camp-day[open] .lp-camp-day__stage,
   .lp-camp-day.is-closing .lp-camp-day__stage {
