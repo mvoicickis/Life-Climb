@@ -153,6 +153,23 @@ class StrategyGoalCampDaysControllerTest < ActionDispatch::IntegrationTest
     assert_select "#today-camp-finished-moment", count: 0
   end
 
+  test "the party counts a daily battle once for every day it was won, like Stats" do
+    battle = @camp.children.create!(
+      user: @user, life_area: @area, life_journey: @journey, horizon: "day", title: "Run",
+      repeat: "daily", scheduled_on: Date.new(2027, 1, 9), position: 0
+    )
+    [ 7, 8 ].each do |day|
+      @user.daily_todos.create!(
+        title: "Run", aspect_key: "career", tag: "strategy", strategy_goal: battle, position: 0,
+        scheduled_on: Date.new(2027, 1, day), completed_at: Time.utc(2027, 1, day, 9, 0, 0)
+      )
+    end
+
+    post strategy_goal_manual_completion_path(@camp, camp_day: 1)
+    get dashboard_path(camp_finished: @camp.id)
+    assert_select "#today-camp-finished-moment[data-today-camp-finished-moment-battles-won-value='2']", count: 1
+  end
+
   test "a party link for an open camp or another climber's camp shows nothing" do
     get dashboard_path(camp_finished: @camp.id)
     assert_select "#today-camp-finished-moment", count: 0
