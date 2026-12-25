@@ -67,9 +67,12 @@ class FixedViewportMountainSystemTest < ApplicationSystemTestCase
     assert_no_selector ".lp-rpg__stage-battle"
     assert_no_selector ".lp-rpg-breadcrumbs"
     camps = @plan.children.for_kind("project").order(:position).to_a
-    assert_selector "#trail-map-camps #trail-camp-#{camps[0].id}.is-current[aria-label='Authentication']", visible: :all, wait: 5
+    # The bright tent is the camp of the "Next" card: the first camp that has a battle to win.
+    assert_selector "#trail-dock [data-camp-id='#{camps[1].id}']", visible: :all, wait: 5
+    assert_selector "#trail-map-camps #trail-camp-#{camps[1].id}.is-current[aria-label='Daily battles']", visible: :all, wait: 5
+    assert_selector "#trail-map-camps .lp-trail-camp.is-current", visible: :all, count: 1
     assert_selector "#trail-camp-#{camps[0].id} .lp-trail-camp__caption", visible: :all, wait: 5
-    assert_selector "#trail-map-camps #trail-camp-#{camps[1].id}.is-locked:not(.is-fogged)", visible: :all, wait: 5
+    assert_selector "#trail-map-camps #trail-camp-#{camps[0].id}.is-locked:not(.is-fogged)", visible: :all, wait: 5
     assert_no_selector ".trail-terrace"
     assert_no_selector "#terrace-sheet-range-4"
     assert_selector "#trail-map-camps .lp-trail-camp", visible: :all, count: 4, wait: 5
