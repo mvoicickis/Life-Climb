@@ -666,6 +666,7 @@ class StrategyGoalsController < ApplicationController
         "stage" => goal.stage,
         "due_on" => goal.due_on,
         "aim_on" => goal.aim_on,
+        "aim_asked_for" => goal.aim_asked_for,
         "completed_at" => goal.completed_at,
         "manually_completed_at" => goal.manually_completed_at,
         "scheduled_on" => goal.scheduled_on,
