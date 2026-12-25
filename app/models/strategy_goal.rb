@@ -49,6 +49,7 @@ class StrategyGoal < ApplicationRecord
   before_destroy :keep_quantity_logs, prepend: true
   before_destroy :destroy_open_daily_todos, prepend: true
   before_destroy :reparent_descendant_battles_to_holding!, prepend: true
+  before_destroy :keep_won_battle, prepend: true
   before_destroy :prevent_user_destroy_of_holding, prepend: true
 
   validates :title, presence: true, length: { maximum: TITLE_MAX }
@@ -111,14 +112,18 @@ class StrategyGoal < ApplicationRecord
   scope :battles, -> { where(horizon: "day") }
   scope :not_holding, -> { where(holding: false) }
 
-  def self.with_holding_destroy
+  # forget_wins: only when the whole account is wiped. Everywhere else a win stays won.
+  def self.with_holding_destroy(forget_wins: false)
     # Thread-local (not a class var) so Puma workers keep per-request isolation.
     # ensure restores the prior value even when yield raises.
     prior = Thread.current[:strategy_goal_allow_holding_destroy]
+    prior_forget = Thread.current[:strategy_goal_forget_wins]
     Thread.current[:strategy_goal_allow_holding_destroy] = true
+    Thread.current[:strategy_goal_forget_wins] = forget_wins
     yield
   ensure
     Thread.current[:strategy_goal_allow_holding_destroy] = prior
+    Thread.current[:strategy_goal_forget_wins] = prior_forget
   end
 
   def completed?
@@ -395,6 +400,29 @@ class StrategyGoal < ApplicationRecord
   # Completed rows keep AP history via dependent: :nullify (strategy_goal_id cleared).
   def destroy_open_daily_todos
     daily_todos.incomplete.find_each(&:destroy!)
+  end
+
+  # A win is never lost. It lives on in its daily todo, see Battles::WinsOnLocalDate.
+  def keep_won_battle
+    return unless day?
+    return if Thread.current[:strategy_goal_forget_wins]
+
+    won = user.daily_todos.where(strategy_goal_id: id).where.not(completed_at: nil)
+    if repeat_recurring?
+      won.update_all(kept_goal_id: id, kept_journey_id: life_journey_id)
+    elsif completed?
+      # One battle, one win, on the day it was won. The Mountain can win one without a todo.
+      todo = won.order(:completed_at).last ||
+             user.daily_todos.new(title: title, aspect_key: aspect_key, tag: "strategy")
+      zone = Battles::WinsOnLocalDate.time_zone_for(user)
+      todo.assign_attributes(
+        completed_at: completed_at,
+        scheduled_on: completed_at.in_time_zone(zone).to_date,
+        kept_goal_id: id,
+        kept_journey_id: life_journey_id
+      )
+      todo.save!(validate: false)
+    end
   end
 
   # Remember what the numbers were about, so Stats can still show them.

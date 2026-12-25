@@ -104,6 +104,26 @@ class StrategyGoalRestoresControllerTest < ActionDispatch::IntegrationTest
     assert_equal 20, restored.current_amount.to_i
   end
 
+  test "undo gives a deleted battle its wins back and counts them once" do
+    camp = @user.strategy_goals.create!(
+      title: "Read more", horizon: "project", parent: @plan,
+      life_area: @area, life_journey: @journey, position: 1, stage: 1
+    )
+    battle = camp.children.create!(
+      user: @user, life_area: @area, life_journey: @journey, horizon: "day", title: "Buy a book",
+      scheduled_on: Date.current, position: 0, completed_at: Time.current
+    )
+    won = -> { Stats::BattleWins.call(user: @user.reload).all_time_total }
+    before = won.call
+
+    delete strategy_goal_path(battle)
+    assert_equal before, won.call
+
+    post strategy_goal_restores_path
+    assert_equal before, won.call
+    assert_equal 0, @user.daily_todos.where.not(kept_goal_id: nil).count
+  end
+
   test "restored project keeps stage position and completed state" do
     project = @user.strategy_goals.create!(
       title: "Placed camp", horizon: "project", parent: @plan,

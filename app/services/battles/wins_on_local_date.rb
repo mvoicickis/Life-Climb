@@ -4,6 +4,8 @@ module Battles
   # Calendar-day battle wins in the user's time zone — shared by notifications and Stats.
   class WinsOnLocalDate
     RECURRING_REPEATS = %w[daily weekly].freeze
+    # The mountain a won todo belongs to, also when its battle is deleted.
+    TODO_JOURNEY_ID = Arel.sql("COALESCE(strategy_goals.life_journey_id, daily_todos.kept_journey_id)").freeze
 
     def self.count_for_date(user:, date:, time_zone:)
       counts_by_date(user: user, from: date, to: date, time_zone: time_zone)[date].to_i
@@ -60,6 +62,7 @@ module Battles
     end
 
     # Shared "won" relations — one-shot battles and recurring strategy todos.
+    # The todos also hold every win of a battle that was deleted later (kept_goal_id).
     # Stats, streaks, and My world all use these; do not copy the conditions.
     def self.one_shot_battles_won(user:)
       user.strategy_goals.battles
@@ -72,11 +75,9 @@ module Battles
     end
 
     def self.recurring_strategy_todos_won(user:)
-      base = user.daily_todos.where.not(completed_at: nil)
-      strategy_rows = base.where.not(strategy_goal_id: nil).or(base.where(tag: "strategy"))
-      strategy_rows
-        .joins(:strategy_goal)
-        .where(strategy_goals: { repeat: RECURRING_REPEATS })
+      won = user.daily_todos.left_joins(:strategy_goal).where.not(completed_at: nil)
+      won.where(strategy_goals: { repeat: RECURRING_REPEATS })
+        .or(won.where(strategy_goal_id: nil).where.not(kept_goal_id: nil))
     end
 
     def self.recurring_strategy_todos_in_date_range(user:, from:, to:)

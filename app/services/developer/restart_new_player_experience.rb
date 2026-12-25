@@ -31,7 +31,7 @@ module Developer
         HighFive.where(daily_todo_id: @user.daily_todos.select(:id)).update_all(daily_todo_id: nil)
         HighFive.where(strategy_goal_id: @user.strategy_goals.select(:id)).update_all(strategy_goal_id: nil)
         @user.daily_todos.delete_all
-        StrategyGoal.with_holding_destroy { @user.strategy_goals.destroy_all }
+        StrategyGoal.with_holding_destroy(forget_wins: true) { @user.strategy_goals.destroy_all }
         @user.life_journeys.destroy_all
         # Journeys first: LifeArea has_many :life_journeys, dependent: :restrict_with_error
         @user.life_areas.destroy_all

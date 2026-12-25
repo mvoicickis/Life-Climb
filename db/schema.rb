@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_200000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -164,6 +164,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_130000) do
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.time "end_time"
+    t.integer "kept_goal_id"
+    t.integer "kept_journey_id"
     t.integer "lp_reward", default: 30, null: false
     t.datetime "miss_settled_at"
     t.integer "position", default: 0, null: false
