@@ -32,11 +32,13 @@ class CampDayTest < ApplicationSystemTestCase
     @camp.update!(aim_on: 2.days.ago.to_date)
     visit settings_path
     assert_selector "#camp-day-window dialog[open]", text: "Did you finish this camp?", wait: 10
+    wait_until_still!("#camp-day-window dialog[open]")
   end
 
   test "give me more time: one tap, a new day, and it doesn't ask again" do
     click_button "Give me more time"
     assert_selector "#camp-day-window .lp-ask-number[open]", text: "How much more time do you want?", wait: 5
+    wait_until_still!("#camp-day-window .lp-ask-number[open]")
     find("#camp-day-window [data-choice='two_weeks']").click
 
     assert_selector "#camp-day-window .lp-camp-day__bubble", text: "No problem!", wait: 5

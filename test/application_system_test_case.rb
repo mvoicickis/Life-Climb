@@ -98,6 +98,18 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       document.querySelector(".lp-dash-nav__fab")?.click();
     JS
     assert_selector ".lp-trail-plant.is-open, .lp-trail-plant:not([hidden])", wait: 5
+    wait_until_still!(".lp-trail-plant.is-open")
+  end
+
+  # Our pages and windows slide in. A tap on a moving button misses it, so wait until everything stands still.
+  def wait_until_still!(selector)
+    page.evaluate_async_script(<<~JS, selector)
+      const [ selector, done ] = arguments
+      const slides = [ ...document.querySelectorAll(selector) ]
+        .flatMap((element) => element.getAnimations({ subtree: true }))
+        .filter((slide) => slide.effect.getComputedTiming().endTime !== Infinity)
+      Promise.allSettled(slides.map((slide) => slide.finished)).then(() => done(true))
+    JS
   end
 
   def dismiss_first_tip_overlay!
