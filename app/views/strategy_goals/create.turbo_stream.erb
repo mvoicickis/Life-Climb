@@ -36,6 +36,7 @@
             journey: @journey %>
     <% end %>
   <% end %>
+  <%= render "life_journeys/trail_dock_stream" if @dock_today_card.present? %>
 <% else %>
   <%= turbo_stream.append "climb-path-projects" do %>
     <%= render "life_journeys/rpg_project_card",

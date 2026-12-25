@@ -1180,9 +1180,10 @@ module MountainTrailHelper
     camps.min_by { |project| [ project.position.to_i, project.id ] }
   end
 
-  # Next fightable battle on the terrace open stage only.
+  # The next battle to win, from the lowest camp up. A camp that is all won must not hide a battle higher up.
   def mountain_trail_dock_next_battle(projects:, user: nil)
-    mountain_trail_open_stage_camps(projects).sort_by { |camp| [ camp.position.to_i, camp.id ] }.each do |camp|
+    camps = Array(projects).reject(&:completed?).reject(&:pages_mode?)
+    camps.sort_by { |camp| [ camp.stage.to_i, camp.position.to_i, camp.id ] }.each do |camp|
       open = mountain_trail_dock_open_battles(camp, user: user)
       battle = open.first
       return { battle: battle, camp: camp } if battle.present?
