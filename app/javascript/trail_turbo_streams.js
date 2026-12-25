@@ -23,6 +23,17 @@ Turbo.StreamActions.open_trail_camp = function () {
   controller?.openCampById(campId)
 }
 
+// Without a tent on the mountain (a camp that is not shown there) nothing happens.
+Turbo.StreamActions.refresh_trail_tent = function () {
+  const tent = this.targetElements?.[0]
+  const root = tent?.closest("#mountain-trail")
+  if (!root) return
+
+  const [ won, done, total ] = [ "won", "done", "total" ].map((name) => this.getAttribute(name) || "")
+  application.getControllerForElementAndIdentifier(root, "trail-stars")
+    ?.refresh(tent, { won, done, total, look: this.templateContent })
+}
+
 Turbo.StreamActions.turbo_visit = function () {
   const url = this.getAttribute("url")
   if (url) Turbo.visit(url)

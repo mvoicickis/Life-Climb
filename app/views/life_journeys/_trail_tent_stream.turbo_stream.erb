@@ -1,0 +1,7 @@
+<%# How the tent on the mountain looks now: its ring, its words and today's wins (trail_stars_controller). locals: project %>
+<% progress = mountain_trail_camp_progress(project) %>
+<%= turbo_stream.refresh_trail_tent(project.id, **mountain_trail_tent_wins(project, progress)) do %>
+  <%= mountain_trail_camp_ring_svg(progress[:ratio]) %>
+  <% status = mountain_trail_camp_status(project) %>
+  <% if status.present? %><span class="lp-trail-camp__status"><%= status %></span><% end %>
+<% end %>

@@ -13,13 +13,15 @@ export function openScene(root, campId) {
   const world = root.querySelector(".lp-trail__world")
   const scroll = root.querySelector(".lp-trail__scroll")
   if (!camp || !world || !scroll) return null
-  if (prefersReducedMotion() || document.hidden) return { still: true, finish() {} }
+  if (prefersReducedMotion() || document.hidden) return { still: true, over: Promise.resolve(), finish() {} }
 
   const moves = []
   const timers = []
   const props = []
   let camera = null
   let done = false
+  let tellOver = null
+  const over = new Promise((resolve) => { tellOver = resolve })
 
   const move = (element, frames, options) => {
     const animation = element.animate(frames, { fill: "both", ...options })
@@ -46,6 +48,7 @@ export function openScene(root, campId) {
     camp.classList.remove("is-in-scene")
     window.removeEventListener("pointerdown", skip, true)
     document.removeEventListener("visibilitychange", finish)
+    tellOver()
   }
 
   // The tap that skips must not also press what lies under the finger.
@@ -84,7 +87,7 @@ export function openScene(root, campId) {
   camp.classList.add("is-in-scene")
   document.addEventListener("visibilitychange", finish)
 
-  return { camp, move, later, prop, comeCloser, goBack, finish, signScale: SIGN_SCALE }
+  return { camp, move, later, prop, comeCloser, goBack, finish, over, signScale: SIGN_SCALE }
 }
 
 // A small picture made of empty tags, "iib" = <i><i><b>, that only the eye needs.

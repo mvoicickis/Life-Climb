@@ -72,6 +72,33 @@ class TrailCampHeroTest < ActionDispatch::IntegrationTest
     assert_no_match(/translation[_ ]missing/i, response.body)
   end
 
+  test "the tent on the mountain knows today's wins, for the stars" do
+    old = battle!("Old", completed_at: 2.days.ago)
+    won = battle!("Run", completed_at: Time.current)
+    battle!("Buy shoes")
+    open_mountain
+
+    tent = css_select("#trail-camp-#{@camp.id}").first
+    assert_equal [ "#{won.id}-20261225", "2", "3" ], tent.to_h.values_at("data-won", "data-done", "data-total")
+    assert_no_match(/#{old.id}-/, tent["data-won"])
+    assert_select "#mountain-trail[data-controller~=trail-stars]"
+  end
+
+  test "a win tells the tent on the mountain, and undo takes it back" do
+    battle = battle!("Run")
+    battle!("Buy shoes")
+
+    post battle_win_path(battle), params: { source: "camp_sheet" }, as: :turbo_stream
+    stream = css_select("turbo-stream[action=refresh_trail_tent][target='trail-camp-#{@camp.id}']")
+    assert_equal 1, stream.size
+    assert_equal [ "#{battle.id}-20261225", "1", "2" ], stream.first.to_h.values_at("won", "done", "total")
+    assert_match(/lp-trail-camp__ring-fg/, stream.to_s)
+
+    post battle_reopen_path(battle), as: :turbo_stream
+    stream = css_select("turbo-stream[action=refresh_trail_tent][target='trail-camp-#{@camp.id}']")
+    assert_equal [ "", "0", "2" ], stream.first.to_h.values_at("won", "done", "total")
+  end
+
   test "edit camp draws the tent in its new colour" do
     patch strategy_goal_path(@camp), params: { camp_edit: "1", title: "Run", color_key: "purple" }, as: :turbo_stream
 

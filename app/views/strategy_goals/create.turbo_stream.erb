@@ -26,6 +26,7 @@
       <%= render "life_journeys/trail_camp_hero", project: @project %>
     <% end %>
   <% end %>
+  <%= render "life_journeys/trail_tent_stream", project: @project unless @project.completed? %>
   <% if @created.repeat_recurring? %>
     <%= turbo_stream.replace "trail-base-sheet" do %>
       <%= render "life_journeys/trail_base_sheet",

@@ -152,6 +152,19 @@
   clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 61%, 81% 98%, 50% 77%, 19% 98%, 29% 61%, 0 38%, 37% 35%);
 }
 
+/* A won battle: the tent glows up when its star arrives (trail_stars_controller). */
+.lp-camp-glow {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 5.5rem;
+  height: 4.5rem;
+  margin: 0 0 -0.75rem -2.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 150, 0.85), rgba(255, 206, 122, 0) 68%);
+  pointer-events: none;
+}
+
 /* The "Next" card of a new camp: its tent, and one green plus. */
 .lp-trail-base-card__tent {
   display: grid;
