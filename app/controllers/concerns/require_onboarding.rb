@@ -69,6 +69,7 @@ module RequireOnboarding
       life_journeys
       strategy_goals
       strategy_goal_completions
+      strategy_goal_camp_days
       first_climbs
       life_journey_plant_destinations
       companion_guides

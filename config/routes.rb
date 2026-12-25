@@ -99,6 +99,7 @@ Rails.application.routes.draw do
     resources :practice_tasks, only: %i[ create ]
     resources :habit_links, only: :create, controller: "strategy_goal_habit_links"
     resource :manual_completion, only: %i[ create destroy ], controller: "strategy_goal_completions"
+    resource :camp_day, only: %i[ create update ], controller: "strategy_goal_camp_days"
   end
   resources :practice_tasks, only: %i[ update destroy ]
   resources :first_climbs, only: :create
