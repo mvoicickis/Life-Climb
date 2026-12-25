@@ -828,6 +828,8 @@ export default class extends Controller {
       this._light = startLight(this.element, closingId)
     }
 
+    if (closingId && !this._leaving) this.dispatch("closed", { detail: { scene: this._light } })
+
     if (closingId === "base" && this.revealPendingValue) {
       reveal?.resumeAfterBaseCampClose()
     }

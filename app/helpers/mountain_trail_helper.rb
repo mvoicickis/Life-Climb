@@ -858,6 +858,13 @@ module MountainTrailHelper
     project.pages_mode? || project.quantified? || mountain_trail_camp_days(project).any?
   end
 
+  # Today's wins of a camp for the stars on the mountain. A daily battle is a new win every day.
+  def mountain_trail_tent_wins(project, progress)
+    today = Date.current.strftime("%Y%m%d")
+    won = mountain_trail_camp_days(project).select { |day| mountain_trail_won_today?(day) }
+    { won: won.map { |day| "#{day.id}-#{today}" }.join(" "), done: progress[:won], total: progress[:total] }
+  end
+
   # The small line under the camp's name, when the camp has no date.
   def mountain_trail_camp_summary(project, progress)
     return t("strategy.rpg.trail.camp_line.finished") if project.completed?

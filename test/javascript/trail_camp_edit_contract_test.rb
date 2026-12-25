@@ -79,6 +79,18 @@ class TrailCampEditContractTest < ActiveSupport::TestCase
     assert_includes @sheet, "return lit && !this._litBefore"
   end
 
+  test "the stars of the wins have three sounds, show a win once and never stop a tap" do
+    stars = Rails.root.join("app/javascript/controllers/trail_stars_controller.js").read
+    assert_includes stars, "sound(`win_star_${Math.min(index + 1, 3)}`)"
+    (1..3).each do |number|
+      assert Rails.root.join("app/assets/sounds/win_star_#{number}.mp3").size.positive?
+      assert_match(/%w\[[^\]]*\bwin_star_#{number}\b/, @layout)
+    end
+    assert_includes stars, "prefersReducedMotion()"
+    assert_includes stars, 'const SEEN_KEY = "lp-stars-seen"'
+    assert_no_match(/preventDefault|stopPropagation/, stars)
+  end
+
   test "every sound the camp pages play has a file in the sound list" do
     names = [ @edit, @plant, @feel ].join.scan(/sound\("(\w+)"\)/).flatten.uniq
     assert_equal %w[key page_close page_open tent_pick], names.sort

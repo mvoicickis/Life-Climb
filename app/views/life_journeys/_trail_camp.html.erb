@@ -20,13 +20,16 @@
 <% tent_width_frac = map_mode && trail_node ? mountain_trail_map_tent_width_frac(trail_node, map_nodes, builtin_map: builtin_map) : nil %>
 <% tent_scale = map_mode && trail_node ? mountain_trail_map_tent_scale(trail_node, map_nodes, builtin_map: builtin_map) : 1 %>
 <% ring_stroke_px = map_mode ? mountain_trail_map_ring_stroke_px(tent_scale) : nil %>
-<% progress_ratio = current ? mountain_trail_camp_progress(project)[:ratio] : 0 %>
+<% progress = mountain_trail_camp_progress(project) %>
+<% progress_ratio = current ? progress[:ratio] : 0 %>
+<% wins = map_mode && !done ? mountain_trail_tent_wins(project, progress) : {} %>
 
 <button type="button"
         class="lp-trail-camp <%= "has-color is-#{color_key}" if color_key %> is-<%= state %> <%= 'is-pages' if project.pages_mode? %> <%= 'is-fogged' if fogged %> <%= 'is-map-tent' if map_mode %> <%= 'is-lit' if map_mode && mountain_trail_camp_lit?(project) %>"
         id="trail-camp-<%= project.id %>"
         style="--lp-trail-x: <%= layout[:x] %>; --lp-trail-y: <%= layout[:y] %>; --lp-trail-accent: <%= map_fill %>; --lp-trail-caption-max: <%= mountain_trail_map_caption_max_rem(layout[:x]) %>rem;<%= " --lp-tent-width-frac: #{tent_width_frac}; --lp-tent-scale: #{tent_scale}; --lp-camp-scale: #{tent_scale}; --lp-ring-stroke: #{ring_stroke_px}px;" if map_mode %>"
         data-camp-id="<%= project.id %>"
+        <% wins.each do |name, value| %>data-<%= name %>="<%= value %>" <% end %>
         data-camp-title="<%= project.title %>"
         data-camp-sheet-title="<%= mountain_trail_camp_sheet_title(project) %>"
         data-camp-description="<%= project.description.to_s %>"

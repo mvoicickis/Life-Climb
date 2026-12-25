@@ -10,6 +10,12 @@ module TurboStreamActionsHelper
     turbo_stream_action_tag :land_trail_camp, target: "mountain-trail", "camp-id": camp_id
   end
 
+  # The tent on the mountain after a win, an undo or a new battle (trail_stars_controller).
+  def refresh_trail_tent(camp_id, won:, done:, total:, &block)
+    turbo_stream_action_tag :refresh_trail_tent, target: "trail-camp-#{camp_id}", won: won, done: done, total: total,
+                                                 template: @view_context.capture(&block)
+  end
+
   def update_mountain_trail_root(summit_reached:, dormant:, summit_glow:, climb_frac:, trail_energy:)
     turbo_stream_action_tag :update_mountain_trail_root,
                             target: "mountain-trail",

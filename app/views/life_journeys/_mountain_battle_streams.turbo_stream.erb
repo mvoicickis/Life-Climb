@@ -12,6 +12,7 @@
           visible: mountain_trail_finish_camp_card?(@project) %>
   <% end %>
 <% end %>
+<%= render "life_journeys/trail_tent_stream", project: @project if @project.present? && !@project.completed? %>
 <%= turbo_stream.replace "trail-base-sheet" do %>
   <%= render "life_journeys/trail_base_sheet",
         projects: mountain_trail_open_camps(@plan),
