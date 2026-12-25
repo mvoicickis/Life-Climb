@@ -99,6 +99,26 @@ class TrailCampHeroTest < ActionDispatch::IntegrationTest
     assert_equal [ "", "0", "2" ], stream.first.to_h.values_at("won", "done", "total")
   end
 
+  test "only the camp of the next card is bright on the mountain" do
+    battle!("Run", completed_at: Time.current)
+    other = plant!("project", "Read more", @plan)
+    @camp = other
+    battle!("Read 5 pages")
+    open_mountain
+
+    assert_equal [ "trail-camp-#{other.id}" ], css_select("#trail-camps .lp-trail-camp.is-current").map { |tent| tent["id"] }
+    assert_select "#trail-dock [data-camp-id='#{other.id}']"
+    assert_select ".lp-trail-camps-sign__count", count: 0
+  end
+
+  test "the camps sign counts the camps to go when they do not all fit" do
+    5.times { |number| plant!("project", "Camp #{number}", @plan) }
+    open_mountain
+
+    assert_select "#trail-camps .lp-trail-camp", count: 4
+    assert_select ".lp-trail-camps-sign__count", text: "6"
+  end
+
   test "edit camp draws the tent in its new colour" do
     patch strategy_goal_path(@camp), params: { camp_edit: "1", title: "Run", color_key: "purple" }, as: :turbo_stream
 

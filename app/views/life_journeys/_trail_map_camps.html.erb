@@ -7,6 +7,7 @@
 <% destination_overlay = local_assigns[:destination_overlay] %>
 <% first_camp_reveal = local_assigns[:first_camp_reveal] %>
 <% map_nodes = mountain_trail_map_nodes(trail) %>
+<% bright_camp_id = mountain_trail_bright_camp_id(plan, trail) %>
 
 <div id="trail-map-camps">
   <%= render "life_journeys/trail_map_sign",
@@ -22,6 +23,7 @@
             trail_node: node,
             map_nodes: map_nodes,
             current_project: current_project,
+            bright_camp_id: bright_camp_id,
             map_mode: true,
             builtin_map: builtin_photos %>
     <% end %>

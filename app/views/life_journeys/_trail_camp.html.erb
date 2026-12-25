@@ -1,4 +1,4 @@
-<%# Camp marker on the curve trail. locals: project, trail_node, map_nodes, current_project, map_mode, builtin_map %>
+<%# Camp marker on the curve trail. locals: project, trail_node, map_nodes, current_project, bright_camp_id, map_mode, builtin_map %>
 <% project = local_assigns.fetch(:project) %>
 <% trail_node = local_assigns[:trail_node] %>
 <% map_nodes = local_assigns[:map_nodes] || [] %>
@@ -8,6 +8,9 @@
 <% accent = mountain_trail_project_accent(project) %>
 <% map_fill = map_mode ? mountain_trail_picker_fill(project) : accent %>
 <% state = trail_node&.state || mountain_trail_camp_state(project, projects: map_nodes.filter_map(&:record)) %>
+<% if local_assigns[:bright_camp_id] && state != :done %>
+  <% state = project.id == bright_camp_id ? :current : :locked %>
+<% end %>
 <% current = state == :current %>
 <% done = state == :done %>
 <% fogged = !map_mode && state == :locked %>
@@ -21,7 +24,7 @@
 <% tent_scale = map_mode && trail_node ? mountain_trail_map_tent_scale(trail_node, map_nodes, builtin_map: builtin_map) : 1 %>
 <% ring_stroke_px = map_mode ? mountain_trail_map_ring_stroke_px(tent_scale) : nil %>
 <% progress = mountain_trail_camp_progress(project) %>
-<% progress_ratio = current ? progress[:ratio] : 0 %>
+<% progress_ratio = progress[:ratio] %>
 <% wins = map_mode && !done ? mountain_trail_tent_wins(project, progress) : {} %>
 
 <button type="button"
@@ -41,9 +44,7 @@
   <span class="lp-trail-camp__peg">
     <span class="lp-trail-camp__peg-visual">
       <% if map_mode %>
-        <% if current %>
-          <%= mountain_trail_camp_ring_svg(progress_ratio) %>
-        <% end %>
+        <%= mountain_trail_camp_ring_svg(progress_ratio) unless done %>
         <span class="lp-trail-camp__tent"
               style="--lp-tent-image: url('<%= mountain_trail_tent_image_path(project) %>')"
               aria-hidden="true"><span class="lp-trail-camp__light"><%= image_tag "camp_tent_light.webp", alt: "", decoding: "async" %></span></span>
@@ -64,7 +65,7 @@
   </span>
   <span class="lp-trail-camp__caption">
     <span class="lp-trail-camp__title"><%= mountain_trail_camp_caption_title(project) %></span>
-    <% if current && status.present? %>
+    <% if (current || map_mode) && !done && status.present? %>
       <span class="lp-trail-camp__status"><%= status %></span>
     <% end %>
   </span>
