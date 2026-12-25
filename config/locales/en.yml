@@ -1282,9 +1282,9 @@ en:
         undo_expired: "Too late to undo."
         no_open_battles: "Add the smallest thing that moves this camp forward."
         camp_idle:
-          start_title: "Your climb starts here"
-          start_body: "Pick one small thing you can finish today. Small wins get you to the top."
-          start_button: "+ Add first battle"
+          start_title: "What is one small thing you can do?"
+          start_body: "Small wins get you to the top."
+          start_button: "Add your first battle"
           won_pill: "All battles won today"
           won_button: "+ Add next battle"
           keep_title: "Keep climbing"
@@ -1342,7 +1342,16 @@ en:
         won_battles_here:
           one: "%{count} battle won here"
           other: "%{count} battles won here"
-        won_battles_strip: "Won"
+        battles_won:
+          one: "%{count} battle won"
+          other: "%{count} battles won"
+        camp_line:
+          empty: "Your next stop"
+          finished: "Finished"
+          ready:
+            one: "%{count} battle ready"
+            other: "%{count} battles ready"
+          ready_and_won: "%{ready}, %{won} won"
         win_toast: "Won"
         quick_complete: "Quick win"
         quick_win_toast: "Won “%{title}”"

@@ -39,7 +39,7 @@ class FirstCampWinPromptTest < ActionDispatch::IntegrationTest
     assert_select ".lp-trail-battles__kebab-btn"
     assert_select "#trail-battle-#{battle.id} .lp-trail-battles__first-camp-hint",
                   text: I18n.t("strategy.rpg.trail.first_camp_reveal.tap_when_done")
-    assert_select ".lp-trail-battles__composer-trigger", text: /#{Regexp.escape(I18n.t("strategy.rpg.trail.add_battle"))}/
+    assert_select ".lp-trail-battles__composer-trigger", text: /Add a battle/
   end
 
   test "reload with nudge pending shows hint not setup form" do
@@ -63,7 +63,7 @@ class FirstCampWinPromptTest < ActionDispatch::IntegrationTest
     refute_match I18n.t("strategy.rpg.trail.finish_camp_card.title"), response.body
     assert_equal 1, @user.user_events.named("first_battle_won").count
     assert_select "#trail-battles-won-strip-#{@project.id}",
-                  text: /#{Regexp.escape(I18n.t("strategy.rpg.trail.won_battles_strip"))} \(1\)/
+                  text: /1 battle won/
     refute_match "lp-trail-battles__first-camp-hint", response.body
   end
 

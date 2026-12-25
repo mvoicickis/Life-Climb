@@ -28,7 +28,7 @@ class BattleAddTest < ApplicationSystemTestCase
     click_button "Sign in"
     assert_selector ".lp-dash-nav", wait: 8
     visit life_journey_path(@user.primary_focused_journey, goal_id: @plan.root_goal.id, plan_id: @plan.id, open_camp: @camp.id)
-    assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Alpha", wait: 10
+    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__title", text: "Alpha", wait: 10
   end
 
   test "just do it: write it, add it, and it stands in the camp" do
@@ -105,7 +105,7 @@ class BattleAddTest < ApplicationSystemTestCase
     open_add_page!
     page.go_back
     assert_no_selector "dialog#trail-battle-add[open]", wait: 5
-    assert_selector ".lp-trail-sheet.is-open #trail-sheet-title", text: "Alpha"
+    assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__title", text: "Alpha"
   end
 
   private

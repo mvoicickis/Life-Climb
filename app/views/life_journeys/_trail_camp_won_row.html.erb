@@ -1,0 +1,17 @@
+<%# The folded "2 battles won" row under the open battles. locals: project, won_battles %>
+<% project = local_assigns.fetch(:project) %>
+<% won_battles = local_assigns.fetch(:won_battles) %>
+<div class="lp-camp-won" id="trail-camp-won-<%= project.id %>">
+  <% if won_battles.any? %>
+    <button type="button"
+            class="lp-trail-battles__won-strip"
+            id="trail-battles-won-strip-<%= project.id %>"
+            data-action="click->trail-camp-sheet#toggleWonPanel"
+            aria-expanded="false"
+            aria-controls="trail-battles-won-panel-<%= project.id %>">
+      <span class="lp-camp-won__check" aria-hidden="true">✓</span>
+      <span class="lp-camp-won__label"><%= t("strategy.rpg.trail.battles_won", count: won_battles.size) %></span>
+      <span class="lp-camp-won__chevron" aria-hidden="true">›</span>
+    </button>
+  <% end %>
+</div>

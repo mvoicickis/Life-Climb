@@ -853,6 +853,39 @@ module MountainTrailHelper
     { kind: :battles, ratio: ratio, open: open, won: won, total: total }
   end
 
+  # The lantern in the tent goes on with the first battle, and stays on.
+  def mountain_trail_camp_lit?(progress)
+    progress[:kind] == :pages || progress[:total].positive?
+  end
+
+  # The small line under the camp's name, when the camp has no date.
+  def mountain_trail_camp_summary(project, progress)
+    return t("strategy.rpg.trail.camp_line.finished") if project.completed?
+    return strategy_quantity_progress_label(project).to_s if progress[:kind] == :pages
+    return t("strategy.rpg.trail.camp_line.empty") if progress[:total].zero?
+    return t("strategy.rpg.trail.battles_won", count: progress[:won]) if progress[:open].zero?
+
+    ready = t("strategy.rpg.trail.camp_line.ready", count: progress[:open])
+    return ready if progress[:won].zero?
+
+    t("strategy.rpg.trail.camp_line.ready_and_won", ready: ready, won: progress[:won])
+  end
+
+  # "8 January, 14 days to go". Once the day has passed only the date is left: nobody is late.
+  def mountain_trail_aim_line(aim_on, days)
+    far = days.abs > 300
+    day = l(aim_on, format: far ? "%-d %B %Y" : "%-d %B")
+    return day if days.negative?
+
+    words = t("strategy.rpg.trail.aim_date.words")
+    left = case days
+    when 0 then words[:today]
+    when 1 then words[:one]
+    else words[:other].sub("%{count}", days.to_s)
+    end
+    "#{day}, #{left}"
+  end
+
   def mountain_trail_camp_status(project)
     progress = mountain_trail_camp_progress(project)
     if progress[:kind] == :pages

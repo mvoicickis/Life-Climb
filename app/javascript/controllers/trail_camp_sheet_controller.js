@@ -9,7 +9,7 @@ const FINISH_UNDO_BAR_MS = 5000
 // Android back closes the sheet (history.pushState) instead of leaving Mountain.
 export default class extends Controller {
   static targets = [
-    "sheet", "panel", "title", "aim", "subtitle", "body", "accent", "terraceSheet", "terraceSheetTitle", "terraceSheetBody",
+    "sheet", "panel", "title", "subtitle", "body", "accent", "terraceSheet", "terraceSheetTitle", "terraceSheetBody",
     "finishUndoBar", "barUndoForm", "barUndoButton", "barSaveNotice"
   ]
 
@@ -179,7 +179,7 @@ export default class extends Controller {
       this.accentTarget.dataset.accent = accent
     }
     if (this.hasTitleTarget) this.titleTarget.textContent = this.baseTitle()
-    this.showAim(null)
+    this.dressAsCamp(false)
     this.setSubtitle(this.baseTaglineValue || "")
 
     this.onBeforeCampOpen("base")
@@ -216,6 +216,7 @@ export default class extends Controller {
     }
 
     if (this.hasTitleTarget) this.titleTarget.textContent = this.campTitleFor(camp)
+    this.dressAsCamp(true)
     this.showAim(camp.dataset.campId)
     this.setSubtitle(camp.dataset.campDescription || "")
   }
@@ -225,16 +226,22 @@ export default class extends Controller {
     if (String(this._openCampId) === String(campId)) this.showAim(campId)
   }
 
-  // "8 January, 14 days to go", small under the name. A finished camp has nowhere to go.
+  // A camp has the big tent on the mountain at night. Base camp keeps its own look.
+  dressAsCamp(on) {
+    if (this.hasPanelTarget) this.panelTarget.classList.toggle("is-camp-screen", on)
+  }
+
+  // "8 January, 14 days to go", small under the name. Without a date: "2 battles ready, 2 won".
   showAim(campId) {
-    if (!this.hasAimTarget) return
+    const line = document.querySelector(`#trail-camp-hero-${campId} [data-camp-line]`)
+    if (!line) return
 
     const battles = campId && document.getElementById(`trail-battles-${campId}`)
+    // A finished camp has nowhere to go.
     const day = battles && !battles.querySelector(".is-camp-completed") && battles.dataset.projectAim
-    this.aimTarget.hidden = !day
-    this.aimTarget.textContent = day
-      ? [ dayName(day), daysLeft(day, JSON.parse(this.aimTarget.dataset.words)) ].filter(Boolean).join(", ")
-      : ""
+    line.textContent = day
+      ? [ dayName(day), daysLeft(day, JSON.parse(line.dataset.words)) ].filter(Boolean).join(", ")
+      : line.dataset.summary
   }
 
   open(event) {
@@ -435,12 +442,6 @@ export default class extends Controller {
     event?.preventDefault()
     event?.stopPropagation()
     this.openCampEdit({ more: true })
-  }
-
-  // Tapping the camp's name. Base camp has no name to change.
-  editCampFromTitle(event) {
-    if (this.element.classList.contains("is-first-camp-reveal")) return
-    this.editCamp(event)
   }
 
   openCampEdit(options) {

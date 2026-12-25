@@ -20,6 +20,13 @@
             plan: @plan,
             area: @project.life_area %>
     <% end %>
+  <% else %>
+    <%= turbo_stream.replace "trail-camp-hero-#{@project.id}", method: :morph do %>
+      <%= render "life_journeys/trail_camp_hero", project: @project %>
+    <% end %>
+    <%= turbo_stream.replace "trail-camp-won-#{@project.id}" do %>
+      <%= render "life_journeys/trail_camp_won_row", project: @project, won_battles: @won_battles %>
+    <% end %>
   <% end %>
   <%= turbo_stream.replace "trail-camp-finish-#{@project.id}" do %>
     <%= render "life_journeys/trail_camp_finish_card",

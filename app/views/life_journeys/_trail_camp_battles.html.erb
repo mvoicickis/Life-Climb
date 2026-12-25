@@ -58,6 +58,7 @@
      data-trail-battles-open-composer-on-connect-value="true"
      <% end %>
      data-action="turbo:submit-end->trail-battles#winSubmitted">
+  <%= render "life_journeys/trail_camp_hero", project: project %>
   <% if pages_mode %>
     <div class="lp-trail-battles__pages">
       <p class="lp-trail-battles__pages-label"><%= strategy_quantity_progress_label(project) %></p>
@@ -106,12 +107,15 @@
                   class="lp-trail-battles__composer-trigger"
                   data-trail-battles-target="composerTrigger"
                   data-action="click->trail-battles#openComposer">
-            + <%= t("strategy.rpg.trail.add_battle") %>
+            <span class="lp-camp-add__plus" aria-hidden="true">+</span>
+            <%= t("strategy.rpg.trail.battle_add.title") %>
           </button>
         </div>
       <% end %>
     </div>
   <% end %>
+
+  <%= render "life_journeys/trail_camp_won_row", project: project, won_battles: won_battles %>
 
   <p class="lp-trail-battles__session-toast"
      data-trail-battles-target="sessionToast"

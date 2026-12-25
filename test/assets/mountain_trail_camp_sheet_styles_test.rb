@@ -47,10 +47,15 @@ class MountainTrailCampSheetStylesTest < ActiveSupport::TestCase
     composer = @css[/\.lp-trail\.is-v4 \.lp-trail-battles__composer-form\s*\{[^}]+\}/m]
     assert composer, "expected composer form block"
     assert_match(/background:\s*var\(--lp-paper-soft\)/, composer)
+  end
 
-    won_strip = @css[/\.lp-trail\.is-v4 \.lp-trail-battles__won-strip\s*\{[^}]+\}/m]
-    assert won_strip, "expected won strip block"
-    assert_match(/background:\s*var\(--lp-paper-soft\)/, won_strip)
+  test "an open camp stands on the mountain photo, base camp and the first camp do not" do
+    camp = Rails.root.join("app/assets/stylesheets/camp_screen.css").read
+    assert_includes @app_css, "camp_screen.css"
+    assert_match(/var\(--lp-arrange-day\)/, camp)
+    assert_match(/var\(--lp-arrange-night\)/, camp)
+    camp.scan(/^[^\n]*\.is-camp-screen/).each { |rule| assert_includes rule, ":not(.is-first-camp-reveal)" }
+    refute_match(/#dc2626|\bred\b/, camp)
   end
 
   test "lp-frost uses solid surface by default with glass only in supports" do
