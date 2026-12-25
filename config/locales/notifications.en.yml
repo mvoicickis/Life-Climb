@@ -108,6 +108,9 @@ en:
       "3": "New day, new step. What's today's Battle?"
       "4": "Morning — one small move sets the tone."
       "5": "Today's a clean slate. What's the plan?"
+    camp_day_push:
+      title: "Your day is here! ⛺"
+      body: "Did you finish your camp?"
     morning_push:
       battle_title: "Today's battle"
       battle_body: "%{title}. Win it today."

@@ -50,7 +50,8 @@ module Notifications
       locale = :en
       open_battle = OpenBattle.for(user: user, on: local_date)
       EnsureFocusForOpenBattle.call(user: user, open_battle: open_battle)
-      copy = MorningNudgeCopy.for(user: user, date: local_date, locale: locale, open_battle: open_battle)
+      copy = camp_day_copy(user, local_date, locale) ||
+             MorningNudgeCopy.for(user: user, date: local_date, locale: locale, open_battle: open_battle)
       badge = Today::BattleOpenCount.for(user: user, on: local_date)
 
       return false unless claim_send_date!(pref, local_date)
@@ -76,6 +77,18 @@ module Notifications
     rescue StandardError => e
       Rails.logger.warn("[MorningNudgeRun] fail user=#{user.id} #{e.class}: #{e.message}")
       false
+    end
+
+    # "Your day is here!" takes the place of the normal text, only on the day itself, so it never nags.
+    # No camp name: other people can see the phone. The app then opens with the window.
+    def camp_day_copy(user, local_date, locale)
+      return unless Strategy::CampDay.waiting(user).exists?(aim_on: local_date)
+
+      MorningNudgeCopy::Result.new(
+        title: I18n.t("notifications.camp_day_push.title", locale: locale),
+        body: I18n.t("notifications.camp_day_push.body", locale: locale),
+        url: "/dashboard"
+      )
     end
 
     def claim_send_date!(pref, local_date)
