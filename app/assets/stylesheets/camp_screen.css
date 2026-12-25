@@ -20,6 +20,11 @@
   background-size: 100% 100%, max(172%, 60dvh) auto;
 }
 
+/* While the camp slides up, the mountain stays behind it. The sheet itself would be a white flash. */
+.lp-trail.is-v4:not(.is-first-camp-reveal) .lp-trail-sheet:not([hidden]):has(> .is-camp-screen) {
+  background: none;
+}
+
 .lp-trail.is-v4.is-night:not(.is-first-camp-reveal) .is-camp-screen {
   background-image:
     linear-gradient(180deg, color-mix(in srgb, var(--lp-ink) 45%, transparent), color-mix(in srgb, var(--lp-ink) 25%, transparent)),
