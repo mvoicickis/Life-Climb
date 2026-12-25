@@ -52,9 +52,6 @@
         class: "lp-climb-path__menu-item is-danger",
         form: {
           class: "lp-climb-path__menu-form",
-          data: {
-            turbo: true,
-            turbo_confirm: t("strategy.rpg.delete_checkpoint_body", title: project.title)
-          }
+          data: { turbo: true, **ask_first_delete_camp(project) }
         } %>
 </div>

@@ -30,6 +30,17 @@ en:
     try_again: "Try again"
     looking: "Looking…"
     keeps_looking: "I keep looking too. The page opens by itself."
+  ask_first:
+    delete: "Delete “%{title}”?"
+    delete_battle: "Delete this battle?"
+    battles_stay: "Its open battles stay on Today."
+    camps_go: "All its camps and open battles go too."
+    wins_stay: "Your wins stay yours."
+    undo_after: "You can undo it right after."
+    no_undo: "You can not undo this."
+    keep: "Keep it"
+    answer_delete: "Delete"
+    answer_delete_goal: "Delete goal"
   title_limit:
     at_max: "%{count} of %{max} letters used"
   companion:
@@ -1305,7 +1316,6 @@ en:
         battle_menu: "Battle options"
         battle_rename: "Rename"
         delete_battle: "Delete battle"
-        delete_battle_body: "Remove “%{title}”? This cannot be undone."
         battle_move_up: "Move up"
         battle_move_down: "Move down"
         battle_moved: "Moved"
@@ -1356,7 +1366,6 @@ en:
         quick_win_toast: "Won “%{title}”"
         edit_goal_name: "Edit name"
         delete_destination: "Delete goal"
-        delete_destination_confirm: "Delete this goal and all its camps and battles. This can't be undone."
         camp_mode_label: "Camp type"
         camp_mode_battles: "Daily battles"
         camp_mode_pages: "Page tracker"

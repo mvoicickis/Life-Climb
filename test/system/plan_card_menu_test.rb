@@ -116,7 +116,32 @@ class PlanCardMenuTest < ApplicationSystemTestCase
     assert StrategyGoal.exists?(@plan_b.id)
   end
 
+  test "deleting a goal asks in our own window and Keep it changes nothing" do
+    sign_in_and_visit_mountain!
+    find(".lp-trail__summit-banner").click
+    assert_selector ".lp-trail__peak-item.is-danger", wait: 5
+
+    ask_to_delete_goal!
+    assert_selector ".lp-ask-first .lp-ask-number__question", text: @goal.title
+    assert_text "Your wins stay yours."
+    click_button "Keep it"
+    assert_no_selector ".lp-ask-first", wait: 5
+    assert StrategyGoal.exists?(@goal.id)
+
+    ask_to_delete_goal!
+    within(".lp-ask-first") { click_button "Delete goal" }
+    assert_no_selector ".lp-ask-first", wait: 5
+    assert_no_selector "[action='#{strategy_goal_path(@goal)}']", visible: :all, wait: 10
+    assert_not StrategyGoal.exists?(@goal.id)
+  end
+
   private
+
+  def ask_to_delete_goal!
+    page.execute_script("document.querySelector('.lp-trail__peak-item.is-danger').click()")
+    assert_selector ".lp-ask-first[open]", wait: 5
+    wait_until_still!(".lp-ask-first")
+  end
 
   def sign_in_and_visit_mountain!
     visit new_session_path
