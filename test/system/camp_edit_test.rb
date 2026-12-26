@@ -107,6 +107,8 @@ class CampEditTest < ApplicationSystemTestCase
     assert_selector ".lp-trail-sheet.is-open .lp-camp-hero__line", text: "14 days to go", wait: 10
     assert camp.aim_on.present?
 
+    # The camp slides up: a tap on a moving name can miss it.
+    wait_until_still!(".lp-trail-sheet.is-open")
     find(".lp-trail-sheet.is-open .lp-camp-hero__name").click
     assert_selector "dialog#trail-camp-edit[open]", wait: 5
     wait_until_still!("#trail-camp-edit")

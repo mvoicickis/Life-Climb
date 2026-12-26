@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Notifications
-  # Cron-driven evening nudge: subscribed users in local 19–21, once per local day, no battle wins.
+  # Evening nudge, started by ReminderClock: subscribed users from 19:15 to 21:59 local, once per local day, no battle wins.
   class EveningNudgeRun
     EVENING_HOURS = (19..21).freeze
     KIND = "evening"
