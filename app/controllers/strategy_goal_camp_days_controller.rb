@@ -5,7 +5,7 @@
 class StrategyGoalCampDaysController < ApplicationController
   before_action :set_camp
 
-  # The window was seen. It doesn't come again for this date, whatever else is wrong with an old camp.
+  # The climber closed the window. It doesn't come again for this date, whatever else is wrong with an old camp.
   def create
     @camp.update_columns(aim_asked_for: @camp.aim_on)
     head :no_content

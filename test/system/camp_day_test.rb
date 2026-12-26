@@ -57,6 +57,16 @@ class CampDayTest < ApplicationSystemTestCase
     assert @camp.reload.manually_completed?
   end
 
+  test "a new page before the climber answers: the window comes again" do
+    page.execute_script(<<~JS)
+      document.getElementById("camp-day-window").dataset.firstPage = "true"
+      window.Turbo.visit(window.location.href, { action: "replace" })
+    JS
+
+    assert_selector "#camp-day-window:not([data-first-page]) dialog[open]", text: "Did you finish this camp?", wait: 10
+    assert_nil @camp.reload.aim_asked_for
+  end
+
   test "closed: the question waits in the camp" do
     find("#camp-day-window .lp-camp-day__close").click
     assert_no_selector "#camp-day-window dialog[open]", wait: 5
