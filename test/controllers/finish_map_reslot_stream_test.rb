@@ -79,7 +79,8 @@ class FinishMapReslotStreamTest < ActionDispatch::IntegrationTest
                       "camp #{camp.id} y mismatch stream=#{stream_y} get=#{get_y}"
     end
 
-    refute_match(/id="trail-camp-#{@camp1.id}"/, stream_map_html)
+    flag = Nokogiri::HTML5.fragment(stream_map_html).at_css("#trail-camp-#{@camp1.id}.is-done")
+    assert flag&.at_css(".lp-camp-flag"), "the finished camp stays on the trail as a flag"
     assert_select "#trail-map-camps", count: 1
   end
 end

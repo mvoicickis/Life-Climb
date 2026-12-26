@@ -238,9 +238,13 @@ module MountainTrailHelper
     mountain_trail_all_projects(trail).reject(&:completed?)
   end
 
-  # Camps drawn on the photo: Strategy::Trail visible window (up to four along the path).
+  # Drawn on the photo, the lowest first: flags of finished camps, then tents of open camps.
   def mountain_trail_map_nodes(trail)
     Array(trail&.visible_nodes)
+  end
+
+  def mountain_trail_map_tents(trail)
+    mountain_trail_map_nodes(trail).reject { |node| node.state == :done }
   end
 
   # Uncleared plan camps after the current node (map sign label).
@@ -256,7 +260,7 @@ module MountainTrailHelper
 
   # One bright tent on the mountain: the camp of the "Next" card. All other camps stay small and quiet.
   def mountain_trail_bright_camp_id(plan, trail)
-    shown = mountain_trail_map_nodes(trail).map(&:id)
+    shown = mountain_trail_map_tents(trail).map(&:id)
     return if shown.empty?
 
     card = mountain_trail_dock_card(projects: mountain_trail_open_camps(plan))
@@ -267,7 +271,7 @@ module MountainTrailHelper
   # The number on the "Camps" sign: camps still to go, only when they don't all fit on the trail.
   def mountain_trail_camps_to_go(trail)
     open = mountain_trail_projects(trail).size
-    open if open > mountain_trail_map_nodes(trail).size
+    open if open > mountain_trail_map_tents(trail).size
   end
 
   # Finished plan camps (same count as mountain_trail_camps_done on all_projects).

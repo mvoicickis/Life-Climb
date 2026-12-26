@@ -125,7 +125,7 @@ class TrailCampCompletedCardTest < ActionDispatch::IntegrationTest
     assert_match "“Final camp” is finished", response.body
   end
 
-  test "after finish next camp is trail current and bottom map slot in camp order" do
+  test "after finish the flag keeps the lowest place and the next camp stands above it" do
     titles = %w[A B C D E]
     camps = titles.map.with_index do |title, index|
       @user.strategy_goals.create!(
@@ -152,7 +152,7 @@ class TrailCampCompletedCardTest < ActionDispatch::IntegrationTest
 
     assert_equal camps[1].id, next_camp.id
     assert_equal trail.current_node.id, next_camp.id
-    assert_equal trail.visible_nodes.first.id, next_camp.id
+    assert_equal [ camps[0].id, next_camp.id ], trail.visible_nodes.first(2).map(&:id)
     assert_match %(data-trail-camp-finish-next-camp-id-value="#{next_camp.id}"), response.body
   end
 

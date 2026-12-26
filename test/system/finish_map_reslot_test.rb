@@ -138,7 +138,9 @@ class FinishMapReslotTest < ApplicationSystemTestCase
     assert streams.any? { |s| s["action"] == "replace" && s["target"] == "trail-map-camps" },
            "expected turbo replace trail-map-camps in stream log, got: #{streams.inspect}"
 
-    assert_no_selector "#trail-map-camps #trail-camp-#{@camp1.id}"
+    assert_selector "#trail-map-camps #trail-camp-#{@camp1.id}.is-done .lp-camp-flag", count: 1, visible: :all
+    assert_no_selector "#trail-camp-#{@camp1.id} .lp-trail-camp__tent", visible: :all
+    assert_in_delta expected_trail_y_for(@camp1.id), camp_trail_y(@camp1.id), 0.0001
     assert_selector "#trail-map-camps #trail-camp-#{@camp2.id}"
     assert_selector "#trail-map-camps #trail-camp-#{@camp3.id}"
     assert_selector "#trail-map-camps #trail-camp-#{@camp4.id}"

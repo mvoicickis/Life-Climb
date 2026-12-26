@@ -12,7 +12,7 @@
   display: none;
 }
 
-.lp-trail.is-v4 .lp-trail-camp.is-map-tent:not(.is-current, .is-in-scene) .lp-trail-camp__peg-visual {
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent:not(.is-current, .is-in-scene, .is-done) .lp-trail-camp__peg-visual {
   scale: 0.72;
   opacity: 0.62;
 }
@@ -52,6 +52,28 @@
   font-weight: 800;
   line-height: 1;
   text-shadow: none;
+}
+
+/* A finished camp is a flag on the trail. Its foot stands where the tent stood. */
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent.is-done {
+  opacity: 1;
+}
+
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent.is-done .lp-camp-flag {
+  bottom: 0;
+  height: calc(36px * var(--lp-camp-scale, var(--lp-tent-scale, 1)));
+  margin-left: -1px;
+}
+
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent.is-done .lp-trail-camp__shadow {
+  width: 14px;
+  min-width: 0;
+  height: 5px;
+}
+
+/* At the top there is little room: the sign may not cover the flag below it. The card below says what is ready. */
+.lp-trail.is-v4 .lp-trail-camp.is-map-tent.is-done + .is-current:nth-child(4):not(.is-in-scene) .lp-trail-camp__status {
+  display: none;
 }
 
 /* One green thing on the screen. The plus is green only while there is no camp yet. */

@@ -1005,7 +1005,7 @@ class MountainTrailHelperTest < ActionView::TestCase
     assert_equal [ "delay_ms", "id", "slot_index" ], parsed.first.keys.sort
   end
 
-  test "map nodes follow Strategy::Trail visible window without finished camps" do
+  test "map nodes follow Strategy::Trail, the newest flag first" do
     user = users(:one)
     Onboarding::Run.call(
       user: user,
@@ -1037,8 +1037,8 @@ class MountainTrailHelperTest < ActionView::TestCase
     nodes = mountain_trail_map_nodes(trail)
     assert_operator nodes.size, :<=, 4
     assert_includes nodes.map(&:state), :current
-    refute_includes nodes.map(&:state), :done
-    refute_includes nodes.map(&:id), camps[0].id
+    assert_equal camps[0].id, nodes.first.id
+    assert_equal camps[1..3].map(&:id), mountain_trail_map_tents(trail).map(&:id)
   end
 
   test "map camps finished count matches completed plan camps" do
