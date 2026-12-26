@@ -3,7 +3,8 @@ import { throwConfetti } from "lib/confetti"
 import { haptic, sound } from "lib/lp_feedback"
 
 // The big finish: the camera comes closer, the ring gets full and fades, the flag goes up with
-// confetti, and the camera goes back. It starts only after the server saved it. A tap skips.
+// confetti, the camera goes back and the flag stays on the trail. It starts only after the server
+// saved it. A tap skips.
 const FLAG_AT = 700
 const FLAG_MS = 450
 const LOOK_MS = 2000
@@ -38,12 +39,13 @@ export function startFinish(root, campId, { words, sign }) {
   if (ring) move(ring, [ { opacity: 1 }, { opacity: 0 } ], { duration: 300, delay: 450 })
 
   const up = FLAG_AT + FLAG_MS
+  let flag = null
   later(up - DRUMS_MS, () => sound("camp_finish"))
   later(FLAG_AT, () => {
-    const flag = prop(flagPicture(tent.offsetHeight), camp)
+    flag = prop(bigFlag(root, tent.offsetHeight), camp)
     move(flag, [ { transform: "scale(0.1)" }, { transform: "none" } ], { duration: FLAG_MS, easing: POP })
     move(flag.querySelector("g"), [ { transform: "skewY(0deg)" }, { transform: "skewY(-7deg)" }, { transform: "skewY(5deg)" }, { transform: "skewY(0deg)" } ],
-      { duration: 1100, iterations: 4, easing: "ease-in-out" })
+      { duration: 1100, iterations: 3, easing: "ease-in-out" })
     later(FLAG_MS, () => {
       haptic(60)
       writeSign(camp, sign)
@@ -54,16 +56,25 @@ export function startFinish(root, campId, { words, sign }) {
 
   later(up + LOOK_MS, () => {
     scene.goBack({ stay: LEAVE_MS })
-    // The camp has its flag. Now the mountain gets ready for the next one.
+    // The tent goes and its flag comes down to the trail.
     later(CAMERA_MS, () => {
-      move(camp, [ { opacity: 1 }, { opacity: 0 } ], { duration: LEAVE_MS })
+      const stays = standFlag(root, camp)
+      const [ from, to ] = [ flag, stays ].map((one) => one.getBoundingClientRect())
+      stays.style.visibility = "hidden"
+      move(flag, [
+        { transform: "none" },
+        { transform: `translate(${to.left - from.left}px, ${to.bottom - from.bottom}px) scale(${to.height / from.height})` }
+      ], { duration: LEAVE_MS, easing: "ease-in-out" })
+      move(tent, [ { opacity: 1, scale: "1" }, { opacity: 0, scale: "0.6" } ], { duration: LEAVE_MS, easing: "ease-in" })
+      move(camp.querySelector(".lp-trail-camp__caption"), [ { opacity: 0 }, { opacity: 1 } ], { duration: LEAVE_MS })
       if (card) move(card, [ { transform: "none" }, { transform: "translateY(130%)" } ], { duration: LEAVE_MS, easing: "ease-in" })
     })
   })
 
-  // Until the new mountain is drawn nothing of the old camp may blink up.
+  // Also after a tap that skips: until the new mountain is drawn the camp already looks finished.
   scene.over.then(() => {
-    camp.style.visibility = "hidden"
+    standFlag(root, camp).style.visibility = ""
+    tent.remove()
     if (card) card.style.visibility = "hidden"
   })
 
@@ -90,20 +101,29 @@ function writeSign(camp, words) {
   line.textContent = words
 }
 
-// Green with a white tick, on top of the tent.
-function flagPicture(tentHeight) {
-  const flag = document.createElement("span")
-  flag.className = "lp-camp-flag"
-  flag.setAttribute("aria-hidden", "true")
+// The same picture as on the trail (_trail_camp_flag).
+function flagPicture(root) {
+  return root.querySelector("#trail-camp-flag").content.firstElementChild.cloneNode(true)
+}
+
+// On top of the tent.
+function bigFlag(root, tentHeight) {
+  const flag = flagPicture(root)
   flag.style.height = `${Math.round(tentHeight * 1.7)}px`
   flag.style.bottom = `${Math.round(tentHeight * 0.74)}px`
-  flag.innerHTML = `
-    <svg viewBox="0 0 60 100">
-      <g>
-        <path d="M5 4H58L51 20.5 58 37H5Z" fill="#57d35b"/>
-        <path d="M17 21l8 8 15-16" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-      <rect width="5" height="100" rx="2.5" fill="#f5e6c8"/>
-    </svg>`
+  return flag
+}
+
+// The camp looks as the server draws a finished one. Returns its flag.
+function standFlag(root, camp) {
+  const place = camp.querySelector(".lp-trail-camp__peg-visual")
+  const old = place.querySelector(".lp-camp-flag")
+  if (old) return old
+
+  camp.classList.remove("is-current", "is-locked", "is-in-scene")
+  camp.classList.add("is-done")
+  camp.querySelectorAll(".lp-trail-camp__ring, .lp-trail-camp__fire, .lp-trail-camp__status").forEach((part) => part.remove())
+  const flag = flagPicture(root)
+  place.append(flag)
   return flag
 }

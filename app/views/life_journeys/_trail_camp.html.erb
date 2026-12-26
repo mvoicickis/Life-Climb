@@ -13,6 +13,7 @@
 <% end %>
 <% current = state == :current %>
 <% done = state == :done %>
+<% flag = map_mode && done %>
 <% fogged = !map_mode && state == :locked %>
 <% status = mountain_trail_camp_status(project) %>
 <% layout = if trail_node && map_nodes.any?
@@ -39,12 +40,14 @@
         data-accent="<%= map_fill %>"
         data-update-url="<%= strategy_goal_path(project) %>"
         data-action="click->trail-canvas#campClick click->trail-camp-sheet#open"
-        aria-label="<%= project.title %>">
+        aria-label="<%= flag ? "#{project.title}, #{t("strategy.rpg.trail.camp_line.finished")}" : project.title %>">
   <span class="lp-trail-camp__shadow" aria-hidden="true"></span>
   <span class="lp-trail-camp__peg">
     <span class="lp-trail-camp__peg-visual">
-      <% if map_mode %>
-        <%= mountain_trail_camp_ring_svg(progress_ratio) unless done %>
+      <% if flag %>
+        <%= render "life_journeys/trail_camp_flag" %>
+      <% elsif map_mode %>
+        <%= mountain_trail_camp_ring_svg(progress_ratio) %>
         <span class="lp-trail-camp__tent"
               style="--lp-tent-image: url('<%= mountain_trail_tent_image_path(project) %>')"
               aria-hidden="true"><span class="lp-trail-camp__light"><%= image_tag "camp_tent_light.webp", alt: "", decoding: "async" %></span></span>
@@ -58,7 +61,7 @@
           <% end %>
         </span>
       <% end %>
-      <% if done %>
+      <% if done && !flag %>
         <span class="lp-trail-camp__cleared" aria-hidden="true">✓</span>
       <% end %>
     </span>

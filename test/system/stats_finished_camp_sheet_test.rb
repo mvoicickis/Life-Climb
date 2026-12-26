@@ -52,6 +52,6 @@ class StatsFinishedCampSheetTest < ApplicationSystemTestCase
     assert_selector ".lp-trail-sheet.is-open", wait: 5
     assert_selector "#trail-camp-finish-#{@project.id} [data-trail-camp-finish-target='settledCard']", wait: 5
     assert_selector "#trail-camp-finish-#{@project.id} button", text: I18n.t("strategy.rpg.trail.finish_camp_card.reopen_camp")
-    assert_no_selector "#trail-map-camps #trail-camp-#{@project.id}"
+    assert_selector "#trail-map-camps #trail-camp-#{@project.id}.is-done .lp-camp-flag", visible: :all
   end
 end

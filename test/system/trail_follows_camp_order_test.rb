@@ -74,7 +74,7 @@ class TrailFollowsCampOrderTest < ApplicationSystemTestCase
     JS
   end
 
-  test "two step arrange finish pulls next camp onto map at 360px" do
+  test "two step arrange finish leaves a flag below the next camps at 360px" do
     page.driver.browser.manage.window.resize_to(360, 700)
 
     visit new_session_path
@@ -92,14 +92,14 @@ class TrailFollowsCampOrderTest < ApplicationSystemTestCase
     within("#trail-camp-finish-#{@camp_a.id}") { click_button I18n.t("strategy.rpg.trail.finish_camp_card.finish") }
     assert_selector "#trail-map-toast .lp-toast__undo", wait: 15
 
-    assert_no_selector "#trail-map-camps #trail-camp-#{@camp_a.id}"
+    assert_selector "#trail-map-camps #trail-camp-#{@camp_a.id}.is-done .lp-camp-flag", visible: :all
     assert_selector "#trail-map-camps #trail-camp-#{@camp_b.id}"
     assert_selector "#trail-map-camps #trail-camp-#{@camp_c.id}"
     assert_selector "#trail-map-camps #trail-camp-#{@camp_d.id}"
-    assert_selector "#trail-map-camps #trail-camp-#{@camp_e.id}"
+    assert_no_selector "#trail-map-camps #trail-camp-#{@camp_e.id}"
 
-    assert_equal @camp_b.id.to_s, bottom_slot_camp_id
+    assert_equal @camp_a.id.to_s, bottom_slot_camp_id
     trail = Strategy::Trail.for(plan: @plan.reload)
-    assert_equal @camp_e.id, trail.visible_nodes.last.id
+    assert_equal @camp_d.id, trail.visible_nodes.last.id
   end
 end

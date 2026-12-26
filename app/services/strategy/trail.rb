@@ -5,9 +5,8 @@ module Strategy
   # Phase 1 trail nodes = Projects under a Plan.
   # Phase 2 can swap nodes to Programs without rewriting the views.
   class Trail
-    # Map window: up to four camps along trail order (array index, not position column).
+    # The mountain has four places, the lowest first: flags of finished camps, then tents of open camps.
     VISIBLE_MAX = 4
-    VISIBLE_BEHIND = 0
 
     Node = Struct.new(
       :id, :title, :state, :pct, :position, :record, :y,
@@ -41,7 +40,7 @@ module Strategy
       current = nodes.find { |n| n.state == :current } || nodes.reverse.find { |n| n.state == :done }
       nxt = next_node_after(nodes, current)
 
-      visible = visible_nodes_from(nodes, current, ensure_visible_id: @ensure_visible_id)
+      visible = visible_nodes_from(nodes, ensure_visible_id: @ensure_visible_id)
 
       Result.new(
         progress: @plan.progress_percent.to_i,
@@ -147,29 +146,24 @@ module Strategy
       self.class.tracker_linked?(project)
     end
 
-    def visible_nodes_from(nodes, current, ensure_visible_id: nil)
-      return [] if nodes.present? && nodes.all? { |node| node.state == :done }
+    # As soon as one camp is finished, the newest flag keeps a place. More flags come only when
+    # there are not enough open camps for the other three. The top of the mountain has its own screen.
+    def visible_nodes_from(nodes, ensure_visible_id: nil)
+      done, open = nodes.partition { |node| node.state == :done }
+      return [] if open.empty?
 
-      current_idx =
-        if current
-          nodes.index { |node| node.id == current.id } || 0
-        else
-          0
-        end
+      tents = tents_from(open, room: done.any? ? VISIBLE_MAX - 1 : VISIBLE_MAX, ensure_visible_id: ensure_visible_id)
+      done.sort_by { |node| [ finished_at(node.record), node.position ] }.last(VISIBLE_MAX - tents.size) + tents
+    end
 
-      forward = Array(nodes[current_idx..]).reject { |node| node.state == :done }
-      visible = forward.take(VISIBLE_MAX)
+    def tents_from(open, room:, ensure_visible_id:)
+      pinned = open.index { |node| node.id == ensure_visible_id } if ensure_visible_id.present?
+      from = pinned && pinned >= room ? pinned - room + 1 : 0
+      open[from, room]
+    end
 
-      if ensure_visible_id.present? && visible.none? { |node| node.id == ensure_visible_id }
-        pinned_idx = nodes.index { |node| node.id == ensure_visible_id }
-        if pinned_idx
-          from = [ pinned_idx - VISIBLE_MAX + 1, 0 ].max
-          pinned_slice = Array(nodes[from..pinned_idx]).reject { |node| node.state == :done }
-          visible = pinned_slice.take(VISIBLE_MAX)
-        end
-      end
-
-      visible
+    def finished_at(project)
+      (project.manually_completed_at || project.completed_at).to_f
     end
 
     def next_node_after(nodes, current)

@@ -265,6 +265,19 @@ export default class extends Controller {
       : line.dataset.summary
   }
 
+  // An older flag can come to the trail after the page was drawn. Then its camp is not in the page yet.
+  fetchOldCamp(camp) {
+    const { campId } = camp.dataset
+    if (!camp.classList.contains("is-done") || document.getElementById(`trail-sheet-camp-${campId}`)) return false
+
+    const url = new URL(window.location.href)
+    if (url.searchParams.get("open_camp") === campId) return false
+
+    url.searchParams.set("open_camp", campId)
+    window.Turbo.visit(url.toString(), { action: "replace" })
+    return true
+  }
+
   open(event) {
     if (event?.defaultPrevented) return
     if (this.element.dataset.trailSuppressOpen === "1") return
@@ -276,6 +289,7 @@ export default class extends Controller {
 
     const camp = event?.currentTarget
     if (!camp || !this.hasSheetTarget) return
+    if (this.fetchOldCamp(camp)) return
 
     this.onBeforeCampOpen(camp.dataset.campId)
 
