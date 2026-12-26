@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Notifications
-  # Cron-driven morning nudge: subscribed users in local 7–11am, once per local day.
+  # Morning nudge, started by ReminderClock: subscribed users from 7:15 to 11:59 local, once per local day.
   class MorningNudgeRun
     MORNING_HOURS = (7..11).freeze
     KIND = "morning"

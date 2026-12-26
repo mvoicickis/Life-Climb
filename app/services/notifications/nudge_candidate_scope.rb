@@ -4,6 +4,8 @@ module Notifications
   # Push subscribers in a local-time window who have not been nudged yet today (local date).
   module NudgeCandidateScope
     KINDS = %i[morning evening].freeze
+    # The first reminder goes out a quarter past the first hour: 7:15 and 19:15, never at 7:00 sharp.
+    START_MINUTE = 15
 
     PLUCK_COLUMNS = {
       morning: [
@@ -58,6 +60,7 @@ module Notifications
 
         local = Time.current.in_time_zone(time_zone)
         next unless hours.cover?(local.hour)
+        next if local.hour == hours.first && local.min < START_MINUTE
 
         local_date = local.to_date
         next if sent_on == local_date
