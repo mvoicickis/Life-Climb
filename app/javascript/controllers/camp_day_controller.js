@@ -7,11 +7,14 @@ const TURN = "camp_day"
 const SETTLE_MS = 600
 const CLOSE_MS = 220
 const MOVED_MS = 1900
-// A page that comes back from memory must not ask again.
+// A page that comes back from memory must not ask again after the climber closed the window.
 const asked = new Set()
 
 // "Your day is here!": the day the climber picked for a camp has come.
-// As a window it comes up once, on any tab. Closed, the same question waits as a card in the camp.
+// As a window it comes up on any tab until the climber closes it or answers.
+// Showing it is not enough: a tap on the notification opens Today twice, and the second page
+// takes the window away before anyone can read it.
+// Closed, the same question waits as a card in the camp.
 export default class extends Controller {
   static targets = [ "window", "stage", "bubble", "question", "button", "error", "moreTime" ]
   static values = {
@@ -50,11 +53,9 @@ export default class extends Controller {
     // Never in the way of someone who is already doing something. It comes on the next page.
     if (!this.element.isConnected || this.busy()) return release(TURN)
 
-    asked.add(this.keyValue)
     this.windowTarget.showModal()
     this.questionTarget.focus({ preventScroll: true })
     sound("page_open")
-    this.send(this.urlValue, "POST").catch(() => {})
   }
 
   busy() {
@@ -63,8 +64,19 @@ export default class extends Controller {
     return typing || Boolean(document.querySelector("dialog[open]"))
   }
 
+  // The climber closed it: this date is not asked about again.
   close() {
     if (!this.hasWindowTarget || !this.windowTarget.open || this._saving) return
+
+    if (!this._moved) {
+      asked.add(this.keyValue)
+      this.send(this.urlValue, "POST").catch(() => {})
+    }
+    this.hide()
+  }
+
+  hide() {
+    if (!this.windowTarget.open) return
 
     window.clearTimeout(this._closeTimer)
     this.windowTarget.classList.add("is-closing")
@@ -130,11 +142,12 @@ export default class extends Controller {
 
   movedTo(day) {
     if (this.hasWindowTarget) {
+      this._moved = true
       this.bubbleTarget.textContent = this.movedBubbleValue
       this.questionTarget.textContent = this.movedValue.replace("%{day}", () => dayName(day))
       this.stageTarget.classList.add("is-moved")
       window.clearTimeout(this._closeTimer)
-      this._closeTimer = window.setTimeout(() => this.close(), MOVED_MS)
+      this._closeTimer = window.setTimeout(() => this.hide(), MOVED_MS)
     }
     this.refreshCamp(day)
   }
@@ -158,7 +171,8 @@ export default class extends Controller {
       method,
       body,
       headers: { "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content || "" },
-      credentials: "same-origin"
+      credentials: "same-origin",
+      keepalive: true
     })
     if (response.status !== 204) throw new Error("camp day not saved")
   }
