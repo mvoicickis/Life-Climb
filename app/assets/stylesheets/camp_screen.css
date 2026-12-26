@@ -111,12 +111,6 @@
   pointer-events: auto;
 }
 
-.lp-trail.is-v4:not(.is-first-camp-reveal) .is-camp-screen .lp-trail-sheet__finish-undo-bar {
-  margin: calc(var(--lp-camp-top) + 3.25rem) 0.875rem 0;
-  border: 0;
-  border-radius: 1.25rem;
-}
-
 .lp-trail.is-v4:not(.is-first-camp-reveal) .is-camp-screen .lp-trail-sheet__body {
   display: block;
   padding: 0;

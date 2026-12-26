@@ -1,55 +1,28 @@
 import { Controller } from "@hotwired/stimulus"
 import { clearWinSaveNotice, lockWinSubmit, turboSubmitOk } from "lib/battle_win_feedback"
-import { requestReview } from "lib/lp_feedback"
 
 const RESTORE_EVENT = "lp-trail-finish-card:restore"
 
-// Stage overlay: finish camp prompt and completed-card undo window.
+// Stage overlay: finish camp prompt and the card of a finished camp.
 export default class extends Controller {
   static targets = [
-    "promptCard", "undoCard", "settledCard", "finishForm", "finishButton",
-    "undoForm", "undoButton", "reopenForm", "reopenButton", "saveNotice", "autoProgress"
+    "promptCard", "settledCard", "finishForm", "finishButton", "reopenForm", "reopenButton", "saveNotice"
   ]
 
   static values = {
     qualified: { type: Boolean, default: false },
-    finishedUndo: { type: Boolean, default: false },
     finishedSettled: { type: Boolean, default: false },
     projectId: String,
     nextCampId: String,
-    autoClose: { type: Boolean, default: false },
-    winNotSaved: { type: String, default: "" },
-    undoLabel: { type: String, default: "" },
-    reopenLabel: { type: String, default: "" }
+    winNotSaved: { type: String, default: "" }
   }
 
   connect() {
     this._dismissed = false
-    this._undoTimer = null
     this._boundRestore = this.onRestore.bind(this)
     document.addEventListener(RESTORE_EVENT, this._boundRestore)
 
-    if (this.finishedUndoValue) {
-      this.campSheetController()?.showCampOverlays(this.projectIdValue)
-      this.campSheetController()?.syncFinishCardPanelOpen(this.projectIdValue)
-      this.scheduleSettle()
-      if (this.nextCampIdValue) {
-        requestAnimationFrame(() => {
-          if (this.hasAutoProgressTarget) this.autoProgressTarget.classList.add("is-running")
-        })
-        this.campSheetController()?.startFinishCampAutoNext({
-          finishedCampId: this.projectIdValue,
-          nextCampId: this.nextCampIdValue
-        })
-      } else if (this.autoCloseValue) {
-        requestAnimationFrame(() => {
-          if (this.hasAutoProgressTarget) this.autoProgressTarget.classList.add("is-running")
-        })
-        this.campSheetController()?.startFinishCampAutoClose({
-          finishedCampId: this.projectIdValue
-        })
-      }
-    } else if (this.finishedSettledValue) {
+    if (this.finishedSettledValue) {
       this.campSheetController()?.showCampOverlays(this.projectIdValue)
       if (this.sheetOpenForThisCamp()) {
         this.campSheetController()?.syncFinishCardPanelOpen(this.projectIdValue)
@@ -64,10 +37,6 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener(RESTORE_EVENT, this._boundRestore)
-    if (this._undoTimer) {
-      window.clearTimeout(this._undoTimer)
-      this._undoTimer = null
-    }
   }
 
   onRestore(event) {
@@ -83,20 +52,12 @@ export default class extends Controller {
     }
   }
 
-  undoClick(event) {
-    if (this.element.dataset.finishInFlight === "1" || this.element.dataset.undoInFlight === "1") {
-      event.preventDefault()
-      event.stopPropagation()
-    }
-  }
-
   openNextCampNow(event) {
     event?.preventDefault()
     event?.stopPropagation()
     if (!this.nextCampIdValue) return
-    if (this.finishedSettledValue) return this.campSheetController()?.openCampById(this.nextCampIdValue)
 
-    this.campSheetController()?.openNextCampAfterFinish(this.nextCampIdValue, this.projectIdValue)
+    this.campSheetController()?.openCampById(this.nextCampIdValue)
   }
 
   reopenClick(event) {
@@ -130,58 +91,6 @@ export default class extends Controller {
       const message = this.winNotSavedValue
       if (message) this.showSaveNotice(message)
     }
-  }
-
-  beginUndo(event) {
-    if (this.element.dataset.finishInFlight === "1") {
-      event.preventDefault()
-      return
-    }
-    if (this.element.dataset.undoInFlight === "1") {
-      event.preventDefault()
-      return
-    }
-
-    this.clearSaveNotice()
-    this.element.dataset.undoInFlight = "1"
-    if (this._undoTimer) {
-      window.clearTimeout(this._undoTimer)
-      this._undoTimer = null
-    }
-    const sheet = this.campSheetController()
-    sheet?.cancelPendingAutoOpen()
-    sheet?.hideFinishUndoBar({ force: false })
-    if (this.hasUndoButtonTarget) this.undoButtonTarget.disabled = true
-    lockWinSubmit(this.element, true)
-  }
-
-  undoEnded(event) {
-    const form = event.target
-    if (!form?.classList?.contains("lp-trail-camp-finish__undo-form")) return
-
-    lockWinSubmit(this.element, false)
-    delete this.element.dataset.undoInFlight
-    if (this.hasUndoButtonTarget) this.undoButtonTarget.disabled = false
-
-    if (!turboSubmitOk(event)) {
-      const message = this.winNotSavedValue
-      if (message) this.showSaveNotice(message)
-      this.scheduleSettle()
-    }
-  }
-
-  scheduleSettle() {
-    if (!this.hasUndoButtonTarget) return
-    if (this._undoTimer) window.clearTimeout(this._undoTimer)
-    this._undoTimer = window.setTimeout(() => this.settleFinished(), 5000)
-  }
-
-  settleFinished() {
-    this._undoTimer = null
-    if (!this.hasUndoButtonTarget) return
-    const reopen = this.reopenLabelValue
-    if (reopen) this.undoButtonTarget.textContent = reopen
-    requestReview()
   }
 
   addAnotherBattle(event) {
@@ -239,14 +148,6 @@ export default class extends Controller {
     if (!this.hasFinishFormTarget) return
     this.clearSaveNotice()
     this.finishFormTarget.requestSubmit()
-  }
-
-  retryUndo(event) {
-    event.preventDefault()
-    if (!this.hasSaveNoticeTarget || this.saveNoticeTarget.hidden) return
-    if (!this.hasUndoFormTarget) return
-    this.clearSaveNotice()
-    this.undoFormTarget.requestSubmit()
   }
 
   beginReopen(event) {
