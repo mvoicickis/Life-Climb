@@ -175,7 +175,7 @@ class TrailCampCompletedCardTest < ActionDispatch::IntegrationTest
     refute_match I18n.t("strategy.rpg.trail.finish_camp_card.next_camp", name: camps[0].title), response.body
   end
 
-  test "bar undo stream reopens finished camp battles and clears undo bar" do
+  test "undo reopens the finished camp and its battles" do
     camp_a = @user.strategy_goals.create!(
       life_area: @area, life_journey: @journey, parent: @plan, horizon: "project", title: "Camp Alpha", position: 0, stage: 0
     )
@@ -191,7 +191,8 @@ class TrailCampCompletedCardTest < ActionDispatch::IntegrationTest
 
     assert_match %(action="replace" target="trail-battles-#{camp_a.id}"), response.body
     assert_match %(action="replace" target="trail-camp-finish-#{camp_a.id}"), response.body
-    assert_match %(action="replace" target="trail-sheet-finish-undo-bar"), response.body
+    assert_match %(action="update" target="trail-map-toast"), response.body
+    refute_includes response.body, "finish-undo-bar"
     assert_match I18n.t("strategy.rpg.trail.finish_camp_card.title"), response.body
     refute camp_a.reload.manually_completed?
     refute_includes response.body, I18n.t("strategy.rpg.trail.finish_camp_card.next_camp", name: camp_b.title)

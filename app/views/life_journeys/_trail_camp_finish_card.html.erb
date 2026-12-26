@@ -16,17 +16,11 @@
      data-controller="trail-camp-finish"
      data-camp-overlay-panel="<%= project.id %>"
      data-trail-camp-finish-qualified-value="<%= visible %>"
-     data-trail-camp-finish-finished-undo-value="<%= state == :finished_undo %>"
      data-trail-camp-finish-finished-settled-value="<%= state == :finished_settled %>"
      data-trail-camp-finish-project-id-value="<%= project.id %>"
      data-trail-camp-finish-win-not-saved-value="<%= t('dash.battlefield.win_not_saved') %>"
-     data-trail-camp-finish-undo-label-value="<%= t('strategy.rpg.trail.undo') %>"
-     data-trail-camp-finish-reopen-label-value="<%= t('strategy.rpg.trail.finish_camp_card.reopen_camp') %>"
-     <% if state.in?(%i[finished_undo finished_settled]) && next_camp.present? %>
+     <% if state == :finished_settled && next_camp.present? %>
      data-trail-camp-finish-next-camp-id-value="<%= next_camp.id %>"
-     <% end %>
-     <% if state == :finished_undo && next_camp.blank? %>
-     data-trail-camp-finish-auto-close-value="true"
      <% end %>
      <%= "hidden" if hidden %>
      aria-hidden="<%= hidden ? "true" : "false" %>">
@@ -78,37 +72,6 @@
       <p class="lp-trail-camp-finish__save-notice"
          data-trail-camp-finish-target="saveNotice"
          data-action="click->trail-camp-finish#retryFinish"
-         role="status"
-         hidden></p>
-    </div>
-  <% elsif state == :finished_undo %>
-    <div class="lp-trail-camp-finish__card lp-trail-camp-idle lp-trail-camp-finish__undo-wrap"
-         data-trail-camp-finish-target="undoCard">
-      <%= render "life_journeys/trail_camp_finish_completed", project: project, next_camp: next_camp %>
-      <%= button_to t("strategy.rpg.trail.undo"),
-            strategy_goal_manual_completion_path(project),
-            method: :delete,
-            class: "lp-trail-camp-finish__undo",
-            form: {
-              class: "lp-trail-camp-finish__undo-form",
-              data: {
-                turbo: true,
-                trail_camp_finish_target: "undoForm",
-                action: "turbo:submit-start->trail-camp-finish#beginUndo turbo:submit-end->trail-camp-finish#undoEnded"
-              }
-            },
-            data: {
-              trail_camp_finish_target: "undoButton",
-              action: "click->trail-camp-finish#undoClick"
-            } %>
-      <div class="lp-trail-camp-finish__progress"
-           data-trail-camp-finish-target="autoProgress"
-           aria-hidden="true">
-        <span class="lp-trail-camp-finish__progress-fill"></span>
-      </div>
-      <p class="lp-trail-camp-finish__save-notice"
-         data-trail-camp-finish-target="saveNotice"
-         data-action="click->trail-camp-finish#retryUndo"
          role="status"
          hidden></p>
     </div>
