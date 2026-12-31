@@ -13,7 +13,7 @@ module Admin
 
       impersonator_id = current_user.id
       terminate_session
-      start_new_session_for(target)
+      start_new_session_for(target, browser_session: true)
       # terminate_session / start_new_session_for reset the Rails session — set after.
       session[:admin_impersonator_id] = impersonator_id
       redirect_to dashboard_path, notice: t("admin.impersonation.started", name: target.display_name)

@@ -3,7 +3,6 @@
 module Authentication
   extend ActiveSupport::Concern
 
-  SESSION_TTL = 30.days
   PENDING_2FA_TTL = 10.minutes
 
   included do
@@ -35,14 +34,13 @@ module Authentication
 
       record = Session.find_by(id: cookies.signed[:session_id])
       return unless record
-      return expire_and_clear_session!(record) if session_expired?(record)
+      return expire_and_clear_session!(record) if record.expired?
 
-      record.touch if record.updated_at < 1.hour.ago && !impersonating?
+      if record.updated_at < 1.hour.ago && !impersonating?
+        record.touch
+        write_session_cookie(record) if record.renew_cookie?
+      end
       record
-    end
-
-    def session_expired?(record)
-      record.created_at < SESSION_TTL.ago || record.updated_at < SESSION_TTL.ago
     end
 
     def expire_and_clear_session!(record)
@@ -111,7 +109,7 @@ module Authentication
       user.update_columns(admin: true)
     end
 
-    def start_new_session_for(user)
+    def start_new_session_for(user, browser_session: false)
       # Session fixation: rotate Rails session id on login; preserve safe return path
       # and any pending Climb together invite token through signup / Google.
       return_to = session[:return_to_after_authenticating]
@@ -124,14 +122,19 @@ module Authentication
 
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |sess|
         Current.session = sess
-        cookies.signed[:session_id] = {
-          value: sess.id,
-          httponly: true,
-          same_site: :lax,
-          secure: Rails.env.production?,
-          expires: SESSION_TTL.from_now
-        }
+        write_session_cookie(sess, browser_session: browser_session)
       end
+    end
+
+    def write_session_cookie(sess, browser_session: false)
+      options = {
+        value: sess.id,
+        httponly: true,
+        same_site: :lax,
+        secure: Rails.env.production?
+      }
+      options[:expires] = sess.cookie_ttl.from_now unless browser_session
+      cookies.signed[:session_id] = options
     end
 
     def stash_climb_invite_token!(token)
