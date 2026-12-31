@@ -9,6 +9,10 @@ Rails.application.routes.draw do
   resource :two_factor_session, only: %i[ new create destroy ]
 
   root "pages#home"
+  get "start", to: "starts#show", as: :start
+  get "start/animal", to: "starts#animal", as: :start_animal
+  post "start/animal", to: "starts#pick_animal"
+  get "start/goal", to: "starts#goal", as: :start_goal
   get "blog", to: "blog#index", as: :blog
   get "blog/:slug", to: "blog#show", as: :blog_post
   resources :beta_signups, only: :create

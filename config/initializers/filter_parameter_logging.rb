@@ -7,5 +7,5 @@ Rails.application.config.filter_parameters += [
   :passw, :password, :password_confirmation, :password_digest,
   :email, :email_address, :secret, :token, :_key, :crypt, :salt,
   :certificate, :otp, :ssn, :cvv, :cvc, :session_id, :authorization,
-  :code, :p256dh, /\Aauth\z/i
+  :code, :p256dh, /\Aauth\z/i, /\Akey\z/i
 ]

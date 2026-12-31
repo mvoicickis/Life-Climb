@@ -1,0 +1,32 @@
+<% content_for :title, t("start.animal_title") %>
+
+<section class="lp-start-animal">
+  <%= image_tag "mountain_trail_day_v2.webp", class: "lp-start-animal__mountain", alt: "", decoding: "async" %>
+  <div class="lp-start-animal__fade" aria-hidden="true"></div>
+
+  <div class="lp-start-animal__body">
+    <h1><%= t("start.animal_title") %></h1>
+
+    <% if flash[:alert].present? || @rate_limited %>
+      <p class="lp-start-animal__alert" role="alert"><%= flash[:alert].presence || t("start.rate_limited") %></p>
+    <% end %>
+
+    <%= form_with url: start_animal_path, method: :post, class: "lp-start-animal__form", data: { controller: "browser-timezone start-animal" } do %>
+      <%= hidden_field_tag :time_zone, "", data: { browser_timezone_target: "field" } %>
+      <div class="lp-start-animal__honeypot" aria-hidden="true">
+        <%= text_field_tag :company, "", tabindex: "-1", autocomplete: "off" %>
+      </div>
+
+      <div class="lp-start-animal__grid">
+        <% User::AVATAR_KEYS.each do |key| %>
+          <button type="submit" name="avatar_key" value="<%= key %>" class="lp-start-animal__card" data-action="click->start-animal#pick">
+            <%= image_tag "avatars/#{key}.webp", class: "lp-start-animal__photo", alt: "", decoding: "async" %>
+            <span><%= t("climb_together.avatar.animals.#{key}") %></span>
+          </button>
+        <% end %>
+      </div>
+    <% end %>
+
+    <p class="lp-start-animal__lead"><%= t("start.animal_lead") %></p>
+  </div>
+</section>
