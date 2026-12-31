@@ -41,6 +41,24 @@ class TodayV2LookTest < ActionDispatch::IntegrationTest
     assert_select "#today-dash-root[data-controller*='today-battle-deep-link']", count: 1
   end
 
+  test "today asks the phone for its time zone when none is saved" do
+    @user.notification_preference&.destroy
+
+    get dashboard_path
+    assert_response :success
+
+    root = css_select("#today-dash-root").first
+    names = root["data-controller"].split
+    assert_includes names, "browser-time-zone-capture"
+    assert_equal notification_time_zone_path, root["data-browser-time-zone-capture-url-value"]
+    assert_equal "true", root["data-browser-time-zone-capture-needed-value"]
+
+    names.each do |name|
+      file = Rails.root.join("app/javascript/controllers", "#{name.tr("-", "_")}_controller.js")
+      assert file.exist?, "#{name} has no file, so it never runs"
+    end
+  end
+
   test "battle rows have no camp label and use 3d tick markup" do
     get dashboard_path
     assert_response :success
