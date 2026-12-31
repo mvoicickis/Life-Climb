@@ -40,7 +40,10 @@ class LegalControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match(/What we collect/, response.body)
     assert_match(/keeping you logged in and showing the app offline/, response.body)
-    assert_match(/Last updated: 11 October 2026/, response.body)
+    assert_match(/Last updated: 31 December 2026/, response.body)
+    assert_match(/one year without opening the app/, response.body)
+    assert_no_match(/Sessions expire after 30 days/, response.body)
+    assert_no_match(/Login sessions expire after 30 days/, response.body)
     assert_match(/General Data Protection Regulation/, response.body)
     assert_no_match(/TODO \(Mareks\)/, response.body)
   end
