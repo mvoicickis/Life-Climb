@@ -78,6 +78,14 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "a space around the key does not close the door" do
+    ENV["NEW_START_KEY"] = "test-start-door\n"
+
+    get start_path, params: { key: " test-start-door " }
+
+    assert_redirected_to start_path
+  end
+
   test "blank ENV lets no key through" do
     ENV["NEW_START_KEY"] = ""
 

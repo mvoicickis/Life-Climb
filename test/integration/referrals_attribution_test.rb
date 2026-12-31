@@ -56,12 +56,16 @@ class ReferralsAttributionTest < ActionDispatch::IntegrationTest
     get root_path, params: { r: @referrer.referral_code }
     get root_path, params: { r: other.referral_code }
 
-    post beta_signups_path,
-         params: { beta_signup: { email: "first-wins@example.com", source_path: "/" } },
-         as: :turbo_stream
+    post registration_url, params: {
+      user: {
+        name: "First Wins",
+        email_address: "first-wins@example.com",
+        password: "password12345"
+      }
+    }
 
-    signup = BetaSignup.find_by!(email: "first-wins@example.com")
-    assert_equal @referrer.id, signup.referred_by_id
+    user = User.find_by!(email_address: "first-wins@example.com")
+    assert_equal @referrer.id, user.referred_by_id
   end
 
   test "google new user gets referrer from cookie" do
@@ -87,17 +91,6 @@ class ReferralsAttributionTest < ActionDispatch::IntegrationTest
     get "/auth/google_oauth2/callback"
 
     assert_nil @existing.reload.referred_by_id
-  end
-
-  test "beta signup with cookie stores referred_by_id" do
-    get root_path, params: { r: @referrer.referral_code }
-
-    post beta_signups_path,
-         params: { beta_signup: { email: "beta-ref@example.com", source_path: "/" } },
-         as: :turbo_stream
-
-    signup = BetaSignup.find_by!(email: "beta-ref@example.com")
-    assert_equal @referrer.id, signup.referred_by_id
   end
 
   test "waitlist referrer copies to account on signup without cookie" do

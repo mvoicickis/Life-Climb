@@ -31748,7 +31748,7 @@ html[data-lp-nav="back"] ::view-transition-new(lp-surface) {
   color: var(--lp-muted-dark);
 }
 
-/* Beta card — visibility driven by html.is-android (set in <head>, no CTA flash). */
+/* Get the app card (Google Play on Android) — visibility driven by html.is-android (set in <head>, no CTA flash). */
 .lp-beta-card {
   max-width: 46rem;
   margin: 0 auto;
@@ -31856,77 +31856,13 @@ html.is-android .lp-landing-hero__body {
   box-sizing: border-box;
 }
 
-.lp-beta-card__chip {
-  display: inline-flex;
-  align-items: center;
-  margin: 0 0 var(--lp-space-2);
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--lp-radius-pill);
-  background: var(--lp-green-soft);
-  color: var(--lp-ink);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-
 .lp-beta-card__title {
   margin: 0;
+  text-align: center;
   font-size: 1.3rem;
   font-weight: 800;
   line-height: 1.2;
   color: var(--lp-ink);
-}
-
-.lp-beta-card__lead {
-  margin: var(--lp-space-2) 0 var(--lp-space-3);
-  color: var(--lp-muted);
-  font-size: var(--lp-type-ui-md);
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.lp-beta-card__form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lp-space-3);
-  min-width: 0;
-}
-
-.lp-beta-card__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lp-space-1);
-  min-width: 0;
-}
-
-.lp-beta-card__label {
-  font-size: var(--lp-type-ui-sm);
-  font-weight: 700;
-  color: var(--lp-ink);
-}
-
-.lp-beta-card__input {
-  width: 100%;
-  height: 48px;
-  min-height: 48px;
-  padding: 0 0.85rem;
-  border: 1.5px solid var(--lp-border);
-  border-radius: var(--lp-radius-field);
-  background: var(--lp-surface);
-  color: var(--lp-ink);
-  font-size: 1rem;
-  box-sizing: border-box;
-}
-
-.lp-beta-card__input.is-invalid {
-  border-color: var(--lp-danger, var(--lp-muted));
-}
-
-.lp-beta-card__error {
-  margin: 0;
-  font-size: var(--lp-type-ui-sm);
-  font-weight: 700;
-  color: var(--lp-danger, var(--lp-muted));
 }
 
 .lp-beta-card__cta {
@@ -31955,14 +31891,6 @@ html.is-android .lp-landing-hero__body {
   margin-top: 0;
 }
 
-.lp-beta-card__fine {
-  margin: var(--lp-space-2) 0 0;
-  text-align: center;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--lp-muted-dark);
-}
-
 .lp-beta-browser-link {
   display: none;
   margin-top: 0.75rem;
@@ -31973,55 +31901,6 @@ html.is-android .lp-landing-hero__body {
   text-decoration: underline;
   text-underline-offset: 0.18em;
   text-shadow: 0 1px 2px color-mix(in srgb, var(--lp-paper) 20%, transparent);
-}
-
-.lp-beta-card__success-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--lp-space-2);
-}
-
-.lp-beta-card__check {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--lp-radius-pill);
-  background: var(--lp-green);
-  color: var(--lp-ink);
-  font-size: 1.35rem;
-  font-weight: 900;
-  line-height: 1;
-}
-
-.lp-beta-card__success-title {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--lp-ink);
-}
-
-.lp-beta-card__success {
-  margin: 0;
-  font-size: var(--lp-type-ui-md);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--lp-muted);
-  text-align: center;
-}
-
-.lp-beta-card__honeypot {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .lp-beta-card-flash {
