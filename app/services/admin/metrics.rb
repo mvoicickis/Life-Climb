@@ -40,7 +40,7 @@ module Admin
     private
 
     def metrics_users
-      User.excluding_privileged
+      User.counted
     end
 
     def metrics_user_ids

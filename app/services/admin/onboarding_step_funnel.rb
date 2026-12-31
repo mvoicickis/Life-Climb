@@ -55,7 +55,7 @@ module Admin
     private
 
     def user_scoped_counts
-      user_ids = User.excluding_privileged.select(:id)
+      user_ids = User.counted.select(:id)
       completed_raw = completed_events_by_user_step(user_ids)
       {
         viewed: counts_for("#{@event_prefix}_step_viewed", user_ids),
@@ -100,7 +100,7 @@ module Admin
     end
 
     def skipped_counts(completed_raw)
-      user_ids = User.excluding_privileged.select(:id)
+      user_ids = User.counted.select(:id)
       counts = Hash.new { |hash, key| hash[key] = Set.new }
       UserEvent.where(user_id: user_ids, name: "#{@event_prefix}_step_completed")
                .pluck(:user_id, :properties)

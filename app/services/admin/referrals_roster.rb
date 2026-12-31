@@ -27,7 +27,7 @@ module Admin
     def call
       referred_users = User.where.not(referred_by_id: nil).to_a
       beta_signups = BetaSignup.where.not(referred_by_id: nil).to_a
-      referred_emails = referred_users.map { |u| u.email_address.downcase }.to_set
+      referred_emails = referred_users.filter_map { |u| u.email_address.presence&.downcase }.to_set
 
       users_by_referrer = referred_users.group_by(&:referred_by_id)
       beta_by_referrer = beta_signups.group_by(&:referred_by_id)

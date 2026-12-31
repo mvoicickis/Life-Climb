@@ -97,6 +97,6 @@ class Admin::UserFunnelTest < ActiveSupport::TestCase
     ids = result[:rows].map { |row| row.user.id }
 
     assert_not_includes ids, users(:admin).id
-    assert_equal User.excluding_privileged.count, result[:rows].size
+    assert_equal User.counted.count, result[:rows].size
   end
 end

@@ -99,13 +99,13 @@ module Admin
     end
 
     def device_dashboard_stats(berlin_today:)
-      tester_ids = User.excluding_privileged.pluck(:id)
+      tester_ids = User.counted.pluck(:id)
       profiles = device_profiles_for(tester_ids)
       climber_ids = tester_climber_ids_for_day(berlin_today)
       android_today = climber_ids.count do |user_id|
         profiles.dig(user_id, :primary) == DeviceFromUserAgent::DEVICE_ANDROID
       end
-      play_count = User.excluding_privileged.where.not(play_app_seen_at: nil).count
+      play_count = User.counted.where.not(play_app_seen_at: nil).count
 
       {
         android_climbed_today: android_today,
@@ -168,7 +168,7 @@ module Admin
     end
 
     def build_rows
-      users = User.excluding_privileged.order(:id).to_a
+      users = User.counted.order(:id).to_a
       return [] if users.empty?
 
       user_ids = users.map(&:id)

@@ -34,6 +34,18 @@ module Admin
       assert_includes response.body, url
     end
 
+    test "referrals page works when a referred user is a guest" do
+      sign_in_as @admin
+      referrer = users(:two)
+      guest = User.create_guest!(referred_by_id: referrer.id)
+
+      get admin_referrals_path
+
+      assert_response :success
+      assert_includes response.body, referrer.email_address
+      assert_includes response.body, guest.display_name
+    end
+
     test "admin sees referrer card with account and beta rows" do
       sign_in_as @admin
       referrer = users(:two)

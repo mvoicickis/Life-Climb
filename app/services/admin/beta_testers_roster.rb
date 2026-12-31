@@ -24,7 +24,7 @@ module Admin
 
     def call
       tester_emails = BetaTester.pluck(:email).to_set
-      users = User.excluding_privileged.to_a
+      users = User.counted.to_a
       user_ids = users.map(&:id)
       device_profiles = Testers.device_profiles_for(user_ids)
       last_wins = last_wins_by_user(user_ids)

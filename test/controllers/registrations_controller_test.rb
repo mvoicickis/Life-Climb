@@ -102,6 +102,20 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "signup with a blank email still shows the error" do
+    assert_no_difference("User.count") do
+      post registration_url, params: {
+        user: {
+          email_address: "",
+          password: "password12345"
+        }
+      }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "li", text: "Email address can't be blank"
+  end
+
   test "registration without a name works and lands on pick animal" do
     assert_difference("User.count", 1) do
       post registration_url, params: {
