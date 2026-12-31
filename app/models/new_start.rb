@@ -15,8 +15,8 @@ class NewStart
   end
 
   def self.key_matches?(provided)
-    expected = ENV["NEW_START_KEY"].to_s
-    given = provided.to_s
+    expected = ENV["NEW_START_KEY"].to_s.strip
+    given = provided.to_s.strip
     return false if expected.blank? || given.blank?
 
     ActiveSupport::SecurityUtils.secure_compare(

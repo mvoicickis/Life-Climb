@@ -36,13 +36,6 @@ module Referrals
     user.update!(referred_by_id: referrer.id)
   end
 
-  def attach_to_beta_signup!(signup:, cookies:)
-    referrer = referrer_for(cookies)
-    return if referrer.nil?
-
-    signup.referred_by_id = referrer.id
-  end
-
   def cookie_options
     {
       httponly: true,

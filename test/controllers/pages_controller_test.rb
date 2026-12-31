@@ -24,9 +24,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.lp-legal-footer-links__link[href=?]", terms_path
     assert_select "a.lp-legal-footer-links__link[href=?]", delete_account_path
     assert_select "a.lp-legal-footer-links__link[href=?]", impressum_path
-    assert_select ".lp-landing-hero__copy #beta-signup-card", count: 1
+    assert_select ".lp-landing-hero__copy #get-app-card", count: 1
     assert_select ".lp-landing-hero__copy .lp-beta-card--hero", count: 1
-    assert_select "[data-beta-card-target='androidPanel']", count: 1
+    assert_select "[data-beta-card-target='androidPanel'] a[href=?]", PagesController::GOOGLE_PLAY_URL, text: "Get it on Google Play"
+    assert_select "input[type=email]", count: 0
+    assert_no_match(/Join the beta/, response.body)
     assert_select "a.lp-beta-browser-link[href=?]", new_registration_path
     assert_match(/Free to start/, response.body)
     assert_match(/is-android/, response.body)
@@ -62,7 +64,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   test "inside our Android app the first page keeps Start free" do
     get "/?distribution=play", headers: { "User-Agent" => "#{ANDROID_PHONE} Hotwire Native Android;" }
     assert_response :success
-    assert_select "#beta-signup-card", count: 0
+    assert_select "#get-app-card", count: 0
     assert_select ".lp-landing-hero__ctas a[href=?]", new_registration_path, text: "Start free"
     assert_no_match(/is-android/, response.body)
   end

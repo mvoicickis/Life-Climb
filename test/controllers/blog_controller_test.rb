@@ -91,24 +91,25 @@ class BlogControllerTest < ActionDispatch::IntegrationTest
     assert_match(/height="480"/, response.body)
   end
 
-  test "published post renders beta card instead of start climbing block" do
+  test "published post renders the app card instead of start climbing block" do
     get blog_post_path(@published.slug)
 
     assert_response :success
-    assert_select "#beta-signup-card", count: 1
+    assert_select "#get-app-card", count: 1
     assert_select ".lp-public-blog__start-card", count: 0
-    assert_select ".lp-beta-card__chip", text: I18n.t("beta_card.chip")
+    assert_select "a.lp-beta-card__cta[href=?]", PagesController::GOOGLE_PLAY_URL, text: I18n.t("beta_card.google_play")
+    assert_select "input[type=email]", count: 0
     assert_select "a.lp-beta-card__cta[href=?]", new_registration_path, text: I18n.t("beta_card.start_climbing")
     assert_select "a.lp-beta-browser-link", count: 0
   end
 
-  test "signed in user does not see beta card on blog post" do
+  test "signed in user does not see the app card on blog post" do
     sign_in_as users(:one)
 
     get blog_post_path(@published.slug)
 
     assert_response :success
-    assert_select "#beta-signup-card", count: 0
+    assert_select "#get-app-card", count: 0
   end
 
   test "published post renders meta og and json-ld" do

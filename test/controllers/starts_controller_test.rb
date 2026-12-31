@@ -78,6 +78,14 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "a space around the key does not close the door" do
+    ENV["NEW_START_KEY"] = "test-start-door\n"
+
+    get start_path, params: { key: " test-start-door " }
+
+    assert_redirected_to start_path
+  end
+
   test "blank ENV lets no key through" do
     ENV["NEW_START_KEY"] = ""
 
@@ -107,6 +115,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match "Pick who climbs with you", response.body
+    assert_select "img[src*='mountain_trail_night_v2']"
     assert_select "button[name=avatar_key]", count: 4
     assert_select "button[name=avatar_key][value=bird]"
     assert_select "button[name=avatar_key][value=bear]"

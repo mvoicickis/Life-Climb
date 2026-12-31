@@ -12,13 +12,13 @@ class PlayDistributionTest < ActionDispatch::IntegrationTest
     )
   end
 
-  test "play app cookie hides beta card on landing" do
+  test "play app cookie hides the Google Play card on landing" do
     cookies[:lp_distribution] = "play"
 
     get root_path
 
     assert_response :success
-    assert_select "#beta-signup-card", count: 0
+    assert_select "#get-app-card", count: 0
   end
 
   test "distribution=play sets httponly cookie" do
