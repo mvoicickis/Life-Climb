@@ -16,7 +16,7 @@
   today_controllers << "today-loading" if battlefield_ui
   today_controllers << "today-notch" if battlefield_ui
   if battlefield_ui && needs_browser_time_zone_capture?
-    today_controllers << "browser-timezone-capture"
+    today_controllers << "browser-time-zone-capture"
   end
 %>
 
@@ -25,8 +25,8 @@
   class="lp-dash<%= ' is-today-v2 is-today-photo' if battlefield_ui %><%= ' is-battle-won' if battlefield_ui && @battlefield_health&.all_clear? %>"
   data-controller="<%= today_controllers.join(' ') %>"
   <% if battlefield_ui && needs_browser_time_zone_capture? %>
-  data-browser-timezone-capture-url-value="<%= notification_time_zone_path %>"
-  data-browser-timezone-capture-needed-value="true"
+  data-browser-time-zone-capture-url-value="<%= notification_time_zone_path %>"
+  data-browser-time-zone-capture-needed-value="true"
   <% end %>
   data-battle-day-closer-value="<%= @closer %>"
   data-battle-day-celebrate-value="<%= @battle_celebrate ? 'true' : 'false' %>"
