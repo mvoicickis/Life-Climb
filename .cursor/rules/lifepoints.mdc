@@ -4,44 +4,68 @@ alwaysApply: true
 ---
 # Life Climb
 
-Rails 8, Hotwire/Turbo, Stimulus, importmap, Tailwind (no Node), minitest. SQLite local, Postgres on Render. Auto-deploy on merge to main. Android app = Hotwire Native (repo ~/code/lifeclimb-native).
+Rails 8, Hotwire/Turbo, Stimulus, importmap, Tailwind (no Node), minitest.
+SQLite local, Postgres on Render. Android app = Hotwire Native (`~/code/lifeclimb-native`).
+This repo is public. Put no names, emails, passwords, user numbers, or business plans in commits or docs.
 
-## Git and PRs (Mareks does these in his terminal)
-- Never commit, push, create PRs or merge. Never switch branches. Mareks creates the branch before the Agent prompt and does commit → PR → checks → squash merge himself.
-- Never delete files, even if they look unused (fonts, images, tests). If something seems unused, say so and stop.
+## How to work
+1. Read these rules, then open the library app that fits the job.
+2. Ask first: proof with file and line. Write UNPROVEN when not sure. Guessing is not allowed.
+3. Small change, one job, with tests. The test is red before the fix and green after.
+4. Search the tests for the old rule before finishing.
+5. Never merge, never delete user data, never touch wins without a test.
+
+## Library (`~/code/references`): which app to open first
+Read for the idea. Never copy code or pictures. Never run library code.
+- No internet: `turbo-offline/app/assets/javascripts/turbo-offline.js`
+- Tabs and taps: `hotwire-native-android/demo/src/main/kotlin/dev/hotwire/demo/main/MainTabs.kt`
+- Vibration and sharing: `bridge-components/android/core/src/main/kotlin/com/masilotti/bridgecomponents` (folders `haptic`, `share`)
+- Icon shortcuts and packed Android code (R8): `super-productivity/android/app` (`src/main/res/xml/shortcuts.xml`, `proguard-rules.pro`)
+- Planning a day: `super-productivity/src/app/features/planner/planner.component.ts`
+- Widgets: `uhabits/uhabits-android/src/main/java/org/isoron/uhabits/widgets/CheckmarkWidget.kt`
+- Reminders: `uhabits/uhabits-core/src/jvmMain/java/org/isoron/uhabits/core/reminders/ReminderScheduler.kt`
+- Habits and counting: `uhabits/uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/models/Score.kt`
+- Stats: `habitbuilder/feature-insights/src/main/java/com/ofalvai/habittracker/feature/insights/ui/InsightsScreen.kt`
+- Google Play payments: `habitica-android/Habitica/src/main/java/com/habitrpg/android/habitica/helpers/PurchaseHandler.kt`
+- Clean Rails code: `fizzy/STYLE.md`
+- Game feel: `habitica/website/common/script/ops/scoreTask.js`
+
+## Git
+- Never commit, push, create PRs, merge, or switch branches. The branch is created before the prompt. Commit, PR, checks and merge happen in the human terminal.
+- Never delete files, even if they look unused (fonts, images, tests), unless the prompt names the file. If something seems unused, say so and stop.
 - One concern per change. More than ~5 files, or a fix mixed with a refactor: say so and why.
 - Mockups in `docs/mockups/` are never committed unless we build them.
 
 ## Running things
-- Auto-run `bundle install` only. Never run tests, rubocop, migrations, deploys, a web server, headless Chrome, or screenshots. Mareks runs tests in his terminal.
+- Auto-run `bundle install` only. Never run rubocop, migrations, deploys, a web server, headless Chrome, or screenshots. Only a phone check prompt may use `adb`, and only on `app.lifeclimb.debug` with a test account.
+- Tests: write the failing test first. Run only the related test file when proving red then green. CI is the final check.
 - End every build with: files changed (one line each) + one `bin/rails test …` command for the related test files.
-- CI is the final check. Never suggest rerunning CI to clear a failure: read the failure first.
+- Never suggest rerunning CI to clear a failure: read the failure first.
 
 ## Asks (read-only investigations)
-- Don't change, create or delete files. Give file + line and a verdict for each point: proven / unproven. Guessing is not allowed; "unproven" is fine.
+- Don't change, create, or delete files. Give file + line and a verdict for each point: proven / UNPROVEN.
 - End with a short table: problem · cause · file:line · proven/unproven · smallest fix.
 
 ## Reporting
-- Green tests don't mean fixed. Say what you changed; Mareks checks it live on the phone.
+- Green tests don't mean fixed. Say what you changed. Live check is on the phone.
 - For any 500 or 422, the real line from the Render log comes before any theory. When a fix doesn't hold, check deploy state, cache, and a stale local repo first.
 
 ## Code traps
-- Scope every Journey/Goal/Plan/Project lookup through `current_user`. Never `Model.find(params[:id])`.
-- Don't change `Strategy::Progress` or `SyncCompletion`. Mountain % is camp-gated.
+- Scope every Journey/Goal/Plan/Project lookup through `current_user`. Never `Model.find(params[:id])`. Code may say Plan/Project. Climber copy must not.
+- Don't change `Strategy::Progress` or `SyncCompletion`. Mountain % is project-gated (Camp in climber copy). Battles never move year %.
 - "Camp done" counts one-shot battles only. `mountain_trail_done_today?` counts daily battles every day.
-- Battles are won from Today and Mountain through one shared completion path.
-- A win is sacred: Today wins and undos go through `app/javascript/lib/today_win_queue.js`; each response redraws `#today-battlefield-body`. Wins from a finished camp have no Undo and the server refuses quietly.
+- A win is sacred: Today wins and undos go through `app/javascript/lib/today_win_queue.js`; each response redraws `#today-battlefield-body`. Wins from a finished camp have no Undo and the server refuses quietly. Never touch wins without a test.
 - Forms a user meets: never `data-turbo="false"` together with a 4xx response (the Android app shows a dead "Error loading page"). Submit through Turbo (422 re-renders inline) or redirect with a flash.
 - Never rely on browser validation (`required` popups). Disable the button until there's text, and let the server answer with our own message.
 - Removing a section: find what else reads its data. Changing a shared function: check every caller.
-- Service worker: bump `CACHE_VERSION` on any JS/CSS change and keep `service_worker_actions_contract_test` and `service_worker_intensity_contract_test` in step.
+- Service worker: bump `CACHE_VERSION` on any JS/CSS change and put the new number in the 3 tests that check it (search the tests for the old number).
 - Stripe: subscription writes only through webhooks (`Billing::SyncSubscription`).
 - Tests: assert state, not matching timestamps. Passing on SQLite can still fail on Postgres. Assert what the user sees, not text that is always in hidden markup.
 
 ## UI
 - Every screen works at 360px with a long name. Nothing cut off on the right edge.
 - CSS: never `width: 100%` on a flex child inside `overflow: hidden`. Use `flex: 1; min-width: 0`.
-- Colors only from `:root` tokens in `app/assets/tailwind/application.css`. No hex. Light mode only, no dark surfaces.
+- Colors from `:root` tokens in `app/assets/tailwind/application.css`. No new hex. App chrome is light. Anything sitting on mountain artwork may use `--lp-rpg-*`.
 - Inputs 16px or bigger. Call `focus()` right inside the tap handler.
 - Top/bottom fixed elements use `var(--lp-safe-top)` / `var(--lp-safe-bottom)`, never raw `env()` (inside the app `env()` is not 0).
 - Every fetch checks `response.ok`. One tap = one request. On failure put the old value back and show "Not saved. Tap to try again." Rewards show only after the server says yes.
