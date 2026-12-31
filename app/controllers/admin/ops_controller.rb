@@ -7,6 +7,7 @@ module Admin
       @announcement_banner = AppSetting.announcement_banner.to_s
       @feature_feedback_inbox = AppSetting.truthy?(AppSetting::KEYS[:feature_feedback_inbox])
       @feature_export_stats = AppSetting.truthy?(AppSetting::KEYS[:feature_export_stats])
+      @feature_new_start = AppSetting.truthy?(AppSetting::KEYS[:feature_new_start])
     end
 
     def update
@@ -14,6 +15,7 @@ module Admin
       AppSetting.write(AppSetting::KEYS[:announcement_banner], params[:announcement_banner].to_s.strip.presence)
       AppSetting.write(AppSetting::KEYS[:feature_feedback_inbox], ActiveModel::Type::Boolean.new.cast(params[:feature_feedback_inbox]) ? "true" : "false")
       AppSetting.write(AppSetting::KEYS[:feature_export_stats], ActiveModel::Type::Boolean.new.cast(params[:feature_export_stats]) ? "true" : "false")
+      AppSetting.write(AppSetting::KEYS[:feature_new_start], ActiveModel::Type::Boolean.new.cast(params[:feature_new_start]) ? "true" : "false")
 
       redirect_to admin_ops_path, notice: t("admin.ops.updated")
     end

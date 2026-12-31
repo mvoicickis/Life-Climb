@@ -1,0 +1,35 @@
+<% content_for :title, t("start.welcome_title") %>
+
+<section class="lp-start-welcome">
+  <%# The scene keeps the shape of the mountain picture, so the path, the tents and the flag stay on the painted trail. %>
+  <div class="lp-start-welcome__scene">
+    <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-welcome__mountain", alt: "", decoding: "async" %>
+
+    <svg class="lp-start-welcome__path" viewBox="0 0 390 661" fill="none" stroke-linecap="round" aria-hidden="true">
+      <path class="lp-start-welcome__path-ahead" d="M152 302C152 288 218 284 218 265C218 252 186 252 186 240C186 228 222 228 222 213C222 202 199 204 199 193C199 184 218 184 218 174C218 162 182 160 182 147C182 136 207 134 207 124C207 114 191 114 191 104"></path>
+      <path class="lp-start-welcome__path-done" d="M140 442C141 424 226 421 226 398C226 380 148 384 148 365C148 348 221 350 221 330C221 314 152 318 152 302"></path>
+      <g class="lp-start-welcome__flag" transform="translate(219 288)">
+        <path class="lp-start-welcome__flag-cloth" d="M2 2H36L31.5 12.5 36 23H2Z"></path>
+        <path class="lp-start-welcome__flag-check" d="M11 12.5l5 5 9-10"></path>
+        <rect class="lp-start-welcome__flag-pole" width="3.5" height="46" rx="1.75"></rect>
+      </g>
+    </svg>
+
+    <%= image_tag "camp_tent_blue.webp", class: "lp-start-welcome__tent lp-start-welcome__tent--mid", alt: "", decoding: "async" %>
+    <%= image_tag "camp_tent_amber.webp", class: "lp-start-welcome__tent lp-start-welcome__tent--high", alt: "", decoding: "async" %>
+    <%= image_tag "avatars/fox.webp", class: "lp-start-welcome__fox", alt: "", decoding: "async" %>
+
+    <div class="lp-start-welcome__goal">
+      <small><%= t("start.goal_label") %></small>
+      <b><%= t("start.goal_example") %></b>
+    </div>
+  </div>
+
+  <div class="lp-start-welcome__copy">
+    <h1><%= t("start.welcome_title") %></h1>
+    <p><%= t("start.welcome_lead") %></p>
+    <%= link_to t("start.welcome_cta"), start_animal_path, class: "lp-start-welcome__cta" %>
+    <p class="lp-start-welcome__free"><%= t("start.welcome_free") %></p>
+    <%= link_to t("start.welcome_sign_in"), new_session_path, class: "lp-start-welcome__sign-in" %>
+  </div>
+</section>

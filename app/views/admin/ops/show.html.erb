@@ -35,6 +35,10 @@
       <%= check_box_tag :feature_export_stats, "1", @feature_export_stats %>
       <span><%= t("admin.ops.flag_export") %></span>
     </label>
+    <label class="lp-admin__check">
+      <%= check_box_tag :feature_new_start, "1", @feature_new_start %>
+      <span><%= t("admin.ops.flag_new_start") %></span>
+    </label>
   </fieldset>
 
   <div class="lp-admin__btn-row">

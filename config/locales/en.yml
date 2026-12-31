@@ -2269,6 +2269,18 @@ en:
     completed_notice_short: "+%{lp} AP"
     v2_subtitle: "Today's one sitting. Complete it from Home."
     use_v2_complete: "Complete today's mission from Home."
+  start:
+    welcome_title: "The mountain is yours to climb"
+    welcome_lead: "One small win a day takes you up."
+    welcome_cta: "Start my climb"
+    welcome_free: "Free. No account needed."
+    welcome_sign_in: "I already have an account"
+    goal_label: "Your goal"
+    goal_example: "Run a 10K"
+    animal_title: "Pick who climbs with you"
+    animal_lead: "Your animal climbs every mountain with you."
+    goal_title: "What is your big goal?"
+    rate_limited: "Too many tries. Wait a bit and tap again."
   v2_onboarding:
     title: "Start your adventure"
     pick_animal_title: "Pick who climbs with you"
@@ -4591,6 +4603,7 @@ en:
       feature_flags: "Feature flags"
       flag_feedback: "Highlight feedback inbox in admin"
       flag_export: "Allow statistics exports"
+      flag_new_start: "Show the new start flow"
       save: "Save ops settings"
       updated: "Ops settings saved."
     strategy:

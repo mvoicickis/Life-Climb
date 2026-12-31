@@ -2,6 +2,7 @@
 
 class V2OnboardingsController < ApplicationController
   skip_onboarding_check
+  before_action :send_unfinished_guest_to_start
 
   INTRO_STEPS = %w[intro_big_goals intro_battles].freeze
   POST_SETUP_STEPS = %w[climb battles celebrate].freeze
@@ -220,6 +221,13 @@ class V2OnboardingsController < ApplicationController
   end
 
   private
+
+  def send_unfinished_guest_to_start
+    return unless current_user&.guest?
+    return unless current_user.needs_onboarding?
+
+    redirect_to start_resume_path
+  end
 
   def requested_step
     step = params[:step].presence&.to_s

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>" data-theme="<%= theme_for_request %>"<% if hotwire_native_android? %> class="is-hotwire-native-android"<% end %><% if (safe_top_preview = native_safe_top_preview_style) %> style="<%= safe_top_preview %>"<% end %>>
+  <head>
+    <title><%= page_meta_title %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <%= render "shared/hotwire_native_android_class" %>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="<%= theme_color_for_request %>">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <link rel="icon" href="/favicon.ico?v=8" sizes="any">
+    <%= render "shared/nunito_fonts", preload: true %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "start", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="lp-start-body">
+    <%= yield %>
+  </body>
+</html>

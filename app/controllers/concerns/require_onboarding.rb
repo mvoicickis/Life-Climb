@@ -21,7 +21,7 @@ module RequireOnboarding
 
     current_user.update!(planning_version: 2) if current_user && !current_user.planning_v2? && !impersonating?
     if current_user&.needs_onboarding?
-      redirect_to v2_onboarding_path and return
+      redirect_to(current_user.guest? ? start_resume_path : v2_onboarding_path) and return
     end
 
     # How-guide is optional after forge — never block Today / Mountain / Journey.

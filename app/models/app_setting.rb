@@ -5,7 +5,8 @@ class AppSetting < ApplicationRecord
     maintenance_mode: "maintenance_mode",
     announcement_banner: "announcement_banner",
     feature_feedback_inbox: "feature.feedback_inbox",
-    feature_export_stats: "feature.export_stats"
+    feature_export_stats: "feature.export_stats",
+    feature_new_start: "feature.new_start"
   }.freeze
 
   validates :key, presence: true, uniqueness: true

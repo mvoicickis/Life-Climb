@@ -12,6 +12,7 @@ Disallow: /missions
 Disallow: /daily_todos
 Disallow: /strategy_goals
 Disallow: /v2_onboarding
+Disallow: /start
 Disallow: /password
 
 # Canonical host is APP_HOST in production (see docs/SECURITY.md).
