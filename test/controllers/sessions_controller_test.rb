@@ -18,6 +18,16 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert cookies[:session_id]
   end
 
+  test "login with a blank email never signs in a guest" do
+    guest = User.create_guest!
+    guest.update!(password: "password12345")
+
+    post session_path, params: { email_address: "", password: "password12345" }
+
+    assert_redirected_to new_session_path
+    assert_nil cookies[:session_id]
+  end
+
   test "create with invalid credentials" do
     post session_path, params: { email_address: @user.email_address, password: "wrong" }
 

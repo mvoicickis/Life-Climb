@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_143000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -688,8 +688,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_200000) do
     t.date "day_shield_on"
     t.integer "day_shields_available", default: 1, null: false
     t.boolean "developer", default: false, null: false
-    t.string "email_address", null: false
+    t.string "email_address"
     t.integer "focus_building_id"
+    t.boolean "guest", default: false, null: false
     t.integer "home_stat_count", default: 6, null: false
     t.string "locale"
     t.string "name"

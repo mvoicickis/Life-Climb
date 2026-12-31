@@ -53,7 +53,9 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, uniqueness: true,
             length: { maximum: EMAIL_MAX },
-            format: { with: URI::MailTo::EMAIL_REGEXP }
+            format: { with: URI::MailTo::EMAIL_REGEXP },
+            unless: :guest?
+  validates :email_address, absence: true, if: :guest?
   validates :name, length: { maximum: NAME_MAX }, allow_blank: true
   validates :password, length: { minimum: PASSWORD_MIN, maximum: PASSWORD_MAX }, if: -> { password.present? }
   validates :home_stat_count, numericality: {
@@ -72,6 +74,7 @@ class User < ApplicationRecord
   validates :referral_code, presence: true, uniqueness: true
 
   before_validation :normalize_avatar_key
+  before_validation :clear_blank_guest_email
   before_validation :assign_referral_code, on: :create
   after_create :copy_referred_by_from_beta_signup
 
@@ -87,6 +90,10 @@ class User < ApplicationRecord
 
   def self.generate_referral_code
     SecureRandom.urlsafe_base64(6)
+  end
+
+  def self.create_guest!(**attributes)
+    create!(attributes.merge(guest: true, password: SecureRandom.hex(32)))
   end
   ADVENTURE_GUIDE_KEY = "adventure_guide".freeze
   COMPANION_PICK_KEY = "companion_pick".freeze
@@ -119,6 +126,8 @@ class User < ApplicationRecord
   }
 
   scope :excluding_privileged, -> { where.not(id: privileged.select(:id)) }
+  scope :guests, -> { where(guest: true) }
+  scope :counted, -> { excluding_privileged.where(guest: false) }
 
   # Web push subscription or a native device token.
   scope :with_push_channel, -> {
@@ -556,6 +565,12 @@ class User < ApplicationRecord
 
   def normalize_avatar_key
     self.avatar_key = avatar_key.presence
+  end
+
+  def clear_blank_guest_email
+    return unless guest?
+
+    self.email_address = nil if email_address.blank?
   end
 
   def first_tips_daily_hash

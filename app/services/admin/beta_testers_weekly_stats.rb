@@ -60,7 +60,7 @@ module Admin
       range = berlin_time_range(week_monday, week_end)
 
       KarenWeek.new(
-        invites_sent: User.excluding_privileged.where(beta_invited_at: range).count,
+        invites_sent: User.counted.where(beta_invited_at: range).count,
         became_testers: became_testers_count(range)
       )
     end
@@ -99,7 +99,7 @@ module Admin
     end
 
     def funnel_rows(tester_user_ids:, this_dates:, climber_days:)
-      user_ids = User.excluding_privileged.pluck(:id)
+      user_ids = User.counted.pluck(:id)
       profiles = Testers.device_profiles_for(user_ids)
       android_ids = user_ids.select { |id| profiles.dig(id, :primary) == DeviceFromUserAgent::DEVICE_ANDROID }
 
