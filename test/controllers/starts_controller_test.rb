@@ -115,6 +115,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match "Pick who climbs with you", response.body
+    assert_select "img[src*='mountain_trail_night_v2']"
     assert_select "button[name=avatar_key]", count: 4
     assert_select "button[name=avatar_key][value=bird]"
     assert_select "button[name=avatar_key][value=bear]"

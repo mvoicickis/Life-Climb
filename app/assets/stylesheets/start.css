@@ -13,7 +13,8 @@
   font-family: var(--lp-font-ui);
 }
 
-.lp-start-body:has(.lp-start-welcome) {
+.lp-start-body:has(.lp-start-welcome),
+.lp-start-body:has(.lp-start-animal) {
   background: var(--lp-ink);
 }
 
@@ -226,26 +227,22 @@
   margin: 0 auto;
   min-height: 100dvh;
   overflow: hidden;
-  background: var(--lp-paper);
+  background: var(--lp-ink);
 }
 
+/* Same night picture and same place as the welcome screen, so it feels like one story. */
 .lp-start-animal__mountain {
   position: absolute;
   left: 0;
   top: 0;
   width: 100%;
-  height: 15rem;
-  object-fit: cover;
-  object-position: 50% 0;
+  height: auto;
 }
 
 .lp-start-animal__fade {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 5rem;
-  height: 10rem;
-  background: linear-gradient(transparent, var(--lp-paper));
+  inset: 0;
+  background: linear-gradient(transparent 12%, color-mix(in srgb, var(--lp-ink) 60%, transparent) 34%, var(--lp-ink) 72%);
   pointer-events: none;
 }
 
@@ -253,21 +250,22 @@
   position: relative;
   box-sizing: border-box;
   min-height: 100dvh;
-  padding: calc(var(--lp-safe-top) + 9rem) 1.1rem calc(0.75rem + var(--lp-safe-bottom));
+  padding: calc(var(--lp-safe-top) + min(15dvh, 8.5rem)) 1.1rem calc(1rem + var(--lp-safe-bottom));
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
 }
 
 .lp-start-animal h1 {
-  max-width: 16rem;
+  max-width: 19rem;
   margin: 0 auto;
-  font-size: var(--lp-type-28);
-  line-height: 1.16;
+  font-size: calc(var(--lp-type-28) * 1.2);
+  line-height: 1.08;
   text-wrap: balance;
   font-weight: var(--lp-weight-900);
   text-align: center;
-  color: var(--lp-ink);
+  color: var(--lp-surface);
+  text-shadow: 0 3px 14px color-mix(in srgb, var(--lp-ink) 70%, transparent);
 }
 
 .lp-start-animal__alert {
@@ -301,54 +299,57 @@
 
 .lp-start-animal__grid {
   flex: 1;
-  max-height: 38rem;
+  max-height: 44rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
-  gap: 0.7rem;
+  grid-auto-rows: minmax(8rem, 1fr);
+  gap: 0.8rem;
 }
 
 .lp-start-animal__card {
   position: relative;
-  display: flex;
-  flex-direction: column;
   min-width: 0;
-  min-height: var(--lp-tap);
   padding: 0;
-  border: 0;
-  border-radius: var(--lp-radius-card);
+  border: 3px solid var(--lp-surface);
+  border-radius: 1.5rem;
   overflow: hidden;
-  background: var(--lp-surface);
-  box-shadow: var(--lp-shadow-card);
-  color: var(--lp-ink);
+  background: var(--lp-ink);
+  box-shadow: 0 0.6rem 1.6rem color-mix(in srgb, var(--lp-ink) 55%, transparent);
+  color: var(--lp-surface);
   font: inherit;
   cursor: pointer;
+  transition: opacity var(--lp-motion-base), transform var(--lp-motion-fast);
 }
 
 .lp-start-animal__card:active {
   transform: scale(var(--lp-press-scale));
 }
 
+/* One is picked: the other three step back, so the tap answers at once. */
 .lp-start-animal__card:disabled {
   cursor: default;
+  opacity: 0.4;
 }
 
 .lp-start-animal__photo {
-  display: block;
-  flex: 1;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 5.6rem;
-  min-height: 5.6rem;
+  height: 100%;
   object-fit: cover;
   object-position: 50% 20%;
 }
 
 .lp-start-animal__card span {
+  position: absolute;
+  inset: 55% 0 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  min-height: var(--lp-tap);
-  font-size: var(--lp-type-ui-lg);
+  padding-bottom: 0.5rem;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--lp-ink) 88%, transparent));
+  font-size: calc(var(--lp-type-17) * 1.3);
+  line-height: 1.2;
   font-weight: var(--lp-weight-900);
 }
 
@@ -358,7 +359,7 @@
   font-size: var(--lp-type-15);
   line-height: 1.32;
   font-weight: var(--lp-weight-800);
-  color: var(--lp-muted);
+  color: var(--lp-mist);
   text-align: center;
 }
 
@@ -394,7 +395,5 @@
 @media (max-height: 700px) {
   .lp-start-welcome__copy { gap: 0.3rem; }
   .lp-start-welcome__copy h1 { font-size: var(--lp-type-28); }
-  .lp-start-animal__mountain { height: 11rem; }
-  .lp-start-animal__fade { top: 3rem; height: 8rem; }
-  .lp-start-animal__body { padding-top: calc(var(--lp-safe-top) + 4.6rem); gap: 0.6rem; }
+  .lp-start-animal__body { gap: 0.7rem; }
 }
