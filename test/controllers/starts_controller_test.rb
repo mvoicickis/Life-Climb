@@ -175,17 +175,22 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=goal][required]", count: 0
     assert_select "input[name=goal][placeholder=?]", "Write your goal"
     assert_select "button.lp-start-goal__next[disabled]"
-    assert_select "button[type=button][data-words=?]", "Run a 10K"
-    assert_select "button[type=button][data-words=?]", "Learn English"
-    assert_select "button[type=button][data-words=?]", "Save for a trip"
-    assert_select "button[data-words=?] span[aria-hidden=true]", "Run a 10K", text: "🏃"
+    assert_select "button[type=button][data-words=?]", "Get fit"
+    assert_select "button[type=button][data-words=?]", "Save money"
+    assert_select "button[type=button][data-words=?]", "Learn a language"
+    assert_select "button[data-words=?] span[aria-hidden=true]", "Get fit", text: "💪"
+    assert_select "button[data-words=?] span[aria-hidden=true]", "Save money", text: "💰"
+    assert_select "button[data-words=?] span[aria-hidden=true]", "Learn a language", text: "💬"
     assert_select ".lp-start-frame.is-arrive"
     assert_select ".lp-start-frame__sign b", text: "?"
     assert_select ".lp-start-goal__sr", text: "Step 1 of 3"
     assert_select ".lp-start-frame__bars i.is-on", count: 1
+    assert_select "button[type=button][data-words=?]", "Run a 10K", count: 0
     assert_select "button[type=button][data-words=?]", "Read 12 books", count: 0
     assert_select "button[type=button][data-words=?]", "Lose 5 kg", count: 0
     assert_select "button[type=button][data-words=?]", "Learn piano", count: 0
+    assert_select "button[type=button][data-words=?]", "Learn English", count: 0
+    assert_select "button[type=button][data-words=?]", "Save for a trip", count: 0
     assert_no_match "The top of your mountain.", response.body
     assert_no_match "Or start with one of these", response.body
   end
@@ -347,6 +352,25 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to start_win_path
   end
 
+  test "Learn a language goes to 1.4 and Learn Spanish skips it" do
+    guest_with_animal!
+
+    post start_goal_path, params: { goal: "Learn a language" }
+    assert_redirected_to start_clear_path
+
+    post start_goal_path, params: { goal: "Learn Spanish" }
+    assert_redirected_to start_win_path
+  end
+
+  test "the three new 1.3 ideas all go on to 1.4" do
+    guest_with_animal!
+
+    [ "Get fit", "Save money", "Learn a language" ].each do |idea|
+      post start_goal_path, params: { goal: idea }
+      assert_redirected_to start_clear_path, idea
+    end
+  end
+
   test "all six old starter ideas still skip 1.4" do
     guest_with_animal!
 
@@ -442,15 +466,18 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Get fit is", response.body
     assert_match "a good start!", response.body
-    assert_match "How will you know you made it?", response.body
+    assert_match "What do you want most?", response.body
     assert_select "input[name=goal][placeholder=?]", "Write it here"
     assert_select "input[name=goal][value=?]", "Run a 10K", count: 0
     assert_select "input[name=goal][value=?]", "Get fit", count: 0
     assert_select "input[name=goal]" do |fields|
       assert fields.first["value"].to_s.strip.blank?
     end
-    assert_select "button[data-words=?]", "Do 20 push-ups"
+    assert_select "button[data-words=?]", "Lose 5 kg"
+    assert_select "button[data-words=?]", "Gain 3 kg of muscle"
+    assert_select "button[data-words=?]", "Run a 10K"
     assert_select "button[data-words=?] span[aria-hidden=true]", "Run a 10K", text: "🏃"
+    assert_select "button[data-words=?]", "Do 20 push-ups", count: 0
     assert_select "button.lp-start-goal__chip.is-picked", count: 0
     assert_select "button.lp-start-goal__next[disabled]"
     assert_match "Keep “Get fit”", response.body
@@ -474,9 +501,46 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
       assert fields.first["value"].to_s.strip.blank?
     end
     assert_select "button[data-words=?]", "Do 20 push-ups", count: 0
+    assert_select "button[data-words=?]", "Lose 5 kg", count: 0
+    assert_select ".lp-start-goal__chip", count: 0
     assert_select "button.lp-start-goal__next[disabled]"
     assert_select ".lp-start-frame__sign b", text: "Be happy"
     assert_match "Keep “Be happy”", response.body
+    assert_match "How will you know you made it?", response.body
+  end
+
+  test "each 1.4 group shows its question and ideas" do
+    guest_with_animal!
+
+    {
+      "Save my marriage" => [ "What will you do together?", "Go on 12 dates", "Call Mom 20 times", "Meet friends 12 times" ],
+      "Get out of debt" => [ "How much do you want to pay off?", "Pay off 500", "Pay off 1,000", "Pay off 5,000" ],
+      "Save money" => [ "How much?", "Save 500", "Save 1,000", "Save 5,000" ],
+      "Learn a language" => [ "Which one?", "Learn English", "Learn Spanish", "Learn German" ],
+      "Get fit" => [ "What do you want most?", "Lose 5 kg", "Gain 3 kg of muscle", "Run a 10K" ]
+    }.each do |goal, expected|
+      post start_goal_path, params: { goal: goal }
+      follow_redirect!
+      assert_response :success
+      assert_match expected.first, response.body
+      expected.drop(1).each { |idea| assert_select "button[data-words=?]", idea }
+      assert_select "input[name=goal]" do |fields|
+        assert fields.first["value"].to_s.strip.blank?
+      end
+      assert_match "Keep “#{goal}”", response.body
+    end
+  end
+
+  test "Save my marriage is love on 1.4, not money" do
+    guest_with_animal!
+
+    post start_goal_path, params: { goal: "Save my marriage" }
+    follow_redirect!
+
+    assert_match "What will you do together?", response.body
+    assert_select "button[data-words=?]", "Go on 12 dates"
+    assert_select "button[data-words=?]", "Save 500", count: 0
+    assert_no_match "How much?", response.body
   end
 
   test "a long goal stays whole in the field and is cut in the bubble and Keep" do
@@ -525,7 +589,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_match "Type your goal.", response.body
-    assert_match "How will you know you made it?", response.body
+    assert_match "What do you want most?", response.body
     assert_select "input[name=goal][placeholder=?]", "Write it here"
     assert_select "button.lp-start-goal__next[disabled]"
     guest.reload
@@ -566,12 +630,54 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     guest = guest_with_animal!
     post start_goal_path, params: { goal: "Get fit" }
 
-    post start_clear_path, params: { goal: "Do 20 push-ups" }
+    post start_clear_path, params: { goal: "Lose 5 kg" }
 
     assert_redirected_to start_win_path
     guest.reload
-    assert_equal "Do 20 push-ups", guest.start_draft["goal"]
+    assert_equal "Lose 5 kg", guest.start_draft["goal"]
     assert_equal true, guest.start_draft["goal_ready"]
+  end
+
+  test "short own answers become a whole goal" do
+    guest = guest_with_animal!
+
+    post start_goal_path, params: { goal: "Save money" }
+    post start_clear_path, params: { goal: "800" }
+    assert_redirected_to start_win_path
+    assert_equal "Save 800", guest.reload.start_draft["goal"]
+
+    post start_goal_path, params: { goal: "Get out of debt" }
+    post start_clear_path, params: { goal: "2000" }
+    assert_equal "Pay off 2000", guest.reload.start_draft["goal"]
+
+    post start_goal_path, params: { goal: "Learn a language" }
+    post start_clear_path, params: { goal: "italian" }
+    assert_equal "Learn Italian", guest.reload.start_draft["goal"]
+  end
+
+  test "longer own answers stay as typed" do
+    guest = guest_with_animal!
+
+    post start_goal_path, params: { goal: "Save money" }
+    post start_clear_path, params: { goal: "every payday" }
+    assert_equal "every payday", guest.reload.start_draft["goal"]
+
+    post start_goal_path, params: { goal: "Learn a language" }
+    post start_clear_path, params: { goal: "italian at work" }
+    assert_equal "italian at work", guest.reload.start_draft["goal"]
+  end
+
+  test "Keep works in every group" do
+    guest = guest_with_animal!
+
+    [ "Save my marriage", "Get out of debt", "Save money", "Learn a language", "Get fit", "Be happy" ].each do |goal|
+      post start_goal_path, params: { goal: goal }
+      post start_clear_path, params: { keep: "1" }
+      assert_redirected_to start_win_path, goal
+      guest.reload
+      assert_equal goal, guest.start_draft["goal"]
+      assert_equal true, guest.start_draft["goal_ready"]
+    end
   end
 
   test "Back from 1.4 and from win keeps the saved words on 1.3" do
@@ -795,11 +901,13 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     guest.reload
     assert_equal "Learn piano", guest.start_draft["goal"]
     assert_equal false, guest.start_draft["win_ready"]
-    assert_equal "Put your shoes by the door", guest.start_draft["win"]
+    assert_equal "", guest.start_draft["win"].to_s
 
     get start_win_path
     assert_response :success
-    assert_select "input[name=win][value=?]", "Put your shoes by the door"
+    assert_select "input[name=win]" do |fields|
+      assert fields.first["value"].to_s.strip.blank?
+    end
     assert_select ".lp-start-frame__sign b", text: "Learn piano"
     assert_select "button[data-words=?]", "Pick one song to learn"
 
@@ -816,6 +924,20 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Learn piano", guest.strategy_goals.for_kind("goal").first.title
     assert_equal "Listen for one minute", guest.strategy_goals.for_kind("day").first.title
     assert_equal "Listen for one minute", guest.daily_todos.first.title
+  end
+
+  test "own win words stay after a new goal" do
+    guest = guest_with_animal!
+    post start_goal_path, params: { goal: "Run a 10K" }
+    post start_win_path, params: { win: "Walk the dog" }
+
+    post start_goal_path, params: { goal: "Learn piano" }
+    guest.reload
+    assert_equal "Walk the dog", guest.start_draft["win"]
+    assert_equal false, guest.start_draft["win_ready"]
+
+    get start_win_path
+    assert_select "input[name=win][value=?]", "Walk the dog"
   end
 
   test "the same goal again changes nothing" do
@@ -926,6 +1048,24 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[data-words=?]", "Learn one new word"
     assert_select "button[data-words=?] span[aria-hidden=true]", "Learn one new word", text: "💬"
     assert_select "button[data-words=?]", "Put your shoes by the door", count: 0
+  end
+
+  test "Save 1,000, Pay off 500 and Learn Italian get the right ideas on 1.6" do
+    guest_with_animal!
+
+    post start_goal_path, params: { goal: "Save 1,000" }
+    get start_win_path
+    assert_select "button[data-words=?]", "Put 1 coin in a jar"
+    assert_select "button[data-words=?]", "Learn one new word", count: 0
+
+    post start_goal_path, params: { goal: "Pay off 500" }
+    get start_win_path
+    assert_select "button[data-words=?]", "Put 1 coin in a jar"
+
+    post start_goal_path, params: { goal: "Learn Italian" }
+    get start_win_path
+    assert_select "button[data-words=?]", "Learn one new word"
+    assert_select "button[data-words=?]", "Put 1 coin in a jar", count: 0
   end
 
   test "admin ops page can turn the new start switch on" do

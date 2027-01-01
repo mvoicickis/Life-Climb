@@ -3,8 +3,20 @@
 require "test_helper"
 
 class NewStart::WinIdeasTest < ActiveSupport::TestCase
+  test "love goals get the love ideas first" do
+    %w[relationship marriage wife husband partner dates].each do |word|
+      assert_equal "love", NewStart::WinIdeas.group_for("My #{word}"), word
+    end
+    assert_equal "love", NewStart::WinIdeas.group_for("Find love")
+    assert_equal "love", NewStart::WinIdeas.group_for("More time with family")
+    assert_equal "love", NewStart::WinIdeas.group_for("Call Mom 20 times")
+    assert_equal "love", NewStart::WinIdeas.group_for("Meet friends 12 times")
+    assert_equal "love", NewStart::WinIdeas.group_for("Save my marriage")
+    assert_equal ideas("love"), NewStart::WinIdeas.for("Go on 12 dates")
+  end
+
   test "sport goals get the sport ideas" do
-    %w[run running race marathon fit gym kg weight walk].each do |word|
+    %w[run running race marathon fit gym kg weight walk muscle muscles healthy shape].each do |word|
       assert_equal "sport", NewStart::WinIdeas.group_for("Try #{word} today"), word
     end
     assert_equal "sport", NewStart::WinIdeas.group_for("Do push-ups")
@@ -17,14 +29,20 @@ class NewStart::WinIdeasTest < ActiveSupport::TestCase
     [ "Learn English", "speak Spanish", "German please", "a language" ].each do |goal|
       assert_equal "language", NewStart::WinIdeas.group_for(goal), goal
     end
+    NewStart.language_names.each do |name|
+      assert_equal "language", NewStart::WinIdeas.group_for("Learn #{name}"), name
+    end
     assert_equal ideas("language"), NewStart::WinIdeas.for("Learn English")
+    assert_equal ideas("language"), NewStart::WinIdeas.for("Learn Italian")
   end
 
   test "money goals get the money ideas" do
-    %w[save money trip travel buy debt].each do |word|
+    %w[save money trip travel buy debt savings loan].each do |word|
       assert_equal "money", NewStart::WinIdeas.group_for("I want to #{word}"), word
     end
     assert_equal "money", NewStart::WinIdeas.group_for("Save 10k")
+    assert_equal "money", NewStart::WinIdeas.group_for("Pay off 500")
+    assert_equal "money", NewStart::WinIdeas.group_for("Save 1,000")
     assert_equal ideas("money"), NewStart::WinIdeas.for("Save for a trip")
   end
 
@@ -47,6 +65,14 @@ class NewStart::WinIdeasTest < ActiveSupport::TestCase
     assert_equal "other", NewStart::WinIdeas.group_for("Open a brunch place")
     assert_equal "other", NewStart::WinIdeas.group_for("Gonna have 10k followers")
     assert_equal ideas("other"), NewStart::WinIdeas.for("Be happy")
+  end
+
+  test "our own ideas are known across every group" do
+    assert NewStart::WinIdeas.our_idea?("Put your shoes by the door")
+    assert NewStart::WinIdeas.our_idea?("Send a kind message")
+    assert NewStart::WinIdeas.our_idea?("Learn one new word")
+    assert_not NewStart::WinIdeas.our_idea?("Walk the dog")
+    assert_not NewStart::WinIdeas.our_idea?("")
   end
 
   private

@@ -2283,12 +2283,12 @@ en:
     goal_field_label: "Your answer"
     goal_placeholder: "Write your goal"
     goal_ideas:
-      - emoji: "🏃"
-        words: "Run a 10K"
+      - emoji: "💪"
+        words: "Get fit"
+      - emoji: "💰"
+        words: "Save money"
       - emoji: "💬"
-        words: "Learn English"
-      - emoji: "✈️"
-        words: "Save for a trip"
+        words: "Learn a language"
     goal_starters:
       - "Run a 10K"
       - "Read 12 books"
@@ -2296,6 +2296,22 @@ en:
       - "Save for a trip"
       - "Lose 5 kg"
       - "Learn piano"
+    language_names:
+      - "English"
+      - "Spanish"
+      - "German"
+      - "French"
+      - "Italian"
+      - "Portuguese"
+      - "Latvian"
+      - "Russian"
+      - "Chinese"
+      - "Japanese"
+      - "Korean"
+      - "Arabic"
+    language_verbs:
+      - "Learn"
+      - "Speak"
     goal_animal_line_1: "Think big!"
     goal_animal_line_2: "I’ll climb with you."
     goal_next: "Next"
@@ -2306,13 +2322,60 @@ en:
     clear_animal_line_2: "a good start!"
     clear_title: "How will you know you made it?"
     clear_placeholder: "Write it here"
-    fit_choices:
-      - emoji: "🏃"
-        words: "Run a 10K"
-      - emoji: "⚖️"
-        words: "Lose 5 kg"
-      - emoji: "💪"
-        words: "Do 20 push-ups"
+    clear_debt_lead: "Pay off"
+    clear_money_lead: "Save"
+    clear_language_lead: "Learn"
+    goal_groups:
+      love:
+        keys: [ "relationship", "marriage", "wife", "husband", "partner", "find love", "time with" ]
+        question: "What will you do together?"
+        ideas:
+          - emoji: "💛"
+            words: "Go on 12 dates"
+          - emoji: "📞"
+            words: "Call Mom 20 times"
+          - emoji: "👋"
+            words: "Meet friends 12 times"
+      debt:
+        keys: [ "debt", "debts", "debt-free", "loan" ]
+        question: "How much do you want to pay off?"
+        ideas:
+          - emoji: "💳"
+            words: "Pay off 500"
+          - emoji: "💳"
+            words: "Pay off 1,000"
+          - emoji: "💳"
+            words: "Pay off 5,000"
+      money:
+        keys: [ "save", "saving", "savings", "money" ]
+        question: "How much?"
+        ideas:
+          - emoji: "💰"
+            words: "Save 500"
+          - emoji: "💰"
+            words: "Save 1,000"
+          - emoji: "💰"
+            words: "Save 5,000"
+      language:
+        keys: [ "language", "languages" ]
+        question: "Which one?"
+        ideas:
+          - emoji: "💬"
+            words: "Learn English"
+          - emoji: "💬"
+            words: "Learn Spanish"
+          - emoji: "💬"
+            words: "Learn German"
+      fit:
+        keys: [ "fit", "shape", "healthy", "weight", "muscle", "muscles" ]
+        question: "What do you want most?"
+        ideas:
+          - emoji: "⚖️"
+            words: "Lose 5 kg"
+          - emoji: "💪"
+            words: "Gain 3 kg of muscle"
+          - emoji: "🏃"
+            words: "Run a 10K"
     clear_keep: "Keep “%{goal}”"
     win_title: "Your first small win"
     win_animal_line_1: "Pick an easy one."
@@ -2326,8 +2389,17 @@ en:
     now_title: "Your first win"
     clear_animal_long_line_1: "That is"
     win_ideas:
+      love:
+        keys: [ "relationship", "marriage", "wife", "husband", "partner", "find love", "time with", "dates", "call mom", "meet friends" ]
+        ideas:
+          - emoji: "💌"
+            words: "Send a kind message"
+          - emoji: "📞"
+            words: "Call for two minutes"
+          - emoji: "📅"
+            words: "Pick a day to meet"
       sport:
-        keys: [ "run", "running", "race", "marathon", "fit", "gym", "kg", "weight", "push-ups", "walk" ]
+        keys: [ "run", "running", "race", "marathon", "fit", "gym", "kg", "weight", "push-ups", "walk", "muscle", "muscles", "healthy", "shape" ]
         ideas:
           - emoji: "👟"
             words: "Put your shoes by the door"
@@ -2336,7 +2408,7 @@ en:
           - emoji: "💧"
             words: "Drink a glass of water"
       language:
-        keys: [ "English", "Spanish", "German", "language", "speak" ]
+        keys: [ "language", "speak" ]
         ideas:
           - emoji: "💬"
             words: "Learn one new word"
@@ -2345,7 +2417,7 @@ en:
           - emoji: "👋"
             words: "Say hello out loud"
       money:
-        keys: [ "save", "money", "trip", "travel", "buy", "debt" ]
+        keys: [ "save", "money", "trip", "travel", "buy", "debt", "pay off", "savings", "loan" ]
         ideas:
           - emoji: "🪙"
             words: "Put 1 coin in a jar"

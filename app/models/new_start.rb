@@ -52,6 +52,10 @@ class NewStart
     draft_for(user)["goal"].to_s
   end
 
+  def self.language_names
+    Array(I18n.t("start.language_names"))
+  end
+
   def self.goal_ready?(user)
     draft_for(user)["goal_ready"] == true
   end
@@ -80,15 +84,18 @@ class NewStart
     WORDS_MAX - value.to_s.length
   end
 
-  # A new goal keeps any win words, but the win is not ready until they save it again.
+  # A new goal keeps words the person wrote. Our own win idea is emptied.
+  # The win is not ready until they save it again.
   def self.draft_with_goal(user, words:, ready:)
     draft = draft_for(user)
     changed = draft["goal"].to_s != words.to_s
-    draft.merge(
+    attrs = {
       "goal" => words,
       "goal_ready" => ready,
       "win_ready" => changed ? false : draft["win_ready"] == true
-    )
+    }
+    attrs["win"] = "" if changed && WinIdeas.our_idea?(draft["win"])
+    draft.merge(attrs)
   end
 
   # Long goals stay whole in the field. The bubble and Keep get a short cut.
