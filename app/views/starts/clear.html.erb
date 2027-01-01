@@ -1,11 +1,12 @@
 <% content_for :title, t("start.clear_title") %>
+<% long_goal = NewStart.clear_goal_long?(@goal_words) %>
 <% short_goal = NewStart.short_goal(@goal_words, limit: 18) %>
 <% keep_goal = NewStart.short_goal(@goal_words, limit: 22) %>
 <% typed = @clear_words.to_s.strip %>
 
 <%= render layout: "starts/sheet", locals: {
   animal_key: @animal_key,
-  line_1: t("start.clear_animal_line_1", goal: short_goal),
+  line_1: long_goal ? t("start.clear_animal_long_line_1") : t("start.clear_animal_line_1", goal: short_goal),
   line_2: t("start.clear_animal_line_2"),
   back_path: start_goal_path,
   step: 2,
@@ -14,7 +15,7 @@
 } do %>
   <h1><%= t("start.clear_title") %></h1>
 
-  <%= form_with url: start_clear_path, method: :post, class: "lp-start-goal__form", data: { controller: "browser-timezone start-goal", action: "submit->start-goal#send" } do %>
+  <%= form_with url: start_clear_path, method: :post, class: "lp-start-goal__form", data: { controller: "browser-timezone start-goal", action: "submit->start-goal#send", start_goal_left_template_value: t("start.letters_left") } do %>
     <%= hidden_field_tag :time_zone, "", data: { browser_timezone_target: "field" } %>
 
     <% if @goal_error.present? %>
@@ -23,8 +24,9 @@
 
     <label class="lp-start-goal__field">
       <span class="lp-start-goal__sr"><%= t("start.goal_field_label") %></span>
-      <%= text_field_tag :goal, @clear_words, maxlength: TextLimits::TITLE_MAX, autocomplete: "off", placeholder: t("start.clear_placeholder"), data: { start_goal_target: "field", action: "input->start-goal#typed" } %>
+      <%= text_field_tag :goal, @clear_words, maxlength: NewStart::WORDS_MAX, autocomplete: "off", placeholder: t("start.clear_placeholder"), data: { start_goal_target: "field", action: "input->start-goal#typed" } %>
     </label>
+    <p class="lp-start-goal__left" data-start-goal-target="left" hidden></p>
 
     <% if @fit_goal %>
       <div class="lp-start-goal__chips">

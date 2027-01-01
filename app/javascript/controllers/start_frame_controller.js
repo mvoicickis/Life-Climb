@@ -66,7 +66,9 @@ export default class extends Controller {
   showSign(words) {
     if (!this.hasSignWordsTarget) return
 
-    this.signWordsTarget.textContent = words || this.fallbackValue.trim() || "?"
+    const shown = words || this.fallbackValue.trim() || "?"
+    this.signWordsTarget.textContent = shown
+    if (this.hasSignTarget) this.signTarget.classList.toggle("is-long", shown.length > 20)
   }
 
   replay(node, name) {

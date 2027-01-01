@@ -17,6 +17,8 @@ Rails.application.routes.draw do
   get "start/clear", to: "starts#clear", as: :start_clear
   post "start/clear", to: "starts#save_clear"
   get "start/win", to: "starts#win", as: :start_win
+  post "start/win", to: "starts#save_win"
+  get "start/now", to: "starts#now", as: :start_now
   get "blog", to: "blog#index", as: :blog
   get "blog/:slug", to: "blog#show", as: :blog_post
   get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }

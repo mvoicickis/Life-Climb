@@ -6,6 +6,10 @@ class NewStart
   COOKIE = :lp_new_start
   COOKIE_TTL = 30.days
   SETTING_KEY = "feature.new_start"
+  WORDS_MAX = 50
+  SIGN_LONG_AFTER = 20
+  CLEAR_CUT_AFTER = 18
+  LEFT_HINT_AT = 10
 
   def self.open?(cookies:, user:)
     return true if user&.guest?
@@ -52,8 +56,39 @@ class NewStart
     draft_for(user)["goal_ready"] == true
   end
 
+  def self.win_words(user)
+    draft_for(user)["win"].to_s
+  end
+
+  def self.win_ready?(user)
+    draft_for(user)["win_ready"] == true
+  end
+
   def self.clip_words(value)
-    value.to_s.strip[0, TextLimits::TITLE_MAX].to_s
+    value.to_s.strip[0, WORDS_MAX].to_s
+  end
+
+  def self.sign_long?(words)
+    words.to_s.strip.length > SIGN_LONG_AFTER
+  end
+
+  def self.clear_goal_long?(words)
+    words.to_s.strip.length > CLEAR_CUT_AFTER
+  end
+
+  def self.letters_left(value)
+    WORDS_MAX - value.to_s.length
+  end
+
+  # A new goal keeps any win words, but the win is not ready until they save it again.
+  def self.draft_with_goal(user, words:, ready:)
+    draft = draft_for(user)
+    changed = draft["goal"].to_s != words.to_s
+    draft.merge(
+      "goal" => words,
+      "goal_ready" => ready,
+      "win_ready" => changed ? false : draft["win_ready"] == true
+    )
   end
 
   # Long goals stay whole in the field. The bubble and Keep get a short cut.
@@ -72,6 +107,8 @@ class NewStart
       helpers.start_path
     elsif words.blank?
       helpers.start_goal_path
+    elsif win_ready?(user) && goal_ready?(user)
+      helpers.start_now_path
     elsif goal_ready?(user)
       helpers.start_win_path
     elsif GoalClear.needed?(words)

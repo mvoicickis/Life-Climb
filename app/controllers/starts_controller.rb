@@ -18,7 +18,7 @@ class StartsController < ApplicationController
   before_action :accept_secret_key, only: :show
   before_action :redirect_known_accounts
   before_action :require_open_door
-  before_action :require_guest_with_animal, only: %i[ goal save_goal clear save_clear win ]
+  before_action :require_guest_with_animal, only: %i[ goal save_goal clear save_clear win save_win now ]
 
   def show
     if NewStart.animal_picked?(current_user)
@@ -75,17 +75,12 @@ class StartsController < ApplicationController
     save_time_zone_if_missing!(current_user)
 
     if NewStart.goal_ready?(current_user) && NewStart.goal_words(current_user) == words
-      redirect_to start_win_path
+      redirect_to NewStart.resume_path(current_user)
       return
     end
 
     ready = !NewStart::GoalClear.needed?(words)
-    current_user.update!(
-      start_draft: NewStart.draft_for(current_user).merge(
-        "goal" => words,
-        "goal_ready" => ready
-      )
-    )
+    current_user.update!(start_draft: NewStart.draft_with_goal(current_user, words: words, ready: ready))
     redirect_to(ready ? start_win_path : start_clear_path)
   end
 
@@ -127,14 +122,58 @@ class StartsController < ApplicationController
   end
 
   def win
-    unless NewStart.resume_path(current_user) == start_win_path
+    unless NewStart.goal_ready?(current_user)
+      redirect_to NewStart.resume_path(current_user)
+      return
+    end
+
+    load_win_screen
+    render :win
+  end
+
+  def save_win
+    unless NewStart.goal_ready?(current_user)
+      redirect_to NewStart.resume_path(current_user)
+      return
+    end
+
+    words = NewStart.clip_words(params[:win])
+    if words.blank?
+      load_win_screen
+      @win_words = params[:win].to_s
+      @win_error = t("start.win_need")
+      render :win, status: :unprocessable_entity
+      return
+    end
+
+    save_time_zone_if_missing!(current_user)
+    current_user.reload
+
+    begin
+      plant_first_win!(words)
+    rescue StandardError => e
+      # No message in the log: a database error can hold the climber's own words.
+      Rails.logger.error("[NewStart] first win save failed: #{e.class} at #{e.backtrace&.first}")
+      load_win_screen
+      @win_words = words
+      @win_error = t("start.not_saved")
+      render :win, status: :unprocessable_entity
+      return
+    end
+
+    redirect_to start_now_path
+  end
+
+  def now
+    unless NewStart.resume_path(current_user) == start_now_path
       redirect_to NewStart.resume_path(current_user)
       return
     end
 
     @animal_key = current_user.avatar_key
     @goal_words = NewStart.goal_words(current_user)
-    render :win
+    @win_words = first_battle_words.presence || NewStart.win_words(current_user)
+    render :now
   end
 
   private
@@ -261,11 +300,53 @@ class StartsController < ApplicationController
   end
 
   def mark_goal_ready!(words)
-    current_user.update!(
-      start_draft: NewStart.draft_for(current_user).merge(
-        "goal" => words,
-        "goal_ready" => true
-      )
-    )
+    current_user.update!(start_draft: NewStart.draft_with_goal(current_user, words: words, ready: true))
+  end
+
+  def load_win_screen
+    @animal_key = current_user.avatar_key
+    @goal_words = NewStart.goal_words(current_user)
+    @win_words = NewStart.win_words(current_user)
+    @win_ideas = NewStart::WinIdeas.for(@goal_words)
+    @win_error = nil
+  end
+
+  def plant_first_win!(words)
+    zone = current_user.notification_preference&.time_zone
+    found = Time.find_zone(zone) if zone.present?
+    goal_words = NewStart.goal_words(current_user)
+
+    if found
+      Time.use_zone(found) do
+        NewStart::PlantFirstWin.call(user: current_user, goal_words: goal_words, win_words: words)
+      end
+    else
+      NewStart::PlantFirstWin.call(user: current_user, goal_words: goal_words, win_words: words)
+    end
+  end
+
+  def first_battle_words
+    journey = current_user.life_journeys.active.order(id: :desc).find do |item|
+      item.setup_flag(Onboarding::Bootstrap::BOOTSTRAP_FLAG) == "true"
+    end
+    return if journey.blank?
+
+    camp_id = journey.setup_flag(Onboarding::Bootstrap::FIRST_CAMP_ID_FLAG).to_i
+    return if camp_id.zero?
+
+    camp = current_user.strategy_goals
+      .where(life_journey_id: journey.id)
+      .for_kind("project")
+      .not_holding
+      .find_by(id: camp_id)
+    return if camp.blank?
+
+    current_user.strategy_goals
+      .where(life_journey_id: journey.id, parent_id: camp.id)
+      .for_kind("day")
+      .not_holding
+      .order(:id)
+      .first
+      &.title
   end
 end
