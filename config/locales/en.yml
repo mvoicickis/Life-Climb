@@ -2280,9 +2280,12 @@ en:
     animal_title: "Pick who climbs with you"
     animal_lead: "Your animal climbs every mountain with you."
     goal_title: "What is your big goal?"
-    goal_lead: "The top of your mountain."
     goal_field_label: "Your answer"
-    goal_starters_lead: "Or start with one of these"
+    goal_placeholder: "Write your goal"
+    goal_ideas:
+      - "Run a 10K"
+      - "Learn English"
+      - "Save for a trip"
     goal_starters:
       - "Run a 10K"
       - "Read 12 books"
@@ -2295,7 +2298,8 @@ en:
     goal_next: "Next"
     goal_need: "Type your goal."
     goal_back: "Back"
-    clear_kicker: "%{goal} is a good start"
+    clear_animal_line_1: "%{goal} is"
+    clear_animal_line_2: "a good start!"
     clear_title: "How will you know you made it?"
     fit_choices:
       - "Run a 10K"
@@ -2303,6 +2307,8 @@ en:
       - "Do 20 push-ups"
     clear_keep: "Keep “%{goal}”"
     win_title: "Your first small win"
+    win_animal_line_1: "Pick an easy one."
+    win_animal_line_2: "Easy is good!"
     rate_limited: "Too many tries. Wait a bit and tap again."
   v2_onboarding:
     title: "Start your adventure"

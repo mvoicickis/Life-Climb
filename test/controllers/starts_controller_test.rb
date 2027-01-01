@@ -165,13 +165,21 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_match "What is your big goal?", response.body
-    assert_match "The top of your mountain.", response.body
+    assert_match "Write your goal", response.body
     assert_match "Think big!", response.body
     assert_select "img[src*='mountain_trail_night_v2']"
-    assert_select "img[src*='avatars/fox']"
+    assert_select "img[src*='avatars/cut/fox']"
     assert_select "input[name=goal][required]", count: 0
+    assert_select "input[name=goal][placeholder=?]", "Write your goal"
     assert_select "button.lp-start-goal__next[disabled]"
     assert_select "button[type=button][data-words=?]", "Run a 10K"
+    assert_select "button[type=button][data-words=?]", "Learn English"
+    assert_select "button[type=button][data-words=?]", "Save for a trip"
+    assert_select "button[type=button][data-words=?]", "Read 12 books", count: 0
+    assert_select "button[type=button][data-words=?]", "Lose 5 kg", count: 0
+    assert_select "button[type=button][data-words=?]", "Learn piano", count: 0
+    assert_no_match "The top of your mountain.", response.body
+    assert_no_match "Or start with one of these", response.body
   end
 
   test "second POST keeps the same guest and only changes the animal" do
@@ -305,7 +313,9 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_match "Your first small win", response.body
-    assert_select "img[src*='avatars/fox']"
+    assert_match "Pick an easy one.", response.body
+    assert_match "Easy is good!", response.body
+    assert_select "img[src*='avatars/cut/fox']"
   end
 
   test "starter idea skips 1.4 even with no digit" do
@@ -316,6 +326,62 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to start_win_path
   end
 
+  test "all six old starter ideas still skip 1.4" do
+    guest_with_animal!
+
+    [
+      "Run a 10K",
+      "Read 12 books",
+      "Learn English",
+      "Save for a trip",
+      "Lose 5 kg",
+      "Learn piano"
+    ].each do |idea|
+      post start_goal_path, params: { goal: idea }
+      assert_redirected_to start_win_path, idea
+    end
+  end
+
+  test "same goal words again skip 1.4 when the goal is already ready" do
+    guest = guest_with_animal!
+    post start_goal_path, params: { goal: "Get fit" }
+    post start_clear_path, params: { keep: "1" }
+    assert_equal true, guest.reload.start_draft["goal_ready"]
+
+    post start_goal_path, params: { goal: "Get fit" }
+
+    assert_redirected_to start_win_path
+    guest.reload
+    assert_equal "Get fit", guest.start_draft["goal"]
+    assert_equal true, guest.start_draft["goal_ready"]
+  end
+
+  test "changed words ask again after the goal was ready" do
+    guest = guest_with_animal!
+    post start_goal_path, params: { goal: "Get fit" }
+    post start_clear_path, params: { keep: "1" }
+
+    post start_goal_path, params: { goal: "Be happy" }
+
+    assert_redirected_to start_clear_path
+    guest.reload
+    assert_equal "Be happy", guest.start_draft["goal"]
+    assert_equal false, guest.start_draft["goal_ready"]
+  end
+
+  test "each animal shows its own cut-out on the goal screen" do
+    %w[bird bear fox wolf].each do |key|
+      guest = User.create_guest!(avatar_key: key, character: StartsController::ANIMAL_CHARACTERS.fetch(key))
+      guest.mark_companion_pick_done!
+      sign_in_as guest
+
+      get start_goal_path
+
+      assert_response :success
+      assert_select "img[src*='avatars/cut/#{key}']"
+    end
+  end
+
   test "unclear goal shows 1.4" do
     guest_with_animal!
 
@@ -324,11 +390,14 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to start_clear_path
     follow_redirect!
     assert_response :success
-    assert_match "Get fit is a good start", response.body
+    assert_match "Get fit is", response.body
+    assert_match "a good start!", response.body
     assert_match "How will you know you made it?", response.body
     assert_select "input[name=goal][value=?]", "Run a 10K"
     assert_select "button[data-words=?]", "Do 20 push-ups"
+    assert_select "button.lp-start-goal__chip.is-picked[data-words=?]", "Run a 10K"
     assert_match "Keep “Get fit”", response.body
+    assert_select "img[src*='avatars/cut/fox']"
   end
 
   test "other unclear goals show their words and the keep button, not the fit choices" do
@@ -341,6 +410,20 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=goal][value=?]", "Be happy"
     assert_select "button[data-words=?]", "Do 20 push-ups", count: 0
     assert_match "Keep “Be happy”", response.body
+  end
+
+  test "a long goal stays whole in the field and is cut in the bubble and Keep" do
+    guest_with_animal!
+    long = "B" + ("a" * 199)
+
+    post start_goal_path, params: { goal: long }
+    follow_redirect!
+
+    assert_response :success
+    assert_select "input[name=goal][value=?]", long
+    assert_match "#{NewStart.short_goal(long, limit: 18)} is", response.body
+    assert_match "Keep “#{NewStart.short_goal(long, limit: 22)}”", response.body
+    assert_no_match "Keep “#{long}”", response.body
   end
 
   test "keep my words marks the goal ready" do
@@ -376,11 +459,11 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=goal][value=?]", "Get fit"
 
     get start_clear_path
-    assert_select "a[href=?]", start_goal_path, text: "Back"
+    assert_select "a.lp-start-frame__back[href=?][aria-label=?]", start_goal_path, "Back"
 
     post start_clear_path, params: { keep: "1" }
     get start_win_path
-    assert_select "a[href=?]", start_goal_path, text: "Back"
+    assert_select "a.lp-start-frame__back[href=?][aria-label=?]", start_goal_path, "Back"
 
     get start_goal_path
     assert_response :success
@@ -484,6 +567,16 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_includes source, "button.disabled = false"
   end
 
+  test "a short screen hides the animal, bubble and ideas" do
+    source = Rails.root.join("app/javascript/controllers/start_frame_controller.js").read
+    css = Rails.root.join("app/assets/stylesheets/start.css").read
+
+    assert_includes source, "visualViewport"
+    assert_includes source, "is-short"
+    assert_includes css, ".lp-start-frame.is-short .lp-start-frame__stage"
+    assert_includes css, ".lp-start-frame.is-short .lp-start-goal__chips"
+  end
+
   test "admin ops page can turn the new start switch on" do
     sign_in_as users(:admin)
 
@@ -506,7 +599,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
   private
 
   def guest_with_animal!(key = "fox")
-    guest = User.create_guest!(avatar_key: key, character: key)
+    guest = User.create_guest!(avatar_key: key, character: StartsController::ANIMAL_CHARACTERS.fetch(key))
     guest.mark_companion_pick_done!
     sign_in_as guest
     guest

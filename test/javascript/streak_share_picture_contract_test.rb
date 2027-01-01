@@ -61,6 +61,6 @@ class StreakSharePictureContractTest < ActiveSupport::TestCase
     assert_includes @streak_erb, "data-streak-moment-copied-note-value"
     assert_includes @streak_erb, "data-streak-moment-share-failed-note-value"
     assert_includes @streak_erb, 'streak_moment_target: "animal"'
-    assert_includes @sw, 'CACHE_VERSION = "v56"'
+    assert_includes @sw, 'CACHE_VERSION = "v57"'
   end
 end

@@ -56,6 +56,14 @@ class NewStart
     value.to_s.strip[0, TextLimits::TITLE_MAX].to_s
   end
 
+  # Long goals stay whole in the field. The bubble and Keep get a short cut.
+  def self.short_goal(words, limit:)
+    text = words.to_s.strip
+    return text if text.length <= limit
+
+    "#{text[0, limit - 1]}…"
+  end
+
   def self.resume_path(user)
     helpers = Rails.application.routes.url_helpers
     words = goal_words(user)
