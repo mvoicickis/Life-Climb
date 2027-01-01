@@ -1,6 +1,38 @@
 <% content_for :title, t("start.goal_title") %>
 
-<section class="lp-start-goal">
-  <%= image_tag "avatars/#{@animal_key}.webp", class: "lp-start-goal__animal", alt: "", decoding: "async" %>
-  <h1><%= t("start.goal_title") %></h1>
+<section class="lp-start-animal lp-start-goal">
+  <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-animal__mountain", alt: "", decoding: "async" %>
+  <div class="lp-start-animal__fade" aria-hidden="true"></div>
+
+  <div class="lp-start-animal__body lp-start-goal__body">
+    <h1><%= t("start.goal_title") %></h1>
+    <p class="lp-start-goal__lead"><%= t("start.goal_lead") %></p>
+
+    <%= form_with url: start_goal_path, method: :post, class: "lp-start-goal__form", data: { controller: "browser-timezone start-goal", action: "submit->start-goal#send" } do %>
+      <%= hidden_field_tag :time_zone, "", data: { browser_timezone_target: "field" } %>
+
+      <% if @goal_error.present? %>
+        <p class="lp-start-animal__alert" role="alert"><%= @goal_error %></p>
+      <% end %>
+
+      <label class="lp-start-goal__field">
+        <span class="lp-start-goal__sr"><%= t("start.goal_field_label") %></span>
+        <%= text_field_tag :goal, @goal_words, maxlength: TextLimits::TITLE_MAX, autocomplete: "off", data: { start_goal_target: "field", action: "input->start-goal#typed" } %>
+      </label>
+
+      <p class="lp-start-goal__starters-lead"><%= t("start.goal_starters_lead") %></p>
+      <div class="lp-start-goal__chips">
+        <% t("start.goal_starters").each do |idea| %>
+          <button type="button" class="lp-start-goal__chip" data-words="<%= idea %>" data-action="click->start-goal#fill"><%= idea %></button>
+        <% end %>
+      </div>
+
+      <div class="lp-start-goal__speech">
+        <p><%= t("start.goal_animal_line_1") %><br><%= t("start.goal_animal_line_2") %></p>
+        <%= image_tag "avatars/#{@animal_key}.webp", class: "lp-start-goal__animal", alt: "", decoding: "async" %>
+      </div>
+
+      <button type="submit" class="lp-start-goal__next" data-start-goal-target="next" <%= "disabled" if @goal_words.to_s.strip.blank? %>><%= t("start.goal_next") %></button>
+    <% end %>
+  </div>
 </section>

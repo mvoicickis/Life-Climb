@@ -1,0 +1,12 @@
+<% content_for :title, t("start.win_title") %>
+
+<section class="lp-start-animal lp-start-goal lp-start-win">
+  <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-animal__mountain", alt: "", decoding: "async" %>
+  <div class="lp-start-animal__fade" aria-hidden="true"></div>
+
+  <div class="lp-start-animal__body lp-start-goal__body lp-start-win__body">
+    <%= image_tag "avatars/#{@animal_key}.webp", class: "lp-start-goal__animal lp-start-win__animal", alt: "", decoding: "async" %>
+    <h1><%= t("start.win_title") %></h1>
+    <%= link_to t("start.goal_back"), start_goal_path, class: "lp-start-goal__back" %>
+  </div>
+</section>

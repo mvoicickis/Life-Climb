@@ -14,7 +14,8 @@
 }
 
 .lp-start-body:has(.lp-start-welcome),
-.lp-start-body:has(.lp-start-animal) {
+.lp-start-body:has(.lp-start-animal),
+.lp-start-body:has(.lp-start-goal) {
   background: var(--lp-ink);
 }
 
@@ -364,36 +365,179 @@
 }
 
 .lp-start-goal {
-  min-height: 100dvh;
-  box-sizing: border-box;
-  padding: calc(var(--lp-safe-top) + 1.5rem) 1.1rem calc(1.25rem + var(--lp-safe-bottom));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  background: var(--lp-paper);
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
-.lp-start-goal__animal {
-  width: 6.5rem;
-  height: 6.5rem;
-  border-radius: var(--lp-radius-pill);
-  object-fit: cover;
-  border: 3px solid var(--lp-surface);
-  box-shadow: var(--lp-shadow-card);
+.lp-start-goal__body {
+  gap: 0.7rem;
+  padding-top: calc(var(--lp-safe-top) + min(10dvh, 5.5rem));
 }
 
 .lp-start-goal h1 {
+  max-width: none;
+}
+
+.lp-start-goal__lead,
+.lp-start-goal__starters-lead,
+.lp-start-goal__kicker {
   margin: 0;
-  font-size: var(--lp-type-display-md);
-  font-weight: var(--lp-weight-900);
   text-align: center;
+  font-size: var(--lp-type-17);
+  line-height: 1.32;
+  font-weight: var(--lp-weight-800);
+  color: var(--lp-surface);
+}
+
+.lp-start-goal__kicker {
+  color: var(--lp-green);
+  overflow-wrap: anywhere;
+}
+
+.lp-start-goal__form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 0.7rem;
+}
+
+.lp-start-goal__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.lp-start-goal__field {
+  display: block;
+  min-width: 0;
+}
+
+.lp-start-goal__field input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--lp-tap);
+  height: 3.4rem;
+  padding: 0 1rem;
+  border-radius: var(--lp-radius-card);
+  border: 3px solid var(--lp-green);
+  background: var(--lp-surface);
   color: var(--lp-ink);
+  font-family: inherit;
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-800);
+}
+
+.lp-start-goal__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lp-start-goal__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--lp-tap);
+  min-width: 0;
+  padding: 0 0.9rem;
+  border-radius: var(--lp-radius-pill);
+  border: 2px solid var(--lp-surface);
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  font-family: inherit;
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-800);
+}
+
+.lp-start-goal__speech {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-top: auto;
+  min-width: 0;
+}
+
+.lp-start-goal__speech p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--lp-radius-card);
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  font-size: var(--lp-type-17);
+  line-height: 1.2;
+  font-weight: var(--lp-weight-900);
+}
+
+.lp-start-goal__animal {
+  flex: none;
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: var(--lp-radius-pill);
+  object-fit: cover;
+  border: 3px solid var(--lp-surface);
+}
+
+.lp-start-goal__next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: var(--lp-tap);
+  height: 3.5rem;
+  border: 0;
+  border-radius: var(--lp-radius-pill);
+  background: var(--lp-start-cta);
+  color: var(--lp-surface);
+  font-family: inherit;
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-900);
+  box-shadow: 0 0.3rem 0 var(--lp-forest-deep);
+}
+
+.lp-start-goal__next:disabled {
+  opacity: 0.45;
+}
+
+.lp-start-goal__keep,
+.lp-start-goal__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: var(--lp-tap);
+  min-width: 0;
+  padding: 0.4rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--lp-surface);
+  font-family: inherit;
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-800);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.lp-start-win__body {
+  align-items: center;
+  justify-content: center;
+}
+
+.lp-start-win__animal {
+  width: 6.5rem;
+  height: 6.5rem;
 }
 
 @media (max-height: 700px) {
   .lp-start-welcome__copy { gap: 0.3rem; }
   .lp-start-welcome__copy h1 { font-size: var(--lp-type-28); }
   .lp-start-animal__body { gap: 0.7rem; }
+  .lp-start-goal__body { gap: 0.5rem; padding-top: calc(var(--lp-safe-top) + 1.2rem); }
+  .lp-start-goal__animal { width: 3.8rem; height: 3.8rem; }
 }

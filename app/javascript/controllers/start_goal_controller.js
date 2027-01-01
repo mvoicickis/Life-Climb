@@ -1,0 +1,77 @@
+import { Controller } from "@hotwired/stimulus"
+
+// One tap sends the goal. Later taps do nothing until the answer is back.
+// If the internet drops, or the climber comes back to this page, Next works again.
+export default class extends Controller {
+  static targets = [ "field", "next" ]
+
+  connect() {
+    this.wake = this.wake.bind(this)
+    this.leaving = false
+    this.element.addEventListener("turbo:submit-end", this.wakeAfterFailure)
+    this.element.addEventListener("turbo:fetch-request-error", this.wake)
+    window.addEventListener("pageshow", this.wake)
+    this.sync()
+  }
+
+  disconnect() {
+    this.element.removeEventListener("turbo:submit-end", this.wakeAfterFailure)
+    this.element.removeEventListener("turbo:fetch-request-error", this.wake)
+    window.removeEventListener("pageshow", this.wake)
+    this.wake()
+  }
+
+  fill(event) {
+    if (!this.hasFieldTarget) return
+
+    this.fieldTarget.value = event.currentTarget.dataset.words || ""
+    this.sync()
+  }
+
+  typed() {
+    this.sync()
+  }
+
+  send(event) {
+    if (this.leaving) {
+      event.preventDefault()
+      return
+    }
+
+    const keep = event.submitter?.dataset?.keep === "1"
+    if (!keep && this.hasFieldTarget && !this.fieldTarget.value.trim()) {
+      event.preventDefault()
+      this.sync()
+      return
+    }
+
+    this.leaving = true
+    if (this.hasNextTarget) this.nextTarget.disabled = true
+    this.keepButtons.forEach((button) => {
+      button.disabled = true
+    })
+  }
+
+  wakeAfterFailure = (event) => {
+    if (!event.detail?.success) this.wake()
+  }
+
+  wake() {
+    this.leaving = false
+    this.keepButtons.forEach((button) => {
+      button.disabled = false
+    })
+    this.sync()
+  }
+
+  sync() {
+    if (!this.hasNextTarget) return
+
+    const hasText = this.hasFieldTarget && this.fieldTarget.value.trim().length > 0
+    this.nextTarget.disabled = this.leaving || !hasText
+  }
+
+  get keepButtons() {
+    return this.element.querySelectorAll("button[name=keep]")
+  }
+}
