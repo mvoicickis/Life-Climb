@@ -65,11 +65,16 @@ class NewStart
       if extra_word.present?
         return parts[0] if parts.one? && number?(parts[0])
         return parts[0] if parts.size == 2 && number?(parts[0]) && parts[1].casecmp?(extra_word)
-      elsif parts.one? && number?(parts[0])
-        return parts[0]
+      elsif money_amount?(text)
+        return text.to_s.strip
       end
 
       nil
+    end
+
+    # "300", "€300", "300 €" and "300 euros" are all an amount.
+    def self.money_amount?(text)
+      text.to_s.strip.match?(/\A(?:\p{Sc}\s?)?\d[\d.,]*k?(?:\s?(?:\p{Sc}|euros?|eur|dollars?|usd))?\z/i)
     end
 
     def self.number?(text)

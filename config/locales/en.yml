@@ -2344,7 +2344,7 @@ en:
     find_love_last_keys: [ "love", "girlfriend", "boyfriend", "dates", "dating", "amor", "novia", "novio" ]
     goal_lists:
       find_love:
-        keys: [ "find love", "find a relationship", "new relationship", "soulmate", "soul mate", "find a partner", "find a girlfriend", "find a boyfriend", "find a wife", "find a husband", "find wife", "find husband", "get a girlfriend", "get a boyfriend", "get a wife", "get a husband", "first dates", "new people", "new groups", "encontrar el amor", "encontrar pareja" ]
+        keys: [ "find love", "find a relationship", "new relationship", "soulmate", "soul mate", "find a partner", "find partner", "find a girlfriend", "find a boyfriend", "find a wife", "find a husband", "find wife", "find husband", "get a girlfriend", "get a boyfriend", "get a wife", "get a husband", "first dates", "new people", "new groups", "encontrar el amor", "encontrar pareja" ]
         question: "What will you do to meet someone?"
         goals:
           - emoji: "💛"
@@ -2378,7 +2378,7 @@ en:
           - emoji: "📅"
             words: "Pick a day to meet"
       write:
-        keys: [ "write a book", "write my book", "writing a book", "finish my book", "novel", "author", "escribir un libro" ]
+        keys: [ "write a book", "write my book", "write book", "writing a book", "finish my book", "novel", "author", "escribir un libro" ]
         question: "How many pages?"
         goals:
           - emoji: "✏️"
@@ -2446,7 +2446,7 @@ en:
           - emoji: "💬"
             words: "Tell one friend about it"
       job:
-        keys: [ "new job", "a job", "better job", "good job", "dream job", "find work", "job letters", "trabajo", "empleo" ]
+        keys: [ "new job", "a job", "better job", "good job", "dream job", "find work", "find job", "get job", "job letters", "trabajo", "empleo" ]
         question: "What will you do to get it?"
         goals:
           - emoji: "✉️"
@@ -2472,7 +2472,7 @@ en:
           - emoji: "🖼️"
             words: "Find a photo of it"
       money:
-        keys: [ "save", "saving", "savings", "ahorrar" ]
+        keys: [ "save", "saving", "savings", "money", "ahorrar" ]
         question: "How much?"
         goals:
           - emoji: "💰"

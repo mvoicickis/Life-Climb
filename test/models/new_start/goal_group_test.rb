@@ -106,6 +106,10 @@ class NewStart::GoalGroupTest < ActiveSupport::TestCase
     assert_equal "Read 10 books", NewStart::GoalGroup.whole_goal("Read more books", "10 books")
     assert_equal "Earn 300 more a month", NewStart::GoalGroup.whole_goal("Earn more", "300")
     assert_equal "Earn 1,000 more a month", NewStart::GoalGroup.whole_goal("Make more money", "1,000")
+    assert_equal "Earn 300 € more a month", NewStart::GoalGroup.whole_goal("Make more money", "300 €")
+    assert_equal "Earn 300 euros more a month", NewStart::GoalGroup.whole_goal("Make more money", "300 euros")
+    assert_equal "Earn $300 more a month", NewStart::GoalGroup.whole_goal("Make more money", "$300")
+    assert_equal "300 a month", NewStart::GoalGroup.whole_goal("Make more money", "300 a month")
   end
 
   test "longer own answers stay as typed" do

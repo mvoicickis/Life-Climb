@@ -250,7 +250,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert picked.present?
     assert_includes picked, "left:"
     assert_no_match(/right:/, picked)
-    assert_includes picked, "var(--lp-green)"
+    assert_includes picked, "var(--lp-start-cta)"
     assert_includes picked, "var(--lp-surface)"
   end
 

@@ -57,7 +57,7 @@ class NewStart::WinIdeasTest < ActiveSupport::TestCase
   end
 
   test "money goals get the money ideas" do
-    %w[save saving savings].each do |word|
+    %w[save money saving savings].each do |word|
       assert_equal "money", NewStart::WinIdeas.group_for("I want to #{word}"), word
     end
     assert_equal "money", NewStart::WinIdeas.group_for("Save 10k")
@@ -92,6 +92,11 @@ class NewStart::WinIdeasTest < ActiveSupport::TestCase
       "Spend more time with family" => "love",
       "Fall in love with my wife again" => "love",
       "Get a job I love" => "job",
+      "Find job" => "job",
+      "Find partner" => "find_love",
+      "Write book" => "write",
+      "Money" => "money",
+      "Make more money" => "earn",
       "Save my business" => "business",
       "Write a song" => "music",
       "Write a book" => "write",

@@ -354,26 +354,30 @@
 }
 
 .lp-start-animal__card.is-picked {
+  border-width: 5px;
   border-color: var(--lp-green);
 }
 
 .lp-start-animal__check {
   position: absolute;
-  top: 0.45rem;
-  left: 0.45rem;
+  top: 0.6rem;
+  left: 0.6rem;
   z-index: 1;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 3px solid var(--lp-surface);
   border-radius: var(--lp-radius-pill);
-  background: var(--lp-green);
+  background: var(--lp-start-cta);
   color: var(--lp-surface);
-  font-size: var(--lp-type-15);
-  font-weight: var(--lp-weight-900);
-  line-height: 1;
-  font-style: normal;
+}
+
+.lp-start-animal__check svg {
+  width: 1.35rem;
+  height: 1.35rem;
 }
 
 .lp-start-animal__photo {
