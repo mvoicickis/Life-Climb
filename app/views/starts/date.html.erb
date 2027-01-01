@@ -1,0 +1,60 @@
+<% content_for :title, t("start.date_title") %>
+<%
+  sign_text = @goal_words.to_s.strip.presence || "?"
+  sign_long = NewStart.sign_long?(sign_text)
+  pick_words = @picked_day.present? ? NewStart.day_name(@picked_day) : t("start.date_pick")
+%>
+
+<section class="lp-start-date">
+  <div class="lp-start-date__scene" aria-hidden="true">
+    <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-date__mountain", alt: "", decoding: "sync", fetchpriority: "high" %>
+    <div class="lp-start-frame__sign<%= " is-long" if sign_long %>">
+      <small><%= t("start.goal_label") %></small>
+      <b><%= sign_text %></b>
+    </div>
+  </div>
+  <div class="lp-start-date__shade" aria-hidden="true"></div>
+
+  <div class="lp-start-date__window"
+       data-controller="start-date browser-timezone"
+       data-start-date-three-months-value="<%= @three_months_on.iso8601 %>"
+       data-start-date-year-value="<%= @year_on.iso8601 %>"
+       data-start-date-words-value="<%= { one: t("start.date_days_one"), other: t("start.date_days_other"), pick: t("start.date_pick") }.to_json %>">
+    <p class="lp-start-date__goal"><%= @goal_words %></p>
+    <h1><%= t("start.date_title") %></h1>
+
+    <% if @date_error.present? %>
+      <p class="lp-start-goal__alert" role="alert"><%= @date_error %></p>
+    <% end %>
+
+    <%= form_with url: start_date_path, method: :post, class: "lp-start-date__form", data: { action: "submit->start-date#send" } do %>
+      <%= hidden_field_tag :time_zone, "", data: { browser_timezone_target: "field" } %>
+      <%= hidden_field_tag :choice, @date_choice, data: { start_date_target: "choice" } %>
+      <%= hidden_field_tag :day, @picked_day&.iso8601, data: { start_date_target: "day" } %>
+
+      <div class="lp-start-date__choices">
+        <button type="button" class="lp-start-date__choice<%= " is-picked" if @date_choice == "three_months" %>" data-choice="three_months" data-action="click->start-date#pick"><%= t("start.date_three_months") %></button>
+
+        <label class="lp-start-date__choice<%= " is-picked" if @date_choice == "day" %>" data-choice="day">
+          <span data-start-date-target="pick"><%= pick_words %></span>
+          <input type="date"
+                 form=""
+                 class="lp-start-date__calendar"
+                 min="<%= @min_day.iso8601 %>"
+                 max="<%= @max_day.iso8601 %>"
+                 value="<%= @picked_day&.iso8601 %>"
+                 aria-label="<%= t("start.date_pick") %>"
+                 data-start-date-target="calendar"
+                 data-action="change->start-date#pickFromCalendar">
+        </label>
+
+        <button type="button" class="lp-start-date__choice<%= " is-picked" if @date_choice == "year" %>" data-choice="year" data-action="click->start-date#pick"><%= t("start.date_year") %></button>
+        <button type="button" class="lp-start-date__choice<%= " is-picked" if @date_choice == "none" %>" data-choice="none" data-action="click->start-date#pick"><%= t("start.date_none") %></button>
+      </div>
+
+      <p class="lp-start-date__left" data-start-date-target="left"><%= @days_to_go %></p>
+
+      <button type="submit" class="lp-start-goal__next" data-start-date-target="next" <%= "disabled" if @date_choice.blank? %>><%= t("start.date_next") %></button>
+    <% end %>
+  </div>
+</section>

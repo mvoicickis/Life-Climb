@@ -1,15 +1,28 @@
 <% content_for :title, t("start.day_title") %>
-
-<%= render layout: "starts/sheet", locals: {
-  animal_key: @animal_key,
-  line_1: t("start.won_animal_line_1"),
-  line_2: t("start.won_animal_line_2"),
-  back_path: start_won_path,
-  step: 3,
-  sign_words: @goal_words,
-  fallback_words: @goal_words,
-  camp: true
-} do %>
-  <h1><%= t("start.day_title") %></h1>
-  <p class="lp-start-now__battle"><%= @win_words %></p>
+<% content_for :head do %>
+  <link rel="preload" href="<%= asset_path("avatars/cut/#{@animal_key}.webp") %>" as="image" fetchpriority="high">
 <% end %>
+
+<section class="lp-start-day">
+  <div class="lp-start-day__rays" aria-hidden="true"></div>
+  <div class="lp-start-day__confetti" aria-hidden="true">
+    <% 18.times do %>
+      <i></i>
+    <% end %>
+  </div>
+
+  <h1>
+    <span class="lp-start-day__big"><%= t("start.day_big") %></span>
+    <span class="lp-start-day__climbed"><%= t("start.day_climbed") %></span>
+  </h1>
+
+  <div class="lp-start-day__animal lp-start-day__animal--<%= @animal_key %>">
+    <%= image_tag "avatars/cut/#{@animal_key}.webp", alt: "", decoding: "sync", fetchpriority: "high" %>
+  </div>
+
+  <div class="lp-start-day__sheet">
+    <p class="lp-start-day__forever"><%= t("start.day_forever") %></p>
+    <p class="lp-start-day__note"><%= t("start.day_counts") %><br><%= t("start.day_never_zero") %></p>
+    <%= link_to t("start.day_next"), start_date_path, class: "lp-start-goal__next" %>
+  </div>
+</section>

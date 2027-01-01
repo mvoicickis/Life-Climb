@@ -110,6 +110,41 @@ class NewStart
     draft_for(user)["later"] == true
   end
 
+  def self.date_choice(user)
+    draft_for(user)["date_choice"].to_s.presence
+  end
+
+  def self.start_journey(user)
+    return if user.blank?
+
+    user.life_journeys.active.order(id: :desc).find do |item|
+      item.setup_flag(Onboarding::Bootstrap::BOOTSTRAP_FLAG) == "true"
+    end
+  end
+
+  def self.start_goal(user)
+    journey = start_journey(user)
+    return if journey.blank?
+
+    user.strategy_goals.where(life_journey_id: journey.id).for_kind("goal").first
+  end
+
+  def self.day_name(date)
+    return "" if date.blank?
+
+    far = (date - Date.current).abs > 300
+    far ? I18n.l(date, format: "%-d %B %Y") : I18n.l(date, format: "%-d %B")
+  end
+
+  def self.days_to_go(due_on)
+    return if due_on.blank?
+
+    days = (due_on - Date.current).to_i
+    return if days < 1
+
+    days == 1 ? I18n.t("start.date_days_one") : I18n.t("start.date_days_other", count: days)
+  end
+
   def self.in_user_zone(user)
     zone = user&.notification_preference&.time_zone
     found = Time.find_zone(zone) if zone.present?
@@ -123,9 +158,7 @@ class NewStart
   def self.first_battle(user)
     return if user.blank?
 
-    journey = user.life_journeys.active.order(id: :desc).find do |item|
-      item.setup_flag(Onboarding::Bootstrap::BOOTSTRAP_FLAG) == "true"
-    end
+    journey = start_journey(user)
     return if journey.blank?
 
     camp_id = journey.setup_flag(Onboarding::Bootstrap::FIRST_CAMP_ID_FLAG).to_i
@@ -166,7 +199,7 @@ class NewStart
     elsif words.blank?
       helpers.start_goal_path
     elsif first_battle_won?(user)
-      helpers.start_won_path
+      date_choice(user).present? ? helpers.start_save_path : helpers.start_won_path
     elsif first_battle_open?(user)
       helpers.start_now_path
     elsif goal_ready?(user)
