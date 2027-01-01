@@ -19,6 +19,11 @@ Rails.application.routes.draw do
   get "start/win", to: "starts#win", as: :start_win
   post "start/win", to: "starts#save_win"
   get "start/now", to: "starts#now", as: :start_now
+  post "start/now", to: "starts#save_now"
+  get "start/later", to: "starts#later", as: :start_later
+  post "start/later", to: "starts#save_later"
+  get "start/won", to: "starts#won", as: :start_won
+  get "start/day", to: "starts#day", as: :start_day
   get "blog", to: "blog#index", as: :blog
   get "blog/:slug", to: "blog#show", as: :blog_post
   get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }

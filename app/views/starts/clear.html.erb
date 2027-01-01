@@ -39,6 +39,6 @@
     <% end %>
 
     <button type="submit" class="lp-start-goal__next" data-start-goal-target="next" <%= "disabled" if typed.blank? %>><%= t("start.goal_next") %></button>
-    <button type="submit" name="keep" value="1" class="lp-start-goal__keep" data-keep="1"><%= t("start.clear_keep", goal: keep_goal) %></button>
+    <button type="submit" name="keep" value="1" class="lp-start-goal__keep<%= " is-away" if typed.present? %>" data-keep="1" <%= "aria-hidden=true tabindex=-1" if typed.present? %>><%= t("start.clear_keep", goal: keep_goal) %></button>
   <% end %>
 <% end %>

@@ -106,15 +106,62 @@ class NewStart
     "#{text[0, limit - 1]}…"
   end
 
+  def self.later?(user)
+    draft_for(user)["later"] == true
+  end
+
+  def self.in_user_zone(user)
+    zone = user&.notification_preference&.time_zone
+    found = Time.find_zone(zone) if zone.present?
+    if found
+      Time.use_zone(found) { yield }
+    else
+      yield
+    end
+  end
+
+  def self.first_battle(user)
+    return if user.blank?
+
+    journey = user.life_journeys.active.order(id: :desc).find do |item|
+      item.setup_flag(Onboarding::Bootstrap::BOOTSTRAP_FLAG) == "true"
+    end
+    return if journey.blank?
+
+    camp_id = journey.setup_flag(Onboarding::Bootstrap::FIRST_CAMP_ID_FLAG).to_i
+    return if camp_id.zero?
+
+    camp = user.strategy_goals
+      .where(life_journey_id: journey.id)
+      .for_kind("project")
+      .not_holding
+      .find_by(id: camp_id)
+    return if camp.blank?
+
+    user.strategy_goals
+      .where(life_journey_id: journey.id, parent_id: camp.id)
+      .for_kind("day")
+      .not_holding
+      .order(:id)
+      .first
+  end
+
+  def self.first_battle_won?(user)
+    first_battle(user)&.completed?
+  end
+
   def self.resume_path(user)
     helpers = Rails.application.routes.url_helpers
     words = goal_words(user)
+    battle = first_battle(user)
 
     if !animal_picked?(user)
       helpers.start_path
     elsif words.blank?
       helpers.start_goal_path
-    elsif win_ready?(user) && goal_ready?(user)
+    elsif battle&.completed?
+      helpers.start_won_path
+    elsif battle.present?
       helpers.start_now_path
     elsif goal_ready?(user)
       helpers.start_win_path

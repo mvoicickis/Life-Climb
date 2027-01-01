@@ -74,31 +74,12 @@ class NewStart
 
       goal.update!(title: @goal_words)
 
-      battle = first_battle(journey)
+      battle = NewStart.first_battle(@user)
       raise Error, "battle missing" if battle.blank?
       return if battle.completed?
 
       battle.update!(title: @win_words)
       Strategy::CascadeToDaily.sync_goal!(user: @user, goal: battle)
-    end
-
-    def first_battle(journey)
-      camp_id = journey.setup_flag(Onboarding::Bootstrap::FIRST_CAMP_ID_FLAG).to_i
-      return if camp_id.zero?
-
-      camp = @user.strategy_goals
-        .where(life_journey_id: journey.id)
-        .for_kind("project")
-        .not_holding
-        .find_by(id: camp_id)
-      return if camp.blank?
-
-      @user.strategy_goals
-        .where(life_journey_id: journey.id, parent_id: camp.id)
-        .for_kind("day")
-        .not_holding
-        .order(:id)
-        .first
     end
   end
 end

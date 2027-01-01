@@ -36,14 +36,24 @@ class NewStart::WinIdeasTest < ActiveSupport::TestCase
     assert_equal ideas("language"), NewStart::WinIdeas.for("Learn Italian")
   end
 
+  test "trip goals get the trip ideas" do
+    %w[trip travel buy].each do |word|
+      assert_equal "trip", NewStart::WinIdeas.group_for("I want to #{word}"), word
+    end
+    assert_equal "trip", NewStart::WinIdeas.group_for("Save for a trip")
+    assert_equal ideas("trip"), NewStart::WinIdeas.for("Save for a trip")
+    assert_equal [ "Put 1 coin in a jar", "Write down the price", "Find a photo of it" ], ideas("trip").map { |idea| idea[:words] }
+  end
+
   test "money goals get the money ideas" do
-    %w[save money trip travel buy debt debts saving savings loan loans].each do |word|
+    %w[save money debt debts saving savings loan loans].each do |word|
       assert_equal "money", NewStart::WinIdeas.group_for("I want to #{word}"), word
     end
     assert_equal "money", NewStart::WinIdeas.group_for("Save 10k")
     assert_equal "money", NewStart::WinIdeas.group_for("Pay off 500")
     assert_equal "money", NewStart::WinIdeas.group_for("Save 1,000")
-    assert_equal ideas("money"), NewStart::WinIdeas.for("Save for a trip")
+    assert_equal ideas("money"), NewStart::WinIdeas.for("Save money")
+    assert_equal [ "Put 1 coin in a jar", "See how much you have now", "Write down one thing you bought" ], ideas("money").map { |idea| idea[:words] }
   end
 
   test "book goals get the book ideas" do
@@ -71,6 +81,10 @@ class NewStart::WinIdeasTest < ActiveSupport::TestCase
     assert NewStart::WinIdeas.our_idea?("Put your shoes by the door")
     assert NewStart::WinIdeas.our_idea?("Send a kind message")
     assert NewStart::WinIdeas.our_idea?("Learn one new word")
+    assert NewStart::WinIdeas.our_idea?("Write down the price")
+    assert NewStart::WinIdeas.our_idea?("Find a photo of it")
+    assert NewStart::WinIdeas.our_idea?("See how much you have now")
+    assert NewStart::WinIdeas.our_idea?("Write down one thing you bought")
     assert_not NewStart::WinIdeas.our_idea?("Walk the dog")
     assert_not NewStart::WinIdeas.our_idea?("")
   end

@@ -5,7 +5,7 @@ class NewStart
   # A number may touch the word ("10kg"). "10k" alone is no sport: it can be followers.
   # Love is checked first, so "Save my marriage" is not a money goal.
   class WinIdeas
-    GROUPS = %w[love sport language money books music].freeze
+    GROUPS = %w[love sport language trip money books music].freeze
 
     def self.for(goal)
       ideas_for(group_for(goal))

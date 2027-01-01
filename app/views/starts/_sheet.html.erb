@@ -16,6 +16,10 @@
   <%# The scene keeps the picture's shape, so the sign stays on the peak when the keyboard opens. %>
   <div class="lp-start-frame__scene" data-start-frame-target="scene">
     <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-frame__mountain", alt: "", decoding: "sync", fetchpriority: "high" %>
+    <% if local_assigns[:camp] %>
+      <%= image_tag "camp_tent_green.webp", class: "lp-start-frame__tent", alt: "", decoding: "sync" %>
+      <span class="lp-start-frame__camp"><%= t("start.first_camp") %></span>
+    <% end %>
     <div class="lp-start-frame__sign<%= " is-long" if sign_long %>" data-start-frame-target="sign">
       <small><%= t("start.goal_label") %></small>
       <b data-start-frame-target="signWords"><%= sign_text %></b>
