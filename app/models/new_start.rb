@@ -8,7 +8,7 @@ class NewStart
   SETTING_KEY = "feature.new_start"
   WORDS_MAX = 50
   SIGN_LONG_AFTER = 20
-  CLEAR_CUT_AFTER = 18
+  CLEAR_CUT_AFTER = 12
   LEFT_HINT_AT = 10
 
   def self.open?(cookies:, user:)

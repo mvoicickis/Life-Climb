@@ -26,7 +26,7 @@ class NewStart::WinIdeasTest < ActiveSupport::TestCase
   end
 
   test "language goals get the language ideas" do
-    [ "Learn English", "speak Spanish", "German please", "a language" ].each do |goal|
+    [ "Learn English", "speak Spanish", "German please", "a language", "Learn languages" ].each do |goal|
       assert_equal "language", NewStart::WinIdeas.group_for(goal), goal
     end
     NewStart.language_names.each do |name|
@@ -37,7 +37,7 @@ class NewStart::WinIdeasTest < ActiveSupport::TestCase
   end
 
   test "money goals get the money ideas" do
-    %w[save money trip travel buy debt savings loan].each do |word|
+    %w[save money trip travel buy debt debts saving savings loan loans].each do |word|
       assert_equal "money", NewStart::WinIdeas.group_for("I want to #{word}"), word
     end
     assert_equal "money", NewStart::WinIdeas.group_for("Save 10k")

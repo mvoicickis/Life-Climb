@@ -371,6 +371,19 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a goal over 12 letters gets the short bubble, so no word stands alone" do
+    guest_with_animal!
+
+    post start_goal_path, params: { goal: "Save money" }
+    follow_redirect!
+    assert_select ".lp-start-frame__bubble", text: /Save money is/
+
+    post start_goal_path, params: { goal: "Learn a language" }
+    follow_redirect!
+    assert_select ".lp-start-frame__bubble", text: /That is/
+    assert_select ".lp-start-frame__bubble", text: /Learn a language/, count: 0
+  end
+
   test "all six old starter ideas still skip 1.4" do
     guest_with_animal!
 

@@ -2337,7 +2337,7 @@ en:
           - emoji: "👋"
             words: "Meet friends 12 times"
       debt:
-        keys: [ "debt", "debts", "debt-free", "loan" ]
+        keys: [ "debt", "debts", "debt-free", "loan", "loans", "pay off" ]
         question: "How much do you want to pay off?"
         ideas:
           - emoji: "💳"
@@ -2347,7 +2347,7 @@ en:
           - emoji: "💳"
             words: "Pay off 5,000"
       money:
-        keys: [ "save", "saving", "savings", "money" ]
+        keys: [ "save", "saving", "savings" ]
         question: "How much?"
         ideas:
           - emoji: "💰"
@@ -2408,7 +2408,7 @@ en:
           - emoji: "💧"
             words: "Drink a glass of water"
       language:
-        keys: [ "language", "speak" ]
+        keys: [ "language", "languages", "speak" ]
         ideas:
           - emoji: "💬"
             words: "Learn one new word"
@@ -2417,7 +2417,7 @@ en:
           - emoji: "👋"
             words: "Say hello out loud"
       money:
-        keys: [ "save", "money", "trip", "travel", "buy", "debt", "pay off", "savings", "loan" ]
+        keys: [ "save", "money", "trip", "travel", "buy", "debt", "debts", "pay off", "saving", "savings", "loan", "loans" ]
         ideas:
           - emoji: "🪙"
             words: "Put 1 coin in a jar"

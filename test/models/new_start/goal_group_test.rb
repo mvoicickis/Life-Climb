@@ -16,19 +16,26 @@ class NewStart::GoalGroupTest < ActiveSupport::TestCase
   end
 
   test "debt goals ask how much to pay off" do
-    [ "debt", "debts", "debt-free", "loan" ].each do |word|
+    [ "debt", "debts", "debt-free", "loan", "loans" ].each do |word|
       assert_equal "debt", NewStart::GoalGroup.for("My #{word}"), word
     end
+    assert_equal "debt", NewStart::GoalGroup.for("Pay off my car")
     assert_equal "How much do you want to pay off?", NewStart::GoalGroup.question_for("Get out of debt")
     assert_equal idea_words("debt"), NewStart::GoalGroup.ideas_for("Get out of debt").map { |idea| idea[:words] }
   end
 
   test "money goals ask how much" do
-    %w[save saving savings money].each do |word|
+    %w[save saving savings].each do |word|
       assert_equal "money", NewStart::GoalGroup.for("I want to #{word}"), word
     end
     assert_equal "How much?", NewStart::GoalGroup.question_for("Save money")
     assert_equal idea_words("money"), NewStart::GoalGroup.ideas_for("Save money").map { |idea| idea[:words] }
+  end
+
+  test "a goal to earn money is not a goal to save" do
+    assert_nil NewStart::GoalGroup.for("Make more money")
+    assert_equal [], NewStart::GoalGroup.ideas_for("Make more money")
+    assert_equal "3000", NewStart::GoalGroup.whole_goal("Make more money", "3000")
   end
 
   test "language goals ask which one" do
