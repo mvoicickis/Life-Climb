@@ -8,6 +8,9 @@
   --lp-start-party-shadow: #0e6a30;
   --lp-start-party-ink: #16231b;
   --lp-start-party-muted: #526057;
+  --lp-start-party-blue: #4f8cff;
+  --lp-start-party-coral: #ff7b7b;
+  --lp-start-party-violet: #b78cff;
   --lp-start-choice-line: #d4ddd6;
   --lp-start-choice-on: #e6f5ea;
   --lp-start-night: #0b1830;
@@ -894,6 +897,8 @@
 
 .lp-start-day {
   position: relative;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   width: min(100%, 30rem);
   min-height: 100dvh;
@@ -924,30 +929,32 @@
   background: var(--lp-start-path);
 }
 
-.lp-start-day__confetti i:nth-child(3n) { background: var(--lp-green); }
-.lp-start-day__confetti i:nth-child(3n + 1) { background: var(--lp-surface); }
-.lp-start-day__confetti i:nth-child(1) { left: 64%; top: 30%; transform: rotate(12deg); }
-.lp-start-day__confetti i:nth-child(2) { left: 38%; top: 34%; transform: rotate(47deg); }
-.lp-start-day__confetti i:nth-child(3) { left: 52%; top: 23%; transform: rotate(94deg); }
-.lp-start-day__confetti i:nth-child(4) { left: 62%; top: 35%; transform: rotate(141deg); }
-.lp-start-day__confetti i:nth-child(5) { left: 29%; top: 28%; transform: rotate(8deg); }
-.lp-start-day__confetti i:nth-child(6) { left: 69%; top: 25%; transform: rotate(55deg); }
-.lp-start-day__confetti i:nth-child(7) { left: 44%; top: 38%; transform: rotate(102deg); }
-.lp-start-day__confetti i:nth-child(8) { left: 38%; top: 21%; transform: rotate(149deg); }
-.lp-start-day__confetti i:nth-child(9) { left: 75%; top: 33%; transform: rotate(16deg); }
-.lp-start-day__confetti i:nth-child(10) { left: 25%; top: 34%; transform: rotate(63deg); }
-.lp-start-day__confetti i:nth-child(11) { left: 63%; top: 20%; transform: rotate(110deg); }
-.lp-start-day__confetti i:nth-child(12) { left: 59%; top: 40%; transform: rotate(157deg); }
-.lp-start-day__confetti i:nth-child(13) { left: 23%; top: 24%; transform: rotate(24deg); }
-.lp-start-day__confetti i:nth-child(14) { left: 82%; top: 27%; transform: rotate(71deg); }
-.lp-start-day__confetti i:nth-child(15) { left: 31%; top: 40%; transform: rotate(118deg); }
-.lp-start-day__confetti i:nth-child(16) { left: 46%; top: 17%; transform: rotate(165deg); }
-.lp-start-day__confetti i:nth-child(17) { left: 77%; top: 38%; transform: rotate(32deg); }
-.lp-start-day__confetti i:nth-child(18) { left: 14%; top: 30%; transform: rotate(79deg); }
+.lp-start-day__confetti i:nth-child(5n) { background: var(--lp-start-party-blue); }
+.lp-start-day__confetti i:nth-child(5n + 1) { background: var(--lp-surface); }
+.lp-start-day__confetti i:nth-child(5n + 2) { background: var(--lp-start-party-coral); }
+.lp-start-day__confetti i:nth-child(5n + 3) { background: var(--lp-start-party-violet); }
+.lp-start-day__confetti i:nth-child(1) { left: 6%; top: 8%; transform: rotate(12deg); }
+.lp-start-day__confetti i:nth-child(2) { left: 91%; top: 6%; transform: rotate(47deg); }
+.lp-start-day__confetti i:nth-child(3) { left: 12%; top: 19%; transform: rotate(94deg); }
+.lp-start-day__confetti i:nth-child(4) { left: 88%; top: 17%; transform: rotate(141deg); }
+.lp-start-day__confetti i:nth-child(5) { left: 5%; top: 27%; transform: rotate(8deg); }
+.lp-start-day__confetti i:nth-child(6) { left: 94%; top: 26%; transform: rotate(55deg); }
+.lp-start-day__confetti i:nth-child(7) { left: 22%; top: 24%; transform: rotate(102deg); }
+.lp-start-day__confetti i:nth-child(8) { left: 79%; top: 23%; transform: rotate(149deg); }
+.lp-start-day__confetti i:nth-child(9) { left: 10%; top: 35%; transform: rotate(16deg); }
+.lp-start-day__confetti i:nth-child(10) { left: 91%; top: 36%; transform: rotate(63deg); }
+.lp-start-day__confetti i:nth-child(11) { left: 36%; top: 23.5%; transform: rotate(110deg); }
+.lp-start-day__confetti i:nth-child(12) { left: 65%; top: 24%; transform: rotate(157deg); }
+.lp-start-day__confetti i:nth-child(13) { left: 3%; top: 44%; transform: rotate(24deg); }
+.lp-start-day__confetti i:nth-child(14) { left: 96%; top: 46%; transform: rotate(71deg); }
+.lp-start-day__confetti i:nth-child(15) { left: 17%; top: 30%; transform: rotate(118deg); }
+.lp-start-day__confetti i:nth-child(16) { left: 84%; top: 31%; transform: rotate(165deg); }
+.lp-start-day__confetti i:nth-child(17) { left: 7%; top: 53%; transform: rotate(32deg); }
+.lp-start-day__confetti i:nth-child(18) { left: 93%; top: 55%; transform: rotate(79deg); }
 
 .lp-start-day h1 {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   margin: 0;
   padding: calc(var(--lp-safe-top) + 2.4rem) 1rem 0;
   text-align: center;
@@ -968,32 +975,36 @@
   font-size: 2.75rem;
 }
 
+/* The animal gets the room between the words and the sheet, so it never covers the words.
+   The picture is cut off straight on one side: that side stands at the edge of the screen. */
 .lp-start-day__animal {
-  position: absolute;
-  left: 50%;
-  bottom: 16.75rem;
-  z-index: 1;
-  width: min(22.75rem, 94%);
-  transform: translateX(-50%);
+  position: relative;
+  flex: 1 1 0;
+  min-height: 9rem;
+  margin: 0.75rem 0 -2rem;
   pointer-events: none;
 }
 
 .lp-start-day__animal img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+
+.lp-start-day__animal--bird img {
+  object-position: left bottom;
 }
 
 .lp-start-day__sheet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
+  position: relative;
+  z-index: 3;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  min-height: 16.75rem;
+  min-height: 14rem;
   padding: 1.5rem 1.35rem calc(1.5rem + var(--lp-safe-bottom));
   border-radius: 1.875rem 1.875rem 0 0;
   background: var(--lp-surface);
@@ -1035,7 +1046,7 @@
   position: absolute;
   top: 0;
   left: 50%;
-  width: 100%;
+  height: max(100%, calc(min(100vw, 30rem) * 661 / 390));
   aspect-ratio: 390 / 661;
   transform: translateX(-50%);
   filter: blur(5px);
@@ -1144,7 +1155,7 @@
 
 .lp-start-date__left {
   margin: 0;
-  min-height: 1.25rem;
+  min-height: 1.32em;
   font-size: var(--lp-type-17);
   line-height: 1.32;
   font-weight: var(--lp-weight-800);
@@ -1156,10 +1167,10 @@
   .lp-start-day h1 { padding-top: calc(var(--lp-safe-top) + 1.2rem); }
   .lp-start-day__big { font-size: 4.5rem; }
   .lp-start-day__climbed { font-size: 2.1rem; }
-  .lp-start-day__animal { bottom: 14.5rem; width: min(18rem, 88%); }
-  .lp-start-day__sheet { min-height: 14.5rem; padding-top: 1.1rem; }
+  .lp-start-day__animal { margin-top: 0.5rem; }
+  .lp-start-day__sheet { min-height: 0; padding-top: 1.1rem; }
   .lp-start-date__window { margin-top: max(3.5rem, 10dvh); gap: 0.75rem; padding: 1.15rem 1.05rem; }
-  .lp-start-date h1 { font-size: var(--lp-type-28); }
+  .lp-start-date h1 { font-size: 1.5rem; }
   .lp-start-date__choice { height: var(--lp-tap); font-size: var(--lp-type-15); }
 }
 

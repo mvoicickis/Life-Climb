@@ -6,8 +6,8 @@
 <section class="lp-start-day">
   <div class="lp-start-day__rays" aria-hidden="true"></div>
   <div class="lp-start-day__confetti" aria-hidden="true">
-    <% 18.times do |index| %>
-      <i style="--i: <%= index %>"></i>
+    <% 18.times do %>
+      <i></i>
     <% end %>
   </div>
 
@@ -16,7 +16,7 @@
     <span class="lp-start-day__climbed"><%= t("start.day_climbed") %></span>
   </h1>
 
-  <div class="lp-start-day__animal">
+  <div class="lp-start-day__animal lp-start-day__animal--<%= @animal_key %>">
     <%= image_tag "avatars/cut/#{@animal_key}.webp", alt: "", decoding: "sync", fetchpriority: "high" %>
   </div>
 

@@ -17,8 +17,6 @@
 
   <div class="lp-start-date__window"
        data-controller="start-date browser-timezone"
-       data-start-date-choice-value="<%= @date_choice %>"
-       data-start-date-picked-value="<%= @picked_day&.iso8601 %>"
        data-start-date-three-months-value="<%= @three_months_on.iso8601 %>"
        data-start-date-year-value="<%= @year_on.iso8601 %>"
        data-start-date-words-value="<%= { one: t("start.date_days_one"), other: t("start.date_days_other"), pick: t("start.date_pick") }.to_json %>">

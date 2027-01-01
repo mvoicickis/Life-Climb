@@ -271,6 +271,7 @@ class StartsController < ApplicationController
       # No message in the log: a database error can hold the climber's own words.
       Rails.logger.error("[NewStart] goal date save failed: #{e.class} at #{e.backtrace&.first}")
       load_date_screen
+      keep_sent_date
       @date_error = t("start.not_saved")
       render :date, status: :unprocessable_entity
       return
@@ -466,6 +467,13 @@ class StartsController < ApplicationController
     @three_months_on = @today.advance(months: 3)
     @year_on = @today.advance(years: 1)
     @days_to_go = @date_choice.present? && @date_choice != "none" ? NewStart.days_to_go(@goal_due_on) : nil
+  end
+
+  # The save failed, but the pick was fine: "Tap to try again" needs it on the page.
+  def keep_sent_date
+    @date_choice = params[:choice].to_s
+    @picked_day = @date_choice == "day" ? Date.iso8601(params[:day].to_s) : nil
+    @days_to_go = nil
   end
 
   def redirect_after_first_win

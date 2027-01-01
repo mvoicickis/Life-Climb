@@ -67,6 +67,7 @@ class StartsDateTest < ActionDispatch::IntegrationTest
     assert_includes source, "dayName"
     assert_includes source, "turbo:submit-end"
     assert_includes source, "pageshow"
+    assert_includes source, "this.mark(this.choiceTarget.value, this.dayTarget.value)"
     lib = Rails.root.join("app/javascript/lib/aim_date.js").read
     assert_includes lib, "export function dayName"
   end
@@ -370,6 +371,9 @@ class StartsDateTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_match "Not saved. Tap to try again.", response.body
+    assert_select "button.is-picked[data-choice=year]"
+    assert_select "input[name=choice][value=year]"
+    assert_select "button[type=submit]:not([disabled])", text: "Next"
     assert_match "When do you want to reach the top?", response.body
     assert_equal before_due, goal.reload.due_on
     assert_nil guest.reload.start_draft["date_choice"]

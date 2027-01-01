@@ -5,8 +5,6 @@ import { dayName, daysLeft, inDays } from "lib/aim_date"
 export default class extends Controller {
   static targets = [ "choice", "day", "calendar", "pick", "left", "next" ]
   static values = {
-    choice: String,
-    picked: String,
     threeMonths: String,
     year: String,
     words: Object
@@ -20,7 +18,8 @@ export default class extends Controller {
     window.addEventListener("pageshow", this.wake)
     this.calendarTarget.min = inDays(1)
     this.calendarTarget.max = this.maxDay()
-    if (this.choiceValue) this.mark(this.choiceValue, this.pickedValue)
+    // The hidden fields hold the newest pick, also when the phone's Back shows an older copy of this page.
+    if (this.choiceTarget.value) this.mark(this.choiceTarget.value, this.dayTarget.value)
     this.sync()
   }
 
