@@ -133,6 +133,7 @@ class StartsController < ApplicationController
     end
 
     @animal_key = current_user.avatar_key
+    @goal_words = NewStart.goal_words(current_user)
     render :win
   end
 
@@ -242,6 +243,7 @@ class StartsController < ApplicationController
   def load_goal_screen
     @animal_key = current_user.avatar_key
     @goal_words = NewStart.goal_words(current_user)
+    @arrive = @goal_words.blank?
     @goal_error = nil
   end
 
@@ -249,7 +251,7 @@ class StartsController < ApplicationController
     @animal_key = current_user.avatar_key
     @goal_words = NewStart.goal_words(current_user)
     @fit_goal = NewStart::GoalClear.fit_goal?(@goal_words)
-    @clear_words = @fit_goal ? t("start.fit_choices").first : @goal_words
+    @clear_words = ""
     @goal_error = nil
   end
 

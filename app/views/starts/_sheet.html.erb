@@ -1,6 +1,25 @@
 <%# Shared night-mountain frame for the goal, clear and win start screens. %>
-<section class="lp-start-frame" data-controller="start-frame">
-  <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-frame__mountain", alt: "", decoding: "async" %>
+<%
+  flip = %w[bird wolf].include?(animal_key.to_s)
+  fallback = local_assigns[:fallback_words].to_s
+  sign_text = sign_words.to_s.strip.presence || fallback.strip.presence || "?"
+%>
+<% content_for :head do %>
+  <link rel="preload" href="<%= asset_path("avatars/cut/#{animal_key}.webp") %>" as="image" fetchpriority="high">
+<% end %>
+
+<section class="lp-start-frame lp-start-frame--<%= animal_key %><%= " lp-start-frame--flip" if flip %><%= " is-arrive" if local_assigns[:arrive] %> is-talk"
+         data-controller="start-frame"
+         data-start-frame-fallback-value="<%= fallback %>"
+         data-action="input->start-frame#typed start-goal:picked->start-frame#party">
+  <%# The scene keeps the picture's shape, so the sign stays on the peak when the keyboard opens. %>
+  <div class="lp-start-frame__scene" data-start-frame-target="scene">
+    <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-frame__mountain", alt: "", decoding: "sync", fetchpriority: "high" %>
+    <div class="lp-start-frame__sign" data-start-frame-target="sign">
+      <small><%= t("start.goal_label") %></small>
+      <b data-start-frame-target="signWords"><%= sign_text %></b>
+    </div>
+  </div>
 
   <% if local_assigns[:back_path].present? %>
     <%= link_to back_path, class: "lp-start-frame__back", aria: { label: t("start.goal_back") } do %>
@@ -10,10 +29,18 @@
 
   <div class="lp-start-frame__stage">
     <p class="lp-start-frame__bubble"><%= line_1 %><br><%= line_2 %></p>
-    <%= image_tag "avatars/cut/#{animal_key}.webp", class: "lp-start-frame__animal", alt: "", decoding: "async" %>
+    <div class="lp-start-frame__animal" data-start-frame-target="animal">
+      <%= image_tag "avatars/cut/#{animal_key}.webp", alt: "", decoding: "sync", fetchpriority: "high" %>
+    </div>
   </div>
 
   <div class="lp-start-frame__sheet">
+    <span class="lp-start-goal__sr"><%= t("start.step_of", step: step) %></span>
+    <div class="lp-start-frame__bars" aria-hidden="true">
+      <% 3.times do |index| %>
+        <i class="<%= "is-on" if index < step %>"></i>
+      <% end %>
+    </div>
     <%= yield %>
   </div>
 </section>
