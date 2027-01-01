@@ -12,7 +12,7 @@ class NewStart
   LEFT_HINT_AT = 10
 
   def self.open?(cookies:, user:)
-    return true if user&.guest?
+    return true if in_start?(user)
     return true if AppSetting.truthy?(SETTING_KEY)
 
     cookies.signed[COOKIE].present?
@@ -39,8 +39,15 @@ class NewStart
     }
   end
 
+  def self.in_start?(user)
+    return false if user.blank?
+    return true if user.guest?
+
+    user.needs_onboarding? && draft_for(user)["saved"].present?
+  end
+
   def self.animal_picked?(user)
-    user&.guest? && user.avatar_key.present? && user.companion_pick_done?
+    in_start?(user) && user.avatar_key.present? && user.companion_pick_done?
   end
 
   def self.draft_for(user)
@@ -108,6 +115,14 @@ class NewStart
 
   def self.later?(user)
     draft_for(user)["later"] == true
+  end
+
+  def self.saved?(user)
+    draft_for(user)["saved"].present?
+  end
+
+  def self.save_later?(user)
+    draft_for(user)["save_later"] == true
   end
 
   def self.date_choice(user)
@@ -199,7 +214,13 @@ class NewStart
     elsif words.blank?
       helpers.start_goal_path
     elsif first_battle_won?(user)
-      date_choice(user).present? ? helpers.start_save_path : helpers.start_won_path
+      if date_choice(user).blank?
+        helpers.start_won_path
+      elsif saved?(user) || save_later?(user)
+        helpers.start_reminders_path
+      else
+        helpers.start_save_path
+      end
     elsif first_battle_open?(user)
       helpers.start_now_path
     elsif goal_ready?(user)

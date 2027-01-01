@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "button"]
+  static targets = ["input", "button", "text"]
   static values = {
     showLabel: String,
     hideLabel: String
@@ -32,5 +32,6 @@ export default class extends Controller {
     const label = this.visible ? this.hideLabelValue : this.showLabelValue
     this.buttonTarget.setAttribute("aria-label", label)
     this.buttonTarget.setAttribute("aria-pressed", this.visible ? "true" : "false")
+    if (this.hasTextTarget) this.textTarget.textContent = label
   }
 }

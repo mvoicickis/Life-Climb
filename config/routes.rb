@@ -27,6 +27,10 @@ Rails.application.routes.draw do
   get "start/date", to: "starts#date", as: :start_date
   post "start/date", to: "starts#save_date"
   get "start/save", to: "starts#save", as: :start_save
+  post "start/save/later", to: "starts#save_climb_later", as: :start_save_later
+  get "start/save/email", to: "starts#save_email", as: :start_save_email
+  post "start/save/email", to: "starts#create_save_email"
+  get "start/reminders", to: "starts#reminders", as: :start_reminders
   get "blog", to: "blog#index", as: :blog
   get "blog/:slug", to: "blog#show", as: :blog_post
   get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }

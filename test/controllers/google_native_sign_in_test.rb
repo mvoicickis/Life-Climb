@@ -221,6 +221,41 @@ class GoogleNativeSignInTest < ActionDispatch::IntegrationTest
     assert_equal nonce, session["google_native_nonce"]["v"]
   end
 
+  test "native google save keeps the guest climb on the same row" do
+    guest = User.create_guest!(avatar_key: "fox", character: "fox")
+    guest.mark_companion_pick_done!
+    sign_in_as guest
+    post start_goal_path, params: { goal: "Run a 10K" }
+    post start_win_path, params: { win: "Put your shoes by the door" }
+    post start_now_path
+    post start_date_path, params: { choice: "year" }
+    guest.reload
+    guest_id = guest.id
+    points = guest.total_points
+    streak = guest.climb_streak_days
+    due_on = guest.strategy_goals.for_kind("goal").first.due_on
+    old_session_id = guest.sessions.order(:id).last.id
+    email = "google-native-save-#{SecureRandom.hex(4)}@example.com"
+    token = id_token(sub: "sub-native-save-#{SecureRandom.hex(4)}", email: email, name: "Native Climber")
+
+    post "/auth/google_native", params: { id_token: token }
+
+    assert_redirected_to start_reminders_path
+    guest.reload
+    assert_equal guest_id, guest.id
+    refute guest.guest?
+    assert_equal email, guest.email_address
+    assert_equal "google", guest.start_draft["saved"]
+    assert_equal 1, guest.life_journeys.count
+    assert guest.strategy_goals.for_kind("day").first.completed?
+    assert_equal 1, guest.daily_todos.where.not(completed_at: nil).count
+    assert_equal points, guest.total_points
+    assert_equal streak, guest.climb_streak_days
+    assert_equal due_on, guest.strategy_goals.for_kind("goal").first.due_on
+    refute Session.exists?(old_session_id)
+    assert_equal 1, guest.sessions.count
+  end
+
   test "expired nonce redirects to login" do
     nonce = plant_native_nonce
     token = id_token(sub: "sub-nonce-expired-#{SecureRandom.hex(4)}", email: @user.email_address, name: @user.name, nonce: nonce)

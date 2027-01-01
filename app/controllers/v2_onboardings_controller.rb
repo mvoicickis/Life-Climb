@@ -223,7 +223,7 @@ class V2OnboardingsController < ApplicationController
   private
 
   def send_unfinished_guest_to_start
-    return unless current_user&.guest?
+    return unless NewStart.in_start?(current_user)
     return unless current_user.needs_onboarding?
 
     redirect_to start_resume_path

@@ -288,10 +288,9 @@ class StartsDateTest < ActionDispatch::IntegrationTest
 
     get start_save_path
     assert_response :success
-    assert_select "h1", text: "Save my climb"
+    assert_select "h1", text: "Your mountain is ready. Save it."
     assert_select "a.lp-start-frame__back[href=?]", start_date_path
-    assert_select "button", count: 0
-    assert_select "a.lp-start-goal__next", count: 0
+    assert_select "a[href=?]", start_save_email_path, text: "Continue with email"
     assert_equal "day", guest.reload.start_draft["date_choice"]
   end
 
