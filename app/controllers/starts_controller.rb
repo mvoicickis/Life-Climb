@@ -152,7 +152,8 @@ class StartsController < ApplicationController
     begin
       plant_first_win!(words)
     rescue StandardError => e
-      Rails.logger.warn("[NewStart] first win save failed: #{e.class}: #{e.message}")
+      # No message in the log: a database error can hold the climber's own words.
+      Rails.logger.error("[NewStart] first win save failed: #{e.class} at #{e.backtrace&.first}")
       load_win_screen
       @win_words = words
       @win_error = t("start.not_saved")

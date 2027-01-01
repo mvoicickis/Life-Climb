@@ -2,6 +2,7 @@
 
 class NewStart
   # First-win ideas that fit the goal. Whole words only; case does not matter.
+  # A number may touch the word ("10kg"). "10k" alone is no sport: it can be followers.
   class WinIdeas
     GROUPS = %w[sport language money books music].freeze
 
@@ -25,7 +26,7 @@ class NewStart
       needle = word.to_s
       return false if needle.blank?
 
-      text.to_s.match?(/(?<![[:alnum:]])#{Regexp.escape(needle)}(?![[:alnum:]])/i)
+      text.to_s.match?(/(?<![[:alpha:]])#{Regexp.escape(needle)}(?![[:alnum:]])/i)
     end
   end
 end

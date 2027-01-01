@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require "minitest/mock"
 
 class StartsControllerTest < ActionDispatch::IntegrationTest
   setup do
@@ -335,7 +334,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=win][maxlength=?]", NewStart::WORDS_MAX.to_s
     assert_select "input[name=win][placeholder=?]", "Or write your own"
     assert_select "button.lp-start-goal__next[disabled]"
-    assert_select "button[data-words=?]", "Put your shoes by the door"
+    assert_select "button[data-words=?]", "Write why you want it"
     assert_select "a.lp-start-frame__back[href=?]", start_goal_path
     assert_no_match(/🏃/, guest.reload.start_draft["goal"].to_s)
   end
@@ -856,9 +855,12 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     guest = guest_with_animal!
     post start_goal_path, params: { goal: "Run a 10K" }
 
-    boom = ->(*) { raise "boom" }
-    Onboarding::PlantBattles.stub(:call, boom) do
+    original = Onboarding::PlantBattles.method(:call)
+    begin
+      Onboarding::PlantBattles.define_singleton_method(:call) { |**| raise "boom" }
       post start_win_path, params: { win: "Do 10 squats" }
+    ensure
+      Onboarding::PlantBattles.define_singleton_method(:call, original)
     end
 
     assert_response :unprocessable_entity

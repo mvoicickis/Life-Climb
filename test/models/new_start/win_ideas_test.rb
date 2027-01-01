@@ -4,11 +4,12 @@ require "test_helper"
 
 class NewStart::WinIdeasTest < ActiveSupport::TestCase
   test "sport goals get the sport ideas" do
-    %w[run 10k 5k marathon fit gym kg weight walk].each do |word|
+    %w[run running race marathon fit gym kg weight walk].each do |word|
       assert_equal "sport", NewStart::WinIdeas.group_for("Try #{word} today"), word
     end
     assert_equal "sport", NewStart::WinIdeas.group_for("Do push-ups")
     assert_equal "sport", NewStart::WinIdeas.group_for("RUN a 10K")
+    assert_equal "sport", NewStart::WinIdeas.group_for("Lose 10kg")
     assert_equal ideas("sport"), NewStart::WinIdeas.for("Run a 10K")
   end
 
@@ -23,6 +24,7 @@ class NewStart::WinIdeasTest < ActiveSupport::TestCase
     %w[save money trip travel buy debt].each do |word|
       assert_equal "money", NewStart::WinIdeas.group_for("I want to #{word}"), word
     end
+    assert_equal "money", NewStart::WinIdeas.group_for("Save 10k")
     assert_equal ideas("money"), NewStart::WinIdeas.for("Save for a trip")
   end
 
@@ -42,7 +44,8 @@ class NewStart::WinIdeasTest < ActiveSupport::TestCase
 
   test "other goals get the default ideas" do
     assert_equal "other", NewStart::WinIdeas.group_for("Be happy")
-    assert_equal "other", NewStart::WinIdeas.group_for("running")
+    assert_equal "other", NewStart::WinIdeas.group_for("Open a brunch place")
+    assert_equal "other", NewStart::WinIdeas.group_for("Gonna have 10k followers")
     assert_equal ideas("other"), NewStart::WinIdeas.for("Be happy")
   end
 

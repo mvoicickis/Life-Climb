@@ -2327,7 +2327,7 @@ en:
     clear_animal_long_line_1: "That is"
     win_ideas:
       sport:
-        keys: [ "run", "10k", "5k", "marathon", "fit", "gym", "kg", "weight", "push-ups", "walk" ]
+        keys: [ "run", "running", "race", "marathon", "fit", "gym", "kg", "weight", "push-ups", "walk" ]
         ideas:
           - emoji: "👟"
             words: "Put your shoes by the door"
