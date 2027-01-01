@@ -117,6 +117,7 @@ class StartsController < ApplicationController
       return
     end
 
+    words = NewStart::GoalGroup.whole_goal(NewStart.goal_words(current_user), words)
     mark_goal_ready!(words)
     redirect_to start_win_path
   end
@@ -289,7 +290,8 @@ class StartsController < ApplicationController
   def load_clear_screen
     @animal_key = current_user.avatar_key
     @goal_words = NewStart.goal_words(current_user)
-    @fit_goal = NewStart::GoalClear.fit_goal?(@goal_words)
+    @clear_question = NewStart::GoalGroup.question_for(@goal_words)
+    @clear_ideas = NewStart::GoalGroup.ideas_for(@goal_words)
     @clear_words = ""
     @goal_error = nil
   end

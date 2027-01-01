@@ -717,6 +717,7 @@
   align-items: center;
   min-height: var(--lp-tap);
   min-width: 0;
+  max-width: 100%;
   padding: 0 0.9rem;
   border-radius: var(--lp-radius-pill);
   border: 2px solid var(--lp-border);
@@ -725,6 +726,8 @@
   font-family: inherit;
   font-size: var(--lp-type-17);
   font-weight: var(--lp-weight-800);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .lp-start-goal__chip span {

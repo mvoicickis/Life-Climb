@@ -22,6 +22,14 @@ class NewStart::GoalClearTest < ActiveSupport::TestCase
     assert_not NewStart::GoalClear.needed?("Learn piano")
   end
 
+  test "clear when the goal is Learn or Speak plus one language name" do
+    assert_not NewStart::GoalClear.needed?("Learn Spanish")
+    assert_not NewStart::GoalClear.needed?("speak italian")
+    assert_not NewStart::GoalClear.needed?("Learn Latvian")
+    assert NewStart::GoalClear.needed?("Learn a language")
+    assert NewStart::GoalClear.needed?("Learn Spanish please")
+  end
+
   test "blank words do not open the clear step" do
     assert_not NewStart::GoalClear.needed?("")
     assert_not NewStart::GoalClear.needed?("   ")
