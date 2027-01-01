@@ -1,37 +1,36 @@
 <% content_for :title, t("start.clear_title") %>
+<% short_goal = NewStart.short_goal(@goal_words, limit: 18) %>
+<% keep_goal = NewStart.short_goal(@goal_words, limit: 22) %>
 
-<section class="lp-start-animal lp-start-goal lp-start-clear">
-  <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-animal__mountain", alt: "", decoding: "async" %>
-  <div class="lp-start-animal__fade" aria-hidden="true"></div>
+<%= render layout: "starts/sheet", locals: {
+  animal_key: @animal_key,
+  line_1: t("start.clear_animal_line_1", goal: short_goal),
+  line_2: t("start.clear_animal_line_2"),
+  back_path: start_goal_path
+} do %>
+  <h1><%= t("start.clear_title") %></h1>
 
-  <div class="lp-start-animal__body lp-start-goal__body">
-    <p class="lp-start-goal__kicker"><%= t("start.clear_kicker", goal: @goal_words) %></p>
-    <h1><%= t("start.clear_title") %></h1>
+  <%= form_with url: start_clear_path, method: :post, class: "lp-start-goal__form", data: { controller: "browser-timezone start-goal", action: "submit->start-goal#send" } do %>
+    <%= hidden_field_tag :time_zone, "", data: { browser_timezone_target: "field" } %>
 
-    <%= form_with url: start_clear_path, method: :post, class: "lp-start-goal__form", data: { controller: "browser-timezone start-goal", action: "submit->start-goal#send" } do %>
-      <%= hidden_field_tag :time_zone, "", data: { browser_timezone_target: "field" } %>
-
-      <% if @goal_error.present? %>
-        <p class="lp-start-animal__alert" role="alert"><%= @goal_error %></p>
-      <% end %>
-
-      <label class="lp-start-goal__field">
-        <span class="lp-start-goal__sr"><%= t("start.goal_field_label") %></span>
-        <%= text_field_tag :goal, @clear_words, maxlength: TextLimits::TITLE_MAX, autocomplete: "off", data: { start_goal_target: "field", action: "input->start-goal#typed" } %>
-      </label>
-
-      <% if @fit_goal %>
-        <div class="lp-start-goal__chips">
-          <% t("start.fit_choices").each do |idea| %>
-            <button type="button" class="lp-start-goal__chip" data-words="<%= idea %>" data-action="click->start-goal#fill"><%= idea %></button>
-          <% end %>
-        </div>
-      <% end %>
-
-      <button type="submit" class="lp-start-goal__next" data-start-goal-target="next" <%= "disabled" if @clear_words.to_s.strip.blank? %>><%= t("start.goal_next") %></button>
-      <button type="submit" name="keep" value="1" class="lp-start-goal__keep" data-keep="1"><%= t("start.clear_keep", goal: @goal_words) %></button>
+    <% if @goal_error.present? %>
+      <p class="lp-start-goal__alert" role="alert"><%= @goal_error %></p>
     <% end %>
 
-    <%= link_to t("start.goal_back"), start_goal_path, class: "lp-start-goal__back" %>
-  </div>
-</section>
+    <label class="lp-start-goal__field">
+      <span class="lp-start-goal__sr"><%= t("start.goal_field_label") %></span>
+      <%= text_field_tag :goal, @clear_words, maxlength: TextLimits::TITLE_MAX, autocomplete: "off", data: { start_goal_target: "field", action: "input->start-goal#typed" } %>
+    </label>
+
+    <% if @fit_goal %>
+      <div class="lp-start-goal__chips">
+        <% t("start.fit_choices").each do |idea| %>
+          <button type="button" class="lp-start-goal__chip<%= " is-picked" if idea == @clear_words.to_s.strip %>" data-words="<%= idea %>" data-action="click->start-goal#fill"><%= idea %></button>
+        <% end %>
+      </div>
+    <% end %>
+
+    <button type="submit" class="lp-start-goal__next" data-start-goal-target="next" <%= "disabled" if @clear_words.to_s.strip.blank? %>><%= t("start.goal_next") %></button>
+    <button type="submit" name="keep" value="1" class="lp-start-goal__keep" data-keep="1"><%= t("start.clear_keep", goal: keep_goal) %></button>
+  <% end %>
+<% end %>

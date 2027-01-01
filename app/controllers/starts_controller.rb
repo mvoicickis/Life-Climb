@@ -73,6 +73,12 @@ class StartsController < ApplicationController
     end
 
     save_time_zone_if_missing!(current_user)
+
+    if NewStart.goal_ready?(current_user) && NewStart.goal_words(current_user) == words
+      redirect_to start_win_path
+      return
+    end
+
     ready = !NewStart::GoalClear.needed?(words)
     current_user.update!(
       start_draft: NewStart.draft_for(current_user).merge(

@@ -67,8 +67,11 @@ export default class extends Controller {
   sync() {
     if (!this.hasNextTarget) return
 
-    const hasText = this.hasFieldTarget && this.fieldTarget.value.trim().length > 0
-    this.nextTarget.disabled = this.leaving || !hasText
+    const words = this.hasFieldTarget ? this.fieldTarget.value.trim() : ""
+    this.nextTarget.disabled = this.leaving || words.length === 0
+    this.element.querySelectorAll(".lp-start-goal__chip").forEach((chip) => {
+      chip.classList.toggle("is-picked", chip.dataset.words === words)
+    })
   }
 
   get keepButtons() {

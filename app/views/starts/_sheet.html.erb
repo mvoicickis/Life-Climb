@@ -1,0 +1,19 @@
+<%# Shared night-mountain frame for the goal, clear and win start screens. %>
+<section class="lp-start-frame" data-controller="start-frame">
+  <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-frame__mountain", alt: "", decoding: "async" %>
+
+  <% if local_assigns[:back_path].present? %>
+    <%= link_to back_path, class: "lp-start-frame__back", aria: { label: t("start.goal_back") } do %>
+      <span aria-hidden="true">‹</span>
+    <% end %>
+  <% end %>
+
+  <div class="lp-start-frame__stage">
+    <p class="lp-start-frame__bubble"><%= line_1 %><br><%= line_2 %></p>
+    <%= image_tag "avatars/cut/#{animal_key}.webp", class: "lp-start-frame__animal", alt: "", decoding: "async" %>
+  </div>
+
+  <div class="lp-start-frame__sheet">
+    <%= yield %>
+  </div>
+</section>
