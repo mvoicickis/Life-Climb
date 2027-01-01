@@ -20,6 +20,7 @@ class NewStart
         cookies: cookies
       ).call
     rescue ActiveRecord::RecordNotUnique
+      user.reload
       Result.new(status: :taken, user: user, reason: :taken)
     end
 
@@ -44,9 +45,19 @@ class NewStart
         result = write!
       end
       result
-    rescue ActiveRecord::RecordInvalid
-      invalid(:other)
+    rescue ActiveRecord::RecordInvalid => e
+      errors = e.record.errors
+      taken = errors.of_kind?(:email_address, :taken)
+      bad_password = errors.include?(:password)
+      # The database kept the guest. The row in memory must say the same.
+      @user.reload
+      return Result.new(status: :taken, user: @user, reason: :taken) if taken
+
+      invalid(bad_password ? :password : :other)
+    rescue ActiveRecord::RecordNotUnique
+      raise
     rescue StandardError => e
+      @user.reload
       # No message: a database error can hold the climber's email or password.
       Rails.logger.error("[NewStart] save climb failed: #{e.class}")
       raise
@@ -55,7 +66,8 @@ class NewStart
     private
 
     def write!
-      return Result.new(status: :ok, user: @user, reason: nil) if already_saved_same_email?
+      # Already saved, in another tab or by a second tap. Never change that email or password here.
+      return Result.new(status: :ok, user: @user, reason: nil) unless @user.guest?
       return Result.new(status: :taken, user: @user, reason: :taken) if email_taken?
       return Result.new(status: :taken, user: @user, reason: :taken) if google_uid_taken?
 
@@ -82,10 +94,6 @@ class NewStart
       @user.attach_beta_signup_referral!
       Referrals.attach_from_cookie!(user: @user, cookies: @cookies) if @cookies
       Result.new(status: :ok, user: @user, reason: nil)
-    end
-
-    def already_saved_same_email?
-      !@user.guest? && @user.email_address == @email && NewStart.saved?(@user)
     end
 
     def email_taken?

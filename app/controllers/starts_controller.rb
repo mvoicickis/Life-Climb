@@ -322,13 +322,27 @@ class StartsController < ApplicationController
       return
     end
 
-    result = NewStart::SaveClimb.call(
-      user: current_user,
-      method: "email",
-      email: params[:email],
-      password: params[:password],
-      cookies: cookies
-    )
+    if NewStart.saved?(current_user)
+      redirect_to start_reminders_path
+      return
+    end
+
+    begin
+      result = NewStart::SaveClimb.call(
+        user: current_user,
+        method: "email",
+        email: params[:email],
+        password: params[:password],
+        cookies: cookies
+      )
+    rescue StandardError => e
+      # No message in the log: a database error can hold the climber's email.
+      Rails.logger.error("[NewStart] email save failed: #{e.class}")
+      load_save_email_screen
+      @save_error = t("start.not_saved")
+      render :save_email, status: :unprocessable_entity
+      return
+    end
 
     if result.ok?
       Analytics::Track.call(name: "start_saved", user: result.user, properties: { method: "email" })
@@ -337,14 +351,7 @@ class StartsController < ApplicationController
     end
 
     load_save_email_screen
-    @email_value = params[:email].to_s
     @save_error = save_email_error(result)
-    render :save_email, status: :unprocessable_entity
-  rescue StandardError => e
-    Rails.logger.error("[NewStart] email save failed: #{e.class}")
-    load_save_email_screen
-    @email_value = params[:email].to_s
-    @save_error = t("start.not_saved")
     render :save_email, status: :unprocessable_entity
   end
 
@@ -566,9 +573,8 @@ class StartsController < ApplicationController
   end
 
   def load_save_email_screen
-    @email_value = @email_value.to_s
-    @save_error = @save_error
-    @rate_limited = @rate_limited
+    @email_value = request.post? ? params[:email].to_s : ""
+    @save_error = nil
   end
 
   def save_email_error(result)
@@ -584,9 +590,8 @@ class StartsController < ApplicationController
   end
 
   def rate_limited_save_email
-    @rate_limited = true
-    @save_error = t("start.rate_limited")
     load_save_email_screen
+    @save_error = t("start.rate_limited")
     render :save_email, status: :too_many_requests
   end
 

@@ -1235,8 +1235,8 @@
   display: block;
   margin-top: 0.15rem;
   font-size: var(--lp-type-13);
-  font-weight: var(--lp-weight-800);
-  color: var(--lp-muted);
+  font-weight: var(--lp-weight-900);
+  color: var(--lp-forest-deep);
   line-height: 1.2;
 }
 
@@ -1275,11 +1275,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--lp-tap);
+  box-sizing: border-box;
+  min-height: 3.5rem;
   border-radius: var(--lp-radius-pill);
   border: 2px solid var(--lp-border);
   background: var(--lp-surface);
   color: var(--lp-ink);
+  font-size: var(--lp-type-17);
   font-weight: var(--lp-weight-900);
   text-decoration: none;
 }
@@ -1290,7 +1292,7 @@
 
 .lp-start-save__later {
   display: block;
-  align-self: stretch;
+  width: 100%;
   min-height: var(--lp-tap);
   border: 0;
   background: transparent;
@@ -1312,8 +1314,22 @@
   text-decoration: none;
 }
 
-.lp-start-save .lp-auth-google-btn {
+/* Google and email are two equal choices here, so they get the same shape. */
+.lp-start-save .lp-auth-google-btn__inner {
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  padding-block: 0;
+  border: 2px solid var(--lp-border);
+  border-radius: var(--lp-radius-pill);
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-900);
+  box-shadow: none;
+}
+
+.lp-start-save .lp-auth-google-hint {
   margin: 0;
+  font-size: var(--lp-type-15);
+  color: var(--lp-muted);
 }
 
 .lp-start-save-email .lp-start-date__window {
@@ -1378,9 +1394,10 @@
 .lp-start-save-email__toggle {
   position: absolute;
   top: 0;
-  right: 0.2rem;
+  right: 0;
   height: var(--lp-tap);
   min-width: var(--lp-tap);
+  padding: 0 0.85rem;
   border: 0;
   background: transparent;
   color: var(--lp-forest-deep);
@@ -1393,12 +1410,17 @@
   margin: 0;
   font-size: var(--lp-type-13);
   font-weight: var(--lp-weight-800);
+  color: var(--lp-muted);
+}
+
+.lp-start-save-email__hint.is-good {
   color: var(--lp-forest-deep);
 }
 
 @media (max-height: 700px) {
   .lp-start-save__sheet { gap: 0.4rem; padding-top: 0.85rem; }
-  .lp-start-save__sheet h1 { font-size: var(--lp-type-28); }
+  .lp-start-save .lp-auth-google-btn__inner,
+  .lp-start-save__email { min-height: var(--lp-tap); }
   .lp-start-day h1 { padding-top: calc(var(--lp-safe-top) + 1.2rem); }
   .lp-start-day__big { font-size: 4.5rem; }
   .lp-start-day__climbed { font-size: 2.1rem; }

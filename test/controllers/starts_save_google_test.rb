@@ -83,6 +83,13 @@ class StartsSaveGoogleTest < ActionDispatch::IntegrationTest
     assert guest.reload.guest?
   end
 
+  test "native start for a visitor goes to sign in without an error" do
+    get "/auth/google_native/start"
+
+    assert_redirected_to new_session_path
+    assert_nil flash[:alert]
+  end
+
   test "impersonating a guest never converts the climb" do
     guest = ready_guest!
     admin = users(:admin)

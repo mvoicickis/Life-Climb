@@ -7,7 +7,7 @@
 
 <section class="lp-start-save">
   <div class="lp-start-save__scene">
-    <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-save__mountain", alt: "", decoding: "async" %>
+    <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-save__mountain", alt: "", decoding: "sync", fetchpriority: "high" %>
 
     <svg class="lp-start-save__path" viewBox="0 0 390 661" fill="none" stroke-linecap="round" aria-hidden="true">
       <path class="lp-start-welcome__path-ahead" d="M152 302C152 288 218 284 218 265C218 252 186 252 186 240C186 228 222 228 222 213C222 202 199 204 199 193C199 184 218 184 218 174C218 162 182 160 182 147C182 136 207 134 207 124C207 114 191 114 191 104"></path>
@@ -19,7 +19,9 @@
     <%= image_tag "avatars/#{@animal_key}.webp", class: "lp-start-save__animal", alt: "", decoding: "async" %>
 
     <div class="lp-start-frame__sign<%= " is-long" if sign_long %>">
-      <small><%= t("start.goal_label") %></small>
+      <% unless show_date %>
+        <small><%= t("start.goal_label") %></small>
+      <% end %>
       <b><%= sign_text %></b>
       <% if show_date %>
         <span class="lp-start-save__date"><%= NewStart.day_name(@goal_due_on) %></span>

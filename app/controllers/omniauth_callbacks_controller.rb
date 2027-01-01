@@ -28,7 +28,9 @@ class OmniauthCallbacksController < ApplicationController
 
   def google_native_start
     resume_session
-    google_sign_in_failed!
+    return google_sign_in_failed! if start_guest?
+
+    redirect_to new_session_path
   end
 
   def google_native
@@ -110,7 +112,7 @@ class OmniauthCallbacksController < ApplicationController
   end
 
   def google_sign_in_failed!
-    if current_user&.guest?
+    if start_guest?
       redirect_to start_save_path, alert: t("auth.google_sign_in_failed")
     else
       redirect_to new_session_path, alert: t("auth.google_sign_in_failed")

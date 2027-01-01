@@ -17,5 +17,6 @@ export default class extends Controller {
     const length = this.inputTarget.value.length
     const good = length >= this.minValue && length <= this.maxValue
     this.hintTarget.textContent = good ? this.goodValue : this.weakValue
+    this.hintTarget.classList.toggle("is-good", good)
   }
 }

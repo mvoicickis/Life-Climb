@@ -134,6 +134,62 @@ class NewStart::SaveClimbTest < ActiveSupport::TestCase
     refute guest.guest?
   end
 
+  test "a saved climber never gets another email or password here" do
+    guest = planted_won_guest
+    email = "first-#{SecureRandom.hex(4)}@example.com"
+    assert NewStart::SaveClimb.call(user: guest, method: "email", email: email, password: "password12345").ok?
+
+    other_tab = NewStart::SaveClimb.call(
+      user: User.find(guest.id),
+      method: "email",
+      email: "second-#{SecureRandom.hex(4)}@example.com",
+      password: "another12345"
+    )
+
+    assert other_tab.ok?
+    guest.reload
+    assert_equal email, guest.email_address
+    assert guest.authenticate("password12345")
+  end
+
+  test "after a failed save the climber in memory is still a guest" do
+    guest = planted_won_guest
+    original = OauthIdentity.method(:create!)
+    begin
+      OauthIdentity.define_singleton_method(:create!) { |*, **| raise ActiveRecord::RecordNotUnique, "taken" }
+      result = NewStart::SaveClimb.call(
+        user: guest,
+        method: "google",
+        email: "memory-#{SecureRandom.hex(4)}@example.com",
+        google_uid: "sub-memory-#{SecureRandom.hex(4)}",
+        google_name: "Memory"
+      )
+    ensure
+      OauthIdentity.define_singleton_method(:create!, original)
+    end
+
+    assert result.taken?
+    assert guest.guest?
+    assert_nil guest.email_address
+    refute guest.changed?
+    assert User.find(guest.id).guest?
+  end
+
+  test "a password that is too long in bytes asks for another password" do
+    guest = planted_won_guest
+
+    result = NewStart::SaveClimb.call(
+      user: guest,
+      method: "email",
+      email: "bytes-#{SecureRandom.hex(4)}@example.com",
+      password: "ā" * 60
+    )
+
+    assert result.invalid?
+    assert_equal :password, result.reason
+    assert guest.guest?
+  end
+
   test "save copies a beta signup referral now that the email exists" do
     referrer = users(:one)
     email = "beta-save-#{SecureRandom.hex(4)}@example.com"

@@ -164,6 +164,43 @@ class StartsSaveTest < ActionDispatch::IntegrationTest
     assert guest.reload.guest?
   end
 
+  test "a saved climber who sends the window again changes nothing" do
+    guest = ready_guest!
+    email = "stays-#{SecureRandom.hex(4)}@example.com"
+    post start_save_email_path, params: { email: email, password: "password12345" }
+
+    post start_save_email_path, params: { email: "new-#{SecureRandom.hex(4)}@example.com", password: "another12345" }
+
+    assert_redirected_to start_reminders_path
+    assert_equal email, guest.reload.email_address
+    assert guest.authenticate("password12345")
+    assert_equal 1, UserEvent.named("start_saved").where(user_id: guest.id).count
+  end
+
+  test "signing out and in again comes back to the new start" do
+    ready_guest!
+    email = "again-#{SecureRandom.hex(4)}@example.com"
+    post start_save_email_path, params: { email: email, password: "password12345" }
+    delete session_path
+
+    post session_path, params: { email_address: email, password: "password12345" }
+
+    assert_redirected_to start_reminders_path
+  end
+
+  test "saving after later works" do
+    guest = ready_guest!
+    post start_save_later_path
+
+    get start_save_path
+    assert_response :success
+    post start_save_email_path, params: { email: "after-later-#{SecureRandom.hex(4)}@example.com", password: "password12345" }
+
+    assert_redirected_to start_reminders_path
+    refute guest.reload.guest?
+    assert_equal 1, guest.life_journeys.count
+  end
+
   test "later remembers save_later and opens reminders" do
     guest = ready_guest!
 
