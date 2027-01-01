@@ -24,6 +24,9 @@ Rails.application.routes.draw do
   post "start/later", to: "starts#save_later"
   get "start/won", to: "starts#won", as: :start_won
   get "start/day", to: "starts#day", as: :start_day
+  get "start/date", to: "starts#date", as: :start_date
+  post "start/date", to: "starts#save_date"
+  get "start/save", to: "starts#save", as: :start_save
   get "blog", to: "blog#index", as: :blog
   get "blog/:slug", to: "blog#show", as: :blog_post
   get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }

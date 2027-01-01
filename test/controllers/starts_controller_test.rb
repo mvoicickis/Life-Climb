@@ -112,6 +112,8 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
       get start_later_path
       get start_won_path
       get start_day_path
+      get start_date_path
+      get start_save_path
     end
   end
 
@@ -797,6 +799,10 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to start_goal_path
     get start_day_path
     assert_redirected_to start_goal_path
+    get start_date_path
+    assert_redirected_to start_goal_path
+    get start_save_path
+    assert_redirected_to start_goal_path
     post start_win_path, params: { win: "Do 10 squats" }
     assert_redirected_to start_goal_path
     post start_now_path
@@ -849,6 +855,12 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     get start_day_path
     assert_redirected_to root_path
 
+    get start_date_path
+    assert_redirected_to root_path
+
+    get start_save_path
+    assert_redirected_to root_path
+
     post start_goal_path, params: { goal: "Get fit" }
     assert_redirected_to root_path
 
@@ -859,6 +871,9 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
 
     post start_later_path
+    assert_redirected_to root_path
+
+    post start_date_path, params: { choice: "year" }
     assert_redirected_to root_path
   end
 
@@ -1288,9 +1303,11 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
 
     get start_day_path
     assert_response :success
-    assert_match "Day 1", response.body
-    assert_match "Put your shoes by the door", response.body
-    assert_select "a.lp-start-frame__back[href=?]", start_won_path
+    assert_select "h1", text: /Day 1 climbed!/
+    assert_match "This day is yours forever.", response.body
+    assert_select "a.lp-start-goal__next[href=?]", start_date_path, text: "Next"
+    assert_select "a.lp-start-frame__back", count: 0
+    assert_select ".lp-start-frame", count: 0
     assert guest.reload.needs_onboarding?
   end
 
@@ -1343,9 +1360,15 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to start_win_path
     get start_day_path
     assert_redirected_to start_win_path
+    get start_date_path
+    assert_redirected_to start_win_path
+    get start_save_path
+    assert_redirected_to start_win_path
     post start_now_path
     assert_redirected_to start_win_path
     post start_later_path
+    assert_redirected_to start_win_path
+    post start_date_path, params: { choice: "year" }
     assert_redirected_to start_win_path
     assert_equal 0, guest.reload.life_journeys.count
   end

@@ -18,7 +18,7 @@ class StartsController < ApplicationController
   before_action :accept_secret_key, only: :show
   before_action :redirect_known_accounts
   before_action :require_open_door
-  before_action :require_guest_with_animal, only: %i[ goal save_goal clear save_clear win save_win now save_now later save_later won day ]
+  before_action :require_guest_with_animal, only: %i[ goal save_goal clear save_clear win save_win now save_now later save_later won day date save_date save ]
   before_action :redirect_after_first_win, only: %i[ show animal pick_animal goal save_goal clear save_clear win save_win now save_now later save_later ]
 
   def show
@@ -235,8 +235,63 @@ class StartsController < ApplicationController
       return
     end
 
-    load_now_screen
+    @animal_key = current_user.avatar_key
     render :day
+  end
+
+  def date
+    unless NewStart.first_battle_won?(current_user)
+      redirect_to NewStart.resume_path(current_user)
+      return
+    end
+
+    load_date_screen
+    render :date
+  end
+
+  def save_date
+    unless NewStart.first_battle_won?(current_user)
+      redirect_to NewStart.resume_path(current_user)
+      return
+    end
+
+    save_time_zone_if_missing!(current_user)
+    current_user.reload
+
+    begin
+      NewStart.in_user_zone(current_user) do
+        NewStart::SetGoalDate.call(user: current_user, choice: params[:choice], day: params[:day])
+      end
+    rescue NewStart::SetGoalDate::Invalid
+      load_date_screen
+      @date_error = t("start.date_need")
+      render :date, status: :unprocessable_entity
+      return
+    rescue StandardError => e
+      # No message in the log: a database error can hold the climber's own words.
+      Rails.logger.error("[NewStart] goal date save failed: #{e.class} at #{e.backtrace&.first}")
+      load_date_screen
+      @date_error = t("start.not_saved")
+      render :date, status: :unprocessable_entity
+      return
+    end
+
+    redirect_to start_save_path
+  end
+
+  def save
+    unless NewStart.first_battle_won?(current_user)
+      redirect_to NewStart.resume_path(current_user)
+      return
+    end
+
+    if NewStart.date_choice(current_user).blank?
+      redirect_to start_date_path
+      return
+    end
+
+    load_now_screen
+    render :save
   end
 
   private
@@ -399,10 +454,24 @@ class StartsController < ApplicationController
     @win_error = nil
   end
 
+  def load_date_screen
+    @goal_words = NewStart.goal_words(current_user)
+    @date_choice = NewStart.date_choice(current_user)
+    @goal_due_on = NewStart.start_goal(current_user)&.due_on
+    @picked_day = @date_choice == "day" ? @goal_due_on : nil
+    @date_error = nil
+    @today = Date.current
+    @min_day = @today + 1
+    @max_day = @today.advance(years: 10)
+    @three_months_on = @today.advance(months: 3)
+    @year_on = @today.advance(years: 1)
+    @days_to_go = @date_choice.present? && @date_choice != "none" ? NewStart.days_to_go(@goal_due_on) : nil
+  end
+
   def redirect_after_first_win
     return if performed?
     return unless NewStart.first_battle_won?(current_user)
 
-    redirect_to start_won_path
+    redirect_to NewStart.resume_path(current_user)
   end
 end
