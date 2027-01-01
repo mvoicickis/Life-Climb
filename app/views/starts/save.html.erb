@@ -1,14 +1,58 @@
 <% content_for :title, t("start.save_title") %>
+<%
+  sign_text = @goal_words.to_s.strip.presence || "?"
+  sign_long = NewStart.sign_long?(sign_text)
+  show_date = @date_choice.present? && @date_choice != "none" && @goal_due_on.present?
+%>
 
-<%= render layout: "starts/sheet", locals: {
-  animal_key: @animal_key,
-  line_1: t("start.won_animal_line_1"),
-  line_2: t("start.won_animal_line_2"),
-  back_path: start_date_path,
-  step: 3,
-  sign_words: @goal_words,
-  fallback_words: @goal_words,
-  camp: true
-} do %>
-  <h1><%= t("start.save_title") %></h1>
-<% end %>
+<section class="lp-start-save">
+  <div class="lp-start-save__scene">
+    <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-save__mountain", alt: "", decoding: "sync", fetchpriority: "high" %>
+
+    <svg class="lp-start-save__path" viewBox="0 0 390 661" fill="none" stroke-linecap="round" aria-hidden="true">
+      <path class="lp-start-welcome__path-ahead" d="M152 302C152 288 218 284 218 265C218 252 186 252 186 240C186 228 222 228 222 213C222 202 199 204 199 193C199 184 218 184 218 174C218 162 182 160 182 147C182 136 207 134 207 124C207 114 191 114 191 104"></path>
+      <path class="lp-start-welcome__path-done" d="M140 442C141 424 226 421 226 398C226 380 148 384 148 365C148 348 221 350 221 330C221 314 152 318 152 302"></path>
+    </svg>
+
+    <%= image_tag "camp_tent_green.webp", class: "lp-start-frame__tent", alt: "", decoding: "async" %>
+    <span class="lp-start-frame__camp"><%= t("start.first_camp") %></span>
+    <%= image_tag "avatars/#{@animal_key}.webp", class: "lp-start-save__animal", alt: "", decoding: "async" %>
+
+    <div class="lp-start-frame__sign<%= " is-long" if sign_long %>">
+      <% unless show_date %>
+        <small><%= t("start.goal_label") %></small>
+      <% end %>
+      <b><%= sign_text %></b>
+      <% if show_date %>
+        <span class="lp-start-save__date"><%= NewStart.day_name(@goal_due_on) %></span>
+      <% end %>
+    </div>
+  </div>
+
+  <%= link_to start_date_path, class: "lp-start-frame__back", aria: { label: t("start.goal_back") } do %>
+    <span aria-hidden="true">‹</span>
+  <% end %>
+
+  <div class="lp-start-save__sheet">
+    <h1><%= t("start.save_ready") %></h1>
+    <p class="lp-start-save__lead"><%= t("start.save_lead") %></p>
+
+    <% if flash[:alert].present? %>
+      <p class="lp-start-goal__alert" role="alert"><%= flash[:alert] %></p>
+    <% end %>
+
+    <%= render "shared/auth_google_sign_in", show_or: false %>
+
+    <%= link_to t("start.save_email"), start_save_email_path, class: "lp-start-save__email" %>
+
+    <%= form_with url: start_save_later_path, method: :post, class: "lp-start-save__later-form" do %>
+      <button type="submit" class="lp-start-save__later"><%= t("start.save_later") %></button>
+    <% end %>
+
+    <p class="lp-start-save__legal">
+      <%= link_to t("legal.links.privacy"), privacy_path %>
+      <span aria-hidden="true"> · </span>
+      <%= link_to t("legal.links.terms"), terms_path %>
+    </p>
+  </div>
+</section>

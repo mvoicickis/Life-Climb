@@ -1,0 +1,63 @@
+<% content_for :title, t("start.save_email_title") %>
+
+<section class="lp-start-date lp-start-save-email">
+  <div class="lp-start-date__scene" aria-hidden="true">
+    <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-date__mountain", alt: "", decoding: "sync", fetchpriority: "high" %>
+  </div>
+  <div class="lp-start-date__shade" aria-hidden="true"></div>
+
+  <div class="lp-start-date__window"
+       data-controller="start-save-email password-visibility password-hint"
+       data-password-visibility-show-label-value="<%= t("start.save_show") %>"
+       data-password-visibility-hide-label-value="<%= t("start.save_hide") %>"
+       data-password-hint-min-value="<%= TextLimits::PASSWORD_MIN %>"
+       data-password-hint-max-value="<%= TextLimits::PASSWORD_MAX %>"
+       data-password-hint-weak-value="<%= t("start.save_password_hint") %>"
+       data-password-hint-good-value="<%= t("start.save_password_good") %>">
+    <%= link_to start_save_path, class: "lp-start-save-email__close", aria: { label: t("start.save_close") } do %>
+      <span aria-hidden="true">×</span>
+    <% end %>
+
+    <h1><%= t("start.save_email_title") %></h1>
+
+    <% if @save_error.present? %>
+      <p class="lp-start-goal__alert" role="alert"><%= @save_error %></p>
+    <% end %>
+
+    <%= form_with url: start_save_email_path, method: :post, class: "lp-start-save-email__form", data: { action: "submit->start-save-email#send" } do %>
+      <label class="lp-start-save-email__field">
+        <span><%= t("start.save_email_label") %></span>
+        <input type="email"
+               name="email"
+               value="<%= @email_value %>"
+               autocomplete="email"
+               inputmode="email"
+               autocapitalize="off"
+               spellcheck="false">
+      </label>
+
+      <label class="lp-start-save-email__field lp-start-save-email__password">
+        <span><%= t("start.save_password_label") %></span>
+        <span class="lp-start-save-email__password-row">
+          <input type="password"
+                 name="password"
+                 autocomplete="new-password"
+                 maxlength="<%= TextLimits::PASSWORD_MAX %>"
+                 data-password-visibility-target="input"
+                 data-password-hint-target="input"
+                 data-action="input->password-hint#sync">
+          <button type="button"
+                  class="lp-start-save-email__toggle"
+                  data-password-visibility-target="button"
+                  data-action="password-visibility#toggle">
+            <span data-password-visibility-target="text"><%= t("start.save_show") %></span>
+          </button>
+        </span>
+      </label>
+
+      <p class="lp-start-save-email__hint" data-password-hint-target="hint"><%= t("start.save_password_hint") %></p>
+
+      <button type="submit" class="lp-start-goal__next" data-start-save-email-target="submit"><%= t("start.save_submit") %></button>
+    <% end %>
+  </div>
+</section>

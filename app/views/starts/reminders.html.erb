@@ -1,0 +1,20 @@
+<% content_for :title, t("start.reminders_title") %>
+
+<%= render layout: "starts/sheet", locals: {
+  animal_key: @animal_key,
+  line_1: t("start.won_animal_line_1"),
+  line_2: t("start.won_animal_line_2"),
+  step: 3,
+  sign_words: @goal_words,
+  fallback_words: @goal_words,
+  camp: true
+} do %>
+  <% if @climb_saved %>
+    <h1><%= t("start.reminders_saved") %></h1>
+  <% else %>
+    <h1><%= t("start.reminders_phone") %></h1>
+    <div class="lp-start-goal__form">
+      <%= link_to t("start.save_submit"), start_save_path, class: "lp-start-goal__next" %>
+    </div>
+  <% end %>
+<% end %>

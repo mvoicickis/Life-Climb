@@ -104,7 +104,7 @@ class ApplicationController < ActionController::Base
 
   def onboarding_entry_path
     user = Current.user || current_user
-    return start_resume_path if user&.guest?
+    return start_resume_path if NewStart.in_start?(user)
 
     user&.planning_v2? ? v2_onboarding_path : onboarding_path
   end

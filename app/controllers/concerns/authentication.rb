@@ -86,7 +86,7 @@ module Authentication
       dashboard_path
     end
 
-    def complete_sign_in!(user, new_account: false)
+    def complete_sign_in!(user, new_account: false, replace_sessions: false)
       promote_configured_admin!(user)
 
       if user.privileged_for_2fa? && user.otp_enabled?
@@ -97,6 +97,7 @@ module Authentication
 
       clear_pending_2fa!
       start_new_session_for user
+      user.sessions.where.not(id: Current.session.id).delete_all if replace_sessions
       redirect_to new_account ? v2_onboarding_path(step: "pick_animal") : after_authentication_url
     end
 

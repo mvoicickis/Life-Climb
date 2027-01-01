@@ -14,11 +14,13 @@ class StartsController < ApplicationController
   end
 
   rate_limit to: 30, within: 15.minutes, only: :pick_animal, with: -> { rate_limited_animal }, store: RATE_LIMIT_CACHE
+  rate_limit to: 10, within: 15.minutes, only: :create_save_email, name: "start-save-email",
+             with: -> { rate_limited_save_email }, store: RATE_LIMIT_CACHE
 
   before_action :accept_secret_key, only: :show
   before_action :redirect_known_accounts
   before_action :require_open_door
-  before_action :require_guest_with_animal, only: %i[ goal save_goal clear save_clear win save_win now save_now later save_later won day date save_date save ]
+  before_action :require_guest_with_animal, only: %i[ goal save_goal clear save_clear win save_win now save_now later save_later won day date save_date save save_email create_save_email save_climb_later reminders ]
   before_action :redirect_after_first_win, only: %i[ show animal pick_animal goal save_goal clear save_clear win save_win now save_now later save_later ]
 
   def show
@@ -53,7 +55,7 @@ class StartsController < ApplicationController
     already_picked = NewStart.animal_picked?(current_user)
     previous_key = current_user&.avatar_key.to_s
     guest = persist_guest_animal!(key)
-    start_new_session_for guest unless current_user&.guest?
+    start_new_session_for guest unless NewStart.in_start?(current_user)
     track_animal_pick(guest, key, already_picked: already_picked, previous_key: previous_key)
     redirect_to start_goal_path
   end
@@ -291,8 +293,88 @@ class StartsController < ApplicationController
       return
     end
 
-    load_now_screen
+    if NewStart.saved?(current_user)
+      redirect_to start_reminders_path
+      return
+    end
+
+    load_save_screen
+    track_save_view unless crawler?
     render :save
+  end
+
+  def save_email
+    unless save_screen_open?
+      return
+    end
+
+    if NewStart.saved?(current_user)
+      redirect_to start_reminders_path
+      return
+    end
+
+    load_save_email_screen
+    render :save_email
+  end
+
+  def create_save_email
+    unless save_screen_open?
+      return
+    end
+
+    if NewStart.saved?(current_user)
+      redirect_to start_reminders_path
+      return
+    end
+
+    begin
+      result = NewStart::SaveClimb.call(
+        user: current_user,
+        method: "email",
+        email: params[:email],
+        password: params[:password],
+        cookies: cookies
+      )
+    rescue StandardError => e
+      # No message in the log: a database error can hold the climber's email.
+      Rails.logger.error("[NewStart] email save failed: #{e.class}")
+      load_save_email_screen
+      @save_error = t("start.not_saved")
+      render :save_email, status: :unprocessable_entity
+      return
+    end
+
+    if result.ok?
+      Analytics::Track.call(name: "start_saved", user: result.user, properties: { method: "email" })
+      complete_sign_in!(result.user, new_account: false, replace_sessions: true)
+      return
+    end
+
+    load_save_email_screen
+    @save_error = save_email_error(result)
+    render :save_email, status: :unprocessable_entity
+  end
+
+  def save_climb_later
+    unless save_screen_open?
+      return
+    end
+
+    current_user.update!(start_draft: NewStart.draft_for(current_user).merge("save_later" => true))
+    Analytics::Track.call(name: "start_save_later", user: current_user)
+    redirect_to start_reminders_path
+  end
+
+  def reminders
+    unless NewStart.first_battle_won?(current_user) && NewStart.date_choice(current_user).present? &&
+           (NewStart.saved?(current_user) || NewStart.save_later?(current_user))
+      redirect_to NewStart.resume_path(current_user)
+      return
+    end
+
+    load_now_screen
+    @climb_saved = NewStart.saved?(current_user)
+    render :reminders
   end
 
   private
@@ -306,7 +388,7 @@ class StartsController < ApplicationController
 
   def redirect_known_accounts
     return unless authenticated?
-    return if current_user.guest?
+    return if NewStart.in_start?(current_user)
 
     if current_user.needs_onboarding?
       redirect_to v2_onboarding_path
@@ -333,7 +415,7 @@ class StartsController < ApplicationController
     guest = nil
 
     User.transaction do
-      if current_user&.guest?
+      if NewStart.in_start?(current_user)
         guest = current_user
         guest.update!(avatar_key: key, character: ANIMAL_CHARACTERS.fetch(key))
         guest.mark_companion_pick_done!
@@ -468,6 +550,53 @@ class StartsController < ApplicationController
     @goal_words = NewStart.goal_words(current_user)
     @win_words = NewStart.first_battle(current_user)&.title.presence || NewStart.win_words(current_user)
     @win_error = nil
+  end
+
+  def save_screen_open?
+    unless NewStart.first_battle_won?(current_user)
+      redirect_to NewStart.resume_path(current_user)
+      return false
+    end
+
+    if NewStart.date_choice(current_user).blank?
+      redirect_to start_date_path
+      return false
+    end
+
+    true
+  end
+
+  def load_save_screen
+    load_now_screen
+    @date_choice = NewStart.date_choice(current_user)
+    @goal_due_on = NewStart.start_goal(current_user)&.due_on
+  end
+
+  def load_save_email_screen
+    @email_value = request.post? ? params[:email].to_s : ""
+    @save_error = nil
+  end
+
+  def save_email_error(result)
+    if result.taken?
+      t("start.save_email_taken")
+    elsif result.reason == :email
+      t("start.save_email_bad")
+    elsif result.reason == :password
+      t("start.save_password_bad")
+    else
+      t("start.not_saved")
+    end
+  end
+
+  def rate_limited_save_email
+    load_save_email_screen
+    @save_error = t("start.rate_limited")
+    render :save_email, status: :too_many_requests
+  end
+
+  def track_save_view
+    Analytics::Track.call(name: "start_save_viewed", user: current_user)
   end
 
   def load_date_screen

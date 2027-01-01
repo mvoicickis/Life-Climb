@@ -1,3 +1,4 @@
+<% show_or = local_assigns.fetch(:show_or, true) %>
 <% if google_sign_in_configured? %>
   <% if in_app_browser? %>
     <p class="lp-auth-google-hint"><%= t("auth.google_open_in_browser") %></p>
@@ -17,11 +18,13 @@
       </span>
     <% end %>
 
-    <div class="lp-auth-or" role="separator" aria-label="<%= t("auth.or") %>">
-      <span class="lp-auth-or__line" aria-hidden="true"></span>
-      <span class="lp-auth-or__text"><%= t("auth.or") %></span>
-      <span class="lp-auth-or__line" aria-hidden="true"></span>
-    </div>
+    <% if show_or %>
+      <div class="lp-auth-or" role="separator" aria-label="<%= t("auth.or") %>">
+        <span class="lp-auth-or__line" aria-hidden="true"></span>
+        <span class="lp-auth-or__text"><%= t("auth.or") %></span>
+        <span class="lp-auth-or__line" aria-hidden="true"></span>
+      </div>
+    <% end %>
   <% else %>
     <%= button_to "/auth/google_oauth2",
           method: :post,
@@ -38,10 +41,12 @@
       </span>
     <% end %>
 
-    <div class="lp-auth-or" role="separator" aria-label="<%= t("auth.or") %>">
-      <span class="lp-auth-or__line" aria-hidden="true"></span>
-      <span class="lp-auth-or__text"><%= t("auth.or") %></span>
-      <span class="lp-auth-or__line" aria-hidden="true"></span>
-    </div>
+    <% if show_or %>
+      <div class="lp-auth-or" role="separator" aria-label="<%= t("auth.or") %>">
+        <span class="lp-auth-or__line" aria-hidden="true"></span>
+        <span class="lp-auth-or__text"><%= t("auth.or") %></span>
+        <span class="lp-auth-or__line" aria-hidden="true"></span>
+      </div>
+    <% end %>
   <% end %>
 <% end %>

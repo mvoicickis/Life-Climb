@@ -267,6 +267,12 @@ class User < ApplicationRecord
     name.to_s.strip.presence || email_address.to_s.split("@").first.to_s.titleize.presence || "there"
   end
 
+  # after_create ran when the guest had no email. Saving the climb is the first
+  # time a beta signup row can match this account.
+  def attach_beta_signup_referral!
+    copy_referred_by_from_beta_signup
+  end
+
   def ledger_points_today
     life_point_ledgers.where(created_at: Time.current.all_day).sum(:amount)
   end

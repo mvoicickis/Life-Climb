@@ -28,7 +28,8 @@
 .lp-start-body:has(.lp-start-welcome),
 .lp-start-body:has(.lp-start-animal),
 .lp-start-body:has(.lp-start-frame),
-.lp-start-body:has(.lp-start-date) {
+.lp-start-body:has(.lp-start-date),
+.lp-start-body:has(.lp-start-save) {
   background: var(--lp-ink);
 }
 
@@ -1190,7 +1191,236 @@
   text-align: center;
 }
 
+.lp-start-save {
+  position: relative;
+  max-width: 30rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--lp-ink);
+  color: var(--lp-ink);
+}
+
+.lp-start-save__scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 390 / 661;
+  pointer-events: none;
+}
+
+.lp-start-save__mountain,
+.lp-start-save__path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lp-start-save__animal {
+  position: absolute;
+  left: 39%;
+  top: 42.4%;
+  width: 14.4%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: var(--lp-radius-pill);
+  border: 3px solid var(--lp-surface);
+  object-fit: cover;
+  box-shadow: var(--lp-shadow-card);
+}
+
+.lp-start-save__date {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: var(--lp-type-13);
+  font-weight: var(--lp-weight-900);
+  color: var(--lp-forest-deep);
+  line-height: 1.2;
+}
+
+.lp-start-save__sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  padding: 1.15rem 1.15rem calc(0.85rem + var(--lp-safe-bottom));
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--lp-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.lp-start-save__sheet h1 {
+  margin: 0;
+  font-size: var(--lp-type-28);
+  line-height: 1.15;
+  font-weight: var(--lp-weight-900);
+  text-wrap: balance;
+}
+
+.lp-start-save__lead {
+  margin: 0;
+  font-size: var(--lp-type-15);
+  font-weight: var(--lp-weight-700);
+  color: var(--lp-muted);
+  line-height: 1.35;
+}
+
+.lp-start-save__email {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  border-radius: var(--lp-radius-pill);
+  border: 2px solid var(--lp-border);
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-900);
+  text-decoration: none;
+}
+
+.lp-start-save__later-form {
+  margin: 0;
+}
+
+.lp-start-save__later {
+  display: block;
+  width: 100%;
+  min-height: var(--lp-tap);
+  border: 0;
+  background: transparent;
+  color: var(--lp-ink);
+  font-family: inherit;
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-800);
+}
+
+.lp-start-save__legal {
+  margin: 0;
+  text-align: center;
+  font-size: var(--lp-type-13);
+  font-weight: var(--lp-weight-700);
+}
+
+.lp-start-save__legal a {
+  color: var(--lp-muted);
+  text-decoration: none;
+}
+
+/* Google and email are two equal choices here, so they get the same shape. */
+.lp-start-save .lp-auth-google-btn__inner {
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  padding-block: 0;
+  border: 2px solid var(--lp-border);
+  border-radius: var(--lp-radius-pill);
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-900);
+  box-shadow: none;
+}
+
+.lp-start-save .lp-auth-google-hint {
+  margin: 0;
+  font-size: var(--lp-type-15);
+  color: var(--lp-muted);
+}
+
+.lp-start-save-email .lp-start-date__window {
+  position: relative;
+}
+
+.lp-start-save-email__close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lp-tap);
+  height: var(--lp-tap);
+  color: var(--lp-ink);
+  font-size: var(--lp-type-28);
+  font-weight: var(--lp-weight-900);
+  text-decoration: none;
+}
+
+.lp-start-save-email__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.lp-start-save-email__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  font-weight: var(--lp-weight-800);
+}
+
+.lp-start-save-email__field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--lp-tap);
+  padding: 0 0.85rem;
+  border: 2px solid var(--lp-border);
+  border-radius: var(--lp-radius-field);
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: var(--lp-weight-700);
+}
+
+.lp-start-save-email__password-row {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.lp-start-save-email__password-row input {
+  padding-right: 4.2rem;
+}
+
+.lp-start-save-email__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: var(--lp-tap);
+  min-width: var(--lp-tap);
+  padding: 0 0.85rem;
+  border: 0;
+  background: transparent;
+  color: var(--lp-forest-deep);
+  font-family: inherit;
+  font-size: var(--lp-type-15);
+  font-weight: var(--lp-weight-900);
+}
+
+.lp-start-save-email__hint {
+  margin: 0;
+  font-size: var(--lp-type-13);
+  font-weight: var(--lp-weight-800);
+  color: var(--lp-muted);
+}
+
+.lp-start-save-email__hint.is-good {
+  color: var(--lp-forest-deep);
+}
+
 @media (max-height: 700px) {
+  .lp-start-save__sheet { gap: 0.4rem; padding-top: 0.85rem; }
+  .lp-start-save .lp-auth-google-btn__inner,
+  .lp-start-save__email { min-height: var(--lp-tap); }
   .lp-start-day h1 { padding-top: calc(var(--lp-safe-top) + 1.2rem); }
   .lp-start-day__big { font-size: 4.5rem; }
   .lp-start-day__climbed { font-size: 2.1rem; }
