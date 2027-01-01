@@ -53,6 +53,7 @@ export default class extends Controller {
     this.keepButtons.forEach((button) => {
       button.disabled = true
     })
+    this.showKeep()
   }
 
   wakeAfterFailure = (event) => {
@@ -65,6 +66,7 @@ export default class extends Controller {
       button.disabled = false
     })
     this.sync()
+    this.showKeep()
   }
 
   sync() {
@@ -76,6 +78,21 @@ export default class extends Controller {
       chip.classList.toggle("is-picked", chip.dataset.words === words)
     })
     this.showLeft()
+    this.showKeep()
+  }
+
+  showKeep() {
+    const words = this.hasFieldTarget ? this.fieldTarget.value.trim() : ""
+    const hide = words.length > 0
+    this.keepButtons.forEach((button) => {
+      button.classList.toggle("is-away", hide)
+      button.setAttribute("aria-hidden", hide ? "true" : "false")
+      if (hide) {
+        button.setAttribute("tabindex", "-1")
+      } else {
+        button.removeAttribute("tabindex")
+      }
+    })
   }
 
   showLeft() {

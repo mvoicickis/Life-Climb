@@ -2,13 +2,31 @@
 
 <%= render layout: "starts/sheet", locals: {
   animal_key: @animal_key,
-  line_1: t("start.win_animal_line_1"),
-  line_2: t("start.win_animal_line_2"),
+  line_1: t("start.now_animal_line_1"),
+  line_2: t("start.now_animal_line_2"),
   back_path: start_win_path,
   step: 3,
   sign_words: @goal_words,
-  fallback_words: @goal_words
+  fallback_words: @goal_words,
+  camp: true
 } do %>
   <h1><%= t("start.now_title") %></h1>
-  <p class="lp-start-now__battle"><%= @win_words %></p>
+
+  <% if @win_error.present? %>
+    <p class="lp-start-goal__alert" role="alert"><%= @win_error %></p>
+  <% end %>
+
+  <div data-controller="start-win">
+    <%= form_with url: start_now_path, method: :post, class: "lp-start-goal__form", data: { action: "submit->start-win#send" } do %>
+      <div class="lp-start-now__row">
+        <p class="lp-start-now__battle"><%= @win_words %></p>
+        <button type="submit" class="lp-start-now__circle" aria-label="<%= t("start.now_did_it") %>"></button>
+      </div>
+      <button type="submit" class="lp-start-goal__next"><%= t("start.now_did_it") %></button>
+    <% end %>
+
+    <%= form_with url: start_later_path, method: :post, class: "lp-start-goal__form", data: { action: "submit->start-win#send" } do %>
+      <button type="submit" class="lp-start-goal__keep"><%= t("start.now_later") %></button>
+    <% end %>
+  </div>
 <% end %>

@@ -109,6 +109,9 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
       get start_clear_path
       get start_win_path
       get start_now_path
+      get start_later_path
+      get start_won_path
+      get start_day_path
     end
   end
 
@@ -761,6 +764,12 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
 
     guest.update!(start_draft: { "goal" => "Get fit", "goal_ready" => true, "win" => "Do 10 squats", "win_ready" => true })
     get dashboard_path
+    assert_redirected_to start_win_path
+    get start_now_path
+    assert_redirected_to start_win_path
+
+    NewStart::PlantFirstWin.call(user: guest, goal_words: "Get fit", win_words: "Do 10 squats")
+    get dashboard_path
     assert_redirected_to start_now_path
     get start_path
     assert_redirected_to start_now_path
@@ -782,7 +791,17 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to start_goal_path
     get start_now_path
     assert_redirected_to start_goal_path
+    get start_later_path
+    assert_redirected_to start_goal_path
+    get start_won_path
+    assert_redirected_to start_goal_path
+    get start_day_path
+    assert_redirected_to start_goal_path
     post start_win_path, params: { win: "Do 10 squats" }
+    assert_redirected_to start_goal_path
+    post start_now_path
+    assert_redirected_to start_goal_path
+    post start_later_path
     assert_redirected_to start_goal_path
   end
 
@@ -821,10 +840,25 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     get start_now_path
     assert_redirected_to root_path
 
+    get start_later_path
+    assert_redirected_to root_path
+
+    get start_won_path
+    assert_redirected_to root_path
+
+    get start_day_path
+    assert_redirected_to root_path
+
     post start_goal_path, params: { goal: "Get fit" }
     assert_redirected_to root_path
 
     post start_win_path, params: { win: "Do 10 squats" }
+    assert_redirected_to root_path
+
+    post start_now_path
+    assert_redirected_to root_path
+
+    post start_later_path
     assert_redirected_to root_path
   end
 
@@ -969,18 +1003,21 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     guest = guest_with_animal!
     post start_goal_path, params: { goal: "Run a 10K" }
     post start_win_path, params: { win: "Put your shoes by the door" }
+    post start_now_path
 
     battle = guest.strategy_goals.for_kind("day").first
     todo = guest.daily_todos.first
-    battle.update!(completed_at: Time.current)
-    todo.update!(completed_at: Time.current)
+    draft = guest.reload.start_draft
 
     post start_goal_path, params: { goal: "Learn piano" }
+    assert_redirected_to start_won_path
     post start_win_path, params: { win: "Listen for one minute" }
+    assert_redirected_to start_won_path
 
     guest.reload
-    assert_equal "Learn piano", guest.life_journeys.first.title
-    assert_equal "Learn piano", guest.strategy_goals.for_kind("goal").first.title
+    assert_equal draft, guest.start_draft
+    assert_equal "Run a 10K", guest.life_journeys.first.title
+    assert_equal "Run a 10K", guest.strategy_goals.for_kind("goal").first.title
     assert_equal "Put your shoes by the door", battle.reload.title
     assert_equal "Put your shoes by the door", todo.reload.title
     assert_equal 1, guest.strategy_goals.for_kind("day").count
@@ -1069,16 +1106,319 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     post start_goal_path, params: { goal: "Save 1,000" }
     get start_win_path
     assert_select "button[data-words=?]", "Put 1 coin in a jar"
+    assert_select "button[data-words=?]", "See how much you have now"
+    assert_select "button[data-words=?]", "Write down one thing you bought"
+    assert_select "button[data-words=?]", "Write down the price", count: 0
     assert_select "button[data-words=?]", "Learn one new word", count: 0
 
     post start_goal_path, params: { goal: "Pay off 500" }
     get start_win_path
     assert_select "button[data-words=?]", "Put 1 coin in a jar"
 
+    post start_goal_path, params: { goal: "Save for a trip" }
+    get start_win_path
+    assert_select "button[data-words=?]", "Put 1 coin in a jar"
+    assert_select "button[data-words=?]", "Write down the price"
+    assert_select "button[data-words=?]", "Find a photo of it"
+    assert_select "button[data-words=?]", "See how much you have now", count: 0
+
     post start_goal_path, params: { goal: "Learn Italian" }
     get start_win_path
     assert_select "button[data-words=?]", "Learn one new word"
     assert_select "button[data-words=?]", "Put 1 coin in a jar", count: 0
+  end
+
+  test "1.7 shows the first win, the tent and both choices" do
+    guest = plant_first_battle!
+    long = "P" * 50
+    guest.strategy_goals.for_kind("day").first.update!(title: long)
+    guest.daily_todos.first.update!(title: long)
+    guest.update!(start_draft: guest.reload.start_draft.merge("win" => long))
+
+    get start_now_path
+
+    assert_response :success
+    assert_match "Do it now.", response.body
+    assert_match "I’ll wait here.", response.body
+    assert_match "Your first win", response.body
+    assert_match long, response.body
+    assert_match "First camp", response.body
+    assert_match "I did it!", response.body
+    assert_match "I will do it later today", response.body
+    assert_select "img[src*='mountain_trail_night_v2']"
+    assert_select "img[src*='avatars/cut/fox']"
+    assert_select "img[src*='camp_tent_green']"
+    assert_select ".lp-start-frame__sign"
+    assert_select ".lp-start-frame__bubble"
+    assert_select "button.lp-start-now__circle[type=submit]"
+    assert_select "button.lp-start-goal__next", text: "I did it!"
+    assert_select "form[action=?]", start_later_path
+    assert_select "a.lp-start-frame__back[href=?]", start_win_path
+    assert_select "[data-controller~='start-win']"
+    assert_select "[data-controller~='start-goal']", count: 0
+    css = Rails.root.join("app/assets/stylesheets/start.css").read
+    assert_includes css, ".lp-start-now__battle"
+    assert_includes css, "overflow-wrap: anywhere"
+  end
+
+  test "winning the first battle marks Today done and gives points once" do
+    guest = plant_first_battle!
+    points = guest.reload.total_points
+
+    post start_now_path
+
+    assert_redirected_to start_won_path
+    guest.reload
+    battle = guest.strategy_goals.for_kind("day").first
+    todo = guest.daily_todos.first
+    assert battle.completed?
+    assert todo.completed?
+    assert_equal points + GameRules::BATTLE_TODO_LP, guest.total_points
+    assert_equal 1, guest.daily_todos.where.not(completed_at: nil).count
+    assert guest.needs_onboarding?
+    assert_nil guest.onboarding_completed_at
+    assert_nil session[:ap_gained]
+    assert_nil flash[:ap_gained]
+
+    get dashboard_path
+    assert_redirected_to start_won_path
+  end
+
+  test "a changed goal asks for the first win again before it can be won" do
+    guest = plant_first_battle!
+
+    post start_goal_path, params: { goal: "Get fit" }
+    get start_path
+    assert_redirected_to start_clear_path
+
+    post start_goal_path, params: { goal: "Learn piano" }
+    get start_path
+    assert_redirected_to start_win_path
+    get start_now_path
+    assert_redirected_to start_win_path
+    post start_now_path
+    assert_redirected_to start_win_path
+    assert_not guest.strategy_goals.for_kind("day").first.completed?
+
+    post start_win_path, params: { win: "Pick one song to learn" }
+    assert_redirected_to start_now_path
+    post start_now_path
+    assert_redirected_to start_won_path
+    assert_equal "Learn piano", guest.life_journeys.first.title
+    assert_equal "Pick one song to learn", guest.strategy_goals.for_kind("day").first.title
+    assert_equal 1, guest.life_journeys.count
+    assert_equal 1, guest.daily_todos.where.not(completed_at: nil).count
+  end
+
+  test "a second win POST gives no error and no extra points" do
+    guest = plant_first_battle!
+    post start_now_path
+    points = guest.reload.total_points
+    wins = guest.daily_todos.where.not(completed_at: nil).count
+
+    post start_now_path
+
+    assert_redirected_to start_won_path
+    assert_not_equal 500, response.status
+    guest.reload
+    assert_equal points, guest.total_points
+    assert_equal wins, guest.daily_todos.where.not(completed_at: nil).count
+    assert_equal 1, wins
+  end
+
+  test "a battle planted yesterday is won today in the climber time zone" do
+    guest = guest_with_animal!
+    guest.create_notification_preference!(time_zone: "Pacific/Auckland")
+    post start_goal_path, params: { goal: "Learn piano" }
+
+    travel_to Time.utc(2027, 1, 1, 10, 0, 0) do
+      post start_win_path, params: { win: "Pick one song to learn" }
+    end
+    assert_equal Date.new(2027, 1, 1), guest.daily_todos.first.scheduled_on
+
+    travel_to Time.utc(2027, 1, 2, 10, 0, 0) do
+      post start_now_path
+    end
+
+    assert_redirected_to start_won_path
+    todo = guest.daily_todos.where.not(completed_at: nil).first
+    assert_equal Date.new(2027, 1, 2), todo.scheduled_on
+    assert guest.strategy_goals.for_kind("day").first.reload.completed?
+  end
+
+  test "a failed first win shows the message and saves nothing" do
+    guest = plant_first_battle!
+    points = guest.reload.total_points
+    original = Battles::WinFromMountain.method(:call)
+    begin
+      Battles::WinFromMountain.define_singleton_method(:call) { |**| raise "boom" }
+      post start_now_path
+    ensure
+      Battles::WinFromMountain.define_singleton_method(:call, original)
+    end
+
+    assert_response :unprocessable_entity
+    assert_match "Not saved. Tap to try again.", response.body
+    assert_match "Your first win", response.body
+    assert_match "I did it!", response.body
+    guest.reload
+    assert_not guest.strategy_goals.for_kind("day").first.completed?
+    assert_not guest.daily_todos.first.completed?
+    assert_equal points, guest.total_points
+    assert guest.needs_onboarding?
+  end
+
+  test "1.9 shows the win and Continue opens Day 1" do
+    guest = plant_first_battle!
+    post start_now_path
+
+    get start_won_path
+
+    assert_response :success
+    assert_match "Yes!", response.body
+    assert_match "One step up!", response.body
+    assert_match "Your first win", response.body
+    assert_match "Put your shoes by the door", response.body
+    assert_match "Continue", response.body
+    assert_select ".lp-start-now__circle.is-won"
+    assert_select "a.lp-start-goal__next[href=?]", start_day_path, text: "Continue"
+    assert_no_match(/\bpoints?\b/i, response.body)
+    assert_no_match(/\bAP\b/, response.body)
+    assert_select "a.lp-start-frame__back", count: 0
+
+    get start_day_path
+    assert_response :success
+    assert_match "Day 1", response.body
+    assert_match "Put your shoes by the door", response.body
+    assert_select "a.lp-start-frame__back[href=?]", start_won_path
+    assert guest.reload.needs_onboarding?
+  end
+
+  test "after the win every earlier page and POST goes to won and changes nothing" do
+    guest = plant_first_battle!
+    post start_now_path
+    guest.reload
+    draft = guest.start_draft
+    animal = guest.avatar_key
+    goal_title = guest.life_journeys.first.title
+    battle_title = guest.strategy_goals.for_kind("day").first.title
+
+    [
+      [ :get, start_path ],
+      [ :get, start_animal_path ],
+      [ :post, start_animal_path, { avatar_key: "wolf" } ],
+      [ :get, start_goal_path ],
+      [ :post, start_goal_path, { goal: "Learn piano" } ],
+      [ :get, start_clear_path ],
+      [ :post, start_clear_path, { goal: "Run a 10K" } ],
+      [ :get, start_win_path ],
+      [ :post, start_win_path, { win: "Listen for one minute" } ],
+      [ :get, start_now_path ],
+      [ :post, start_now_path ],
+      [ :get, start_later_path ],
+      [ :post, start_later_path ]
+    ].each do |verb, path, params|
+      send(verb, path, params: params || {})
+      assert_redirected_to start_won_path, "#{verb} #{path}"
+    end
+
+    guest.reload
+    assert_equal draft, guest.start_draft
+    assert_equal animal, guest.avatar_key
+    assert_equal goal_title, guest.life_journeys.first.title
+    assert_equal battle_title, guest.strategy_goals.for_kind("day").first.title
+  end
+
+  test "without a planted battle now won later and day stay closed" do
+    guest = guest_with_animal!
+    post start_goal_path, params: { goal: "Run a 10K" }
+    guest.reload
+    guest.update!(start_draft: guest.start_draft.merge("win" => "Do 10 squats", "win_ready" => true))
+
+    get start_now_path
+    assert_redirected_to start_win_path
+    get start_won_path
+    assert_redirected_to start_win_path
+    get start_later_path
+    assert_redirected_to start_win_path
+    get start_day_path
+    assert_redirected_to start_win_path
+    post start_now_path
+    assert_redirected_to start_win_path
+    post start_later_path
+    assert_redirected_to start_win_path
+    assert_equal 0, guest.reload.life_journeys.count
+  end
+
+  test "later then /start then the win" do
+    guest = plant_first_battle!
+
+    post start_later_path
+    assert_redirected_to start_later_path
+    follow_redirect!
+    assert_response :success
+    assert_match "No problem.", response.body
+    assert_match "I’ll wait here.", response.body
+    assert_match "Come back later today", response.body
+    assert_match "Put your shoes by the door", response.body
+    assert_match "I am ready", response.body
+    assert_select "a.lp-start-goal__next[href=?]", start_now_path, text: "I am ready"
+    assert_select ".lp-start-frame__sheet", text: /Come back later today/
+    assert_select ".lp-start-frame__sheet", text: /remind/i, count: 0
+    assert_equal true, guest.reload.start_draft["later"]
+
+    get start_path
+    assert_redirected_to start_now_path
+
+    post start_now_path
+    assert_redirected_to start_won_path
+    assert guest.strategy_goals.for_kind("day").first.reload.completed?
+  end
+
+  test "the guest is still unfinished after the win" do
+    guest = plant_first_battle!
+    post start_now_path
+
+    guest.reload
+    assert guest.guest?
+    assert guest.needs_onboarding?
+    assert_nil guest.onboarding_completed_at
+
+    get start_won_path
+    assert_response :success
+    get dashboard_path
+    assert_redirected_to start_won_path
+  end
+
+  test "1.4 hides Keep while the field has words" do
+    source = Rails.root.join("app/javascript/controllers/start_goal_controller.js").read
+    css = Rails.root.join("app/assets/stylesheets/start.css").read
+
+    assert_includes source, "is-away"
+    assert_includes source, "aria-hidden"
+    assert_includes source, "tabindex"
+    assert_includes css, ".lp-start-goal__keep.is-away"
+    assert_includes css, "visibility: hidden"
+
+    guest_with_animal!
+    post start_goal_path, params: { goal: "Get fit" }
+    get start_clear_path
+    assert_select "button.lp-start-goal__keep"
+    assert_select "button.lp-start-goal__keep.is-away", count: 0
+
+    post start_clear_path, params: { goal: "   " }
+    assert_response :unprocessable_entity
+    assert_select "button.lp-start-goal__keep.is-away", count: 0
+  end
+
+  test "win buttons wake after an error and when the page comes back" do
+    source = Rails.root.join("app/javascript/controllers/start_win_controller.js").read
+
+    assert_includes source, "turbo:submit-end"
+    assert_includes source, "turbo:fetch-request-error"
+    assert_includes source, "pageshow"
+    assert_includes source, "disabled = true"
+    assert_includes source, "disabled = false"
   end
 
   test "admin ops page can turn the new start switch on" do
@@ -1106,6 +1446,13 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     guest = User.create_guest!(avatar_key: key, character: StartsController::ANIMAL_CHARACTERS.fetch(key))
     guest.mark_companion_pick_done!
     sign_in_as guest
+    guest
+  end
+
+  def plant_first_battle!
+    guest = guest_with_animal!
+    post start_goal_path, params: { goal: "Run a 10K" }
+    post start_win_path, params: { win: "Put your shoes by the door" }
     guest
   end
 end
