@@ -175,6 +175,11 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[type=button][data-words=?]", "Run a 10K"
     assert_select "button[type=button][data-words=?]", "Learn English"
     assert_select "button[type=button][data-words=?]", "Save for a trip"
+    assert_select "button[data-words=?] span[aria-hidden=true]", "Run a 10K", text: "🏃"
+    assert_select ".lp-start-frame.is-arrive"
+    assert_select ".lp-start-frame__sign b", text: "?"
+    assert_select ".lp-start-goal__sr", text: "Step 1 of 3"
+    assert_select ".lp-start-frame__bars i.is-on", count: 1
     assert_select "button[type=button][data-words=?]", "Read 12 books", count: 0
     assert_select "button[type=button][data-words=?]", "Lose 5 kg", count: 0
     assert_select "button[type=button][data-words=?]", "Learn piano", count: 0
@@ -316,6 +321,10 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Pick an easy one.", response.body
     assert_match "Easy is good!", response.body
     assert_select "img[src*='avatars/cut/fox']"
+    assert_select ".lp-start-frame__sign b", text: "1" + ("a" * 199)
+    assert_select ".lp-start-goal__sr", text: "Step 3 of 3"
+    assert_select ".lp-start-frame__bars i.is-on", count: 3
+    assert_no_match(/🏃/, guest.reload.start_draft["goal"].to_s)
   end
 
   test "starter idea skips 1.4 even with no digit" do
@@ -379,6 +388,35 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "img[src*='avatars/cut/#{key}']"
+      assert_select ".lp-start-frame--#{key}"
+    end
+  end
+
+  test "bird and wolf are mirrored and fox and bear are not" do
+    css = Rails.root.join("app/assets/stylesheets/start.css").read
+    assert_includes css, ".lp-start-frame--flip .lp-start-frame__animal img"
+    assert_includes css, "scaleX(-1)"
+
+    %w[bird wolf].each do |key|
+      guest = User.create_guest!(avatar_key: key, character: StartsController::ANIMAL_CHARACTERS.fetch(key))
+      guest.mark_companion_pick_done!
+      sign_in_as guest
+
+      get start_goal_path
+
+      assert_response :success
+      assert_select ".lp-start-frame--flip"
+    end
+
+    %w[fox bear].each do |key|
+      guest = User.create_guest!(avatar_key: key, character: StartsController::ANIMAL_CHARACTERS.fetch(key))
+      guest.mark_companion_pick_done!
+      sign_in_as guest
+
+      get start_goal_path
+
+      assert_response :success
+      assert_select ".lp-start-frame--flip", count: 0
     end
   end
 
@@ -393,11 +431,22 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Get fit is", response.body
     assert_match "a good start!", response.body
     assert_match "How will you know you made it?", response.body
-    assert_select "input[name=goal][value=?]", "Run a 10K"
+    assert_select "input[name=goal][placeholder=?]", "Write it here"
+    assert_select "input[name=goal][value=?]", "Run a 10K", count: 0
+    assert_select "input[name=goal][value=?]", "Get fit", count: 0
+    assert_select "input[name=goal]" do |fields|
+      assert fields.first["value"].to_s.strip.blank?
+    end
     assert_select "button[data-words=?]", "Do 20 push-ups"
-    assert_select "button.lp-start-goal__chip.is-picked[data-words=?]", "Run a 10K"
+    assert_select "button[data-words=?] span[aria-hidden=true]", "Run a 10K", text: "🏃"
+    assert_select "button.lp-start-goal__chip.is-picked", count: 0
+    assert_select "button.lp-start-goal__next[disabled]"
     assert_match "Keep “Get fit”", response.body
+    assert_select ".lp-start-frame__sign b", text: "Get fit"
+    assert_select ".lp-start-goal__sr", text: "Step 2 of 3"
+    assert_select ".lp-start-frame__bars i.is-on", count: 2
     assert_select "img[src*='avatars/cut/fox']"
+    assert_select ".lp-start-frame.is-arrive", count: 0
   end
 
   test "other unclear goals show their words and the keep button, not the fit choices" do
@@ -407,8 +456,14 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_response :success
-    assert_select "input[name=goal][value=?]", "Be happy"
+    assert_select "input[name=goal][placeholder=?]", "Write it here"
+    assert_select "input[name=goal][value=?]", "Be happy", count: 0
+    assert_select "input[name=goal]" do |fields|
+      assert fields.first["value"].to_s.strip.blank?
+    end
     assert_select "button[data-words=?]", "Do 20 push-ups", count: 0
+    assert_select "button.lp-start-goal__next[disabled]"
+    assert_select ".lp-start-frame__sign b", text: "Be happy"
     assert_match "Keep “Be happy”", response.body
   end
 
@@ -420,10 +475,46 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_response :success
-    assert_select "input[name=goal][value=?]", long
+    assert_select "input[name=goal]" do |fields|
+      assert fields.first["value"].to_s.strip.blank?
+    end
+    assert_select ".lp-start-frame__sign b", text: long
     assert_match "#{NewStart.short_goal(long, limit: 18)} is", response.body
     assert_match "Keep “#{NewStart.short_goal(long, limit: 22)}”", response.body
     assert_no_match "Keep “#{long}”", response.body
+  end
+
+  test "empty 1.4 stays with our own message" do
+    guest = guest_with_animal!
+    post start_goal_path, params: { goal: "Get fit" }
+
+    post start_clear_path, params: { goal: "   " }
+
+    assert_response :unprocessable_entity
+    assert_match "Type your goal.", response.body
+    assert_match "How will you know you made it?", response.body
+    assert_select "input[name=goal][placeholder=?]", "Write it here"
+    assert_select "button.lp-start-goal__next[disabled]"
+    guest.reload
+    assert_equal "Get fit", guest.start_draft["goal"]
+    assert_equal false, guest.start_draft["goal_ready"]
+  end
+
+  test "the sign shows the saved goal and escapes HTML" do
+    guest_with_animal!
+    post start_goal_path, params: { goal: "<b>Hi</b>" }
+    follow_redirect!
+
+    assert_response :success
+    assert_select ".lp-start-frame__sign b", text: "<b>Hi</b>"
+    assert_includes response.body, "&lt;b&gt;Hi&lt;/b&gt;"
+    assert_no_match(/<b>Hi<\/b>/, response.body)
+
+    get start_goal_path
+    assert_response :success
+    assert_select ".lp-start-frame__sign b", text: "<b>Hi</b>"
+    assert_select ".lp-start-frame.is-arrive", count: 0
+    assert_select "input[name=goal][value=?]", "<b>Hi</b>"
   end
 
   test "keep my words marks the goal ready" do
@@ -457,6 +548,8 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     get start_goal_path
     assert_response :success
     assert_select "input[name=goal][value=?]", "Get fit"
+    assert_select ".lp-start-frame__sign b", text: "Get fit"
+    assert_select ".lp-start-frame.is-arrive", count: 0
 
     get start_clear_path
     assert_select "a.lp-start-frame__back[href=?][aria-label=?]", start_goal_path, "Back"

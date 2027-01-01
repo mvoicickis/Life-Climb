@@ -26,6 +26,8 @@ export default class extends Controller {
 
     this.fieldTarget.value = event.currentTarget.dataset.words || ""
     this.sync()
+    this.fieldTarget.dispatchEvent(new Event("input", { bubbles: true }))
+    this.dispatch("picked")
   }
 
   typed() {

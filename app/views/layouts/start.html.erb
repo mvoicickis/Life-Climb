@@ -15,6 +15,7 @@
     <%= render "shared/nunito_fonts", preload: true %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "start", "data-turbo-track": "reload" %>
+    <link rel="preload" href="<%= asset_path("mountain_trail_night_v2.webp") %>" as="image" fetchpriority="high">
     <%= javascript_importmap_tags %>
   </head>
   <body class="lp-start-body">

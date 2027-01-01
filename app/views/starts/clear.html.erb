@@ -1,12 +1,16 @@
 <% content_for :title, t("start.clear_title") %>
 <% short_goal = NewStart.short_goal(@goal_words, limit: 18) %>
 <% keep_goal = NewStart.short_goal(@goal_words, limit: 22) %>
+<% typed = @clear_words.to_s.strip %>
 
 <%= render layout: "starts/sheet", locals: {
   animal_key: @animal_key,
   line_1: t("start.clear_animal_line_1", goal: short_goal),
   line_2: t("start.clear_animal_line_2"),
-  back_path: start_goal_path
+  back_path: start_goal_path,
+  step: 2,
+  sign_words: typed.presence || @goal_words,
+  fallback_words: @goal_words
 } do %>
   <h1><%= t("start.clear_title") %></h1>
 
@@ -19,18 +23,21 @@
 
     <label class="lp-start-goal__field">
       <span class="lp-start-goal__sr"><%= t("start.goal_field_label") %></span>
-      <%= text_field_tag :goal, @clear_words, maxlength: TextLimits::TITLE_MAX, autocomplete: "off", data: { start_goal_target: "field", action: "input->start-goal#typed" } %>
+      <%= text_field_tag :goal, @clear_words, maxlength: TextLimits::TITLE_MAX, autocomplete: "off", placeholder: t("start.clear_placeholder"), data: { start_goal_target: "field", action: "input->start-goal#typed" } %>
     </label>
 
     <% if @fit_goal %>
       <div class="lp-start-goal__chips">
         <% t("start.fit_choices").each do |idea| %>
-          <button type="button" class="lp-start-goal__chip<%= " is-picked" if idea == @clear_words.to_s.strip %>" data-words="<%= idea %>" data-action="click->start-goal#fill"><%= idea %></button>
+          <% idea = idea.with_indifferent_access %>
+          <button type="button" class="lp-start-goal__chip" data-words="<%= idea[:words] %>" data-action="click->start-goal#fill">
+            <span aria-hidden="true"><%= idea[:emoji] %></span><%= idea[:words] %>
+          </button>
         <% end %>
       </div>
     <% end %>
 
-    <button type="submit" class="lp-start-goal__next" data-start-goal-target="next" <%= "disabled" if @clear_words.to_s.strip.blank? %>><%= t("start.goal_next") %></button>
+    <button type="submit" class="lp-start-goal__next" data-start-goal-target="next" <%= "disabled" if typed.blank? %>><%= t("start.goal_next") %></button>
     <button type="submit" name="keep" value="1" class="lp-start-goal__keep" data-keep="1"><%= t("start.clear_keep", goal: keep_goal) %></button>
   <% end %>
 <% end %>
