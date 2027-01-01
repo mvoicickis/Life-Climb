@@ -1133,7 +1133,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     long = "P" * 50
     guest.strategy_goals.for_kind("day").first.update!(title: long)
     guest.daily_todos.first.update!(title: long)
-    guest.update!(start_draft: guest.start_draft.merge("win" => long))
+    guest.update!(start_draft: guest.reload.start_draft.merge("win" => long))
 
     get start_now_path
 
@@ -1182,6 +1182,32 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
 
     get dashboard_path
     assert_redirected_to start_won_path
+  end
+
+  test "a changed goal asks for the first win again before it can be won" do
+    guest = plant_first_battle!
+
+    post start_goal_path, params: { goal: "Get fit" }
+    get start_path
+    assert_redirected_to start_clear_path
+
+    post start_goal_path, params: { goal: "Learn piano" }
+    get start_path
+    assert_redirected_to start_win_path
+    get start_now_path
+    assert_redirected_to start_win_path
+    post start_now_path
+    assert_redirected_to start_win_path
+    assert_not guest.strategy_goals.for_kind("day").first.completed?
+
+    post start_win_path, params: { win: "Pick one song to learn" }
+    assert_redirected_to start_now_path
+    post start_now_path
+    assert_redirected_to start_won_path
+    assert_equal "Learn piano", guest.life_journeys.first.title
+    assert_equal "Pick one song to learn", guest.strategy_goals.for_kind("day").first.title
+    assert_equal 1, guest.life_journeys.count
+    assert_equal 1, guest.daily_todos.where.not(completed_at: nil).count
   end
 
   test "a second win POST gives no error and no extra points" do

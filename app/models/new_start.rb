@@ -150,18 +150,24 @@ class NewStart
     first_battle(user)&.completed?
   end
 
+  # A changed goal closes the first battle until the win is saved again.
+  # Without this the climber wins on a mountain that still has the old goal.
+  def self.first_battle_open?(user)
+    battle = first_battle(user)
+    battle.present? && !battle.completed? && goal_ready?(user) && win_ready?(user)
+  end
+
   def self.resume_path(user)
     helpers = Rails.application.routes.url_helpers
     words = goal_words(user)
-    battle = first_battle(user)
 
     if !animal_picked?(user)
       helpers.start_path
     elsif words.blank?
       helpers.start_goal_path
-    elsif battle&.completed?
+    elsif first_battle_won?(user)
       helpers.start_won_path
-    elsif battle.present?
+    elsif first_battle_open?(user)
       helpers.start_now_path
     elsif goal_ready?(user)
       helpers.start_win_path

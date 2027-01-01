@@ -389,8 +389,7 @@ class StartsController < ApplicationController
   end
 
   def first_battle_open?
-    battle = NewStart.first_battle(current_user)
-    battle.present? && !battle.completed?
+    NewStart.first_battle_open?(current_user)
   end
 
   def load_now_screen
