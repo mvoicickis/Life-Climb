@@ -31,30 +31,30 @@ class StartsController < ApplicationController
   end
 
   def animal
-    if NewStart.animal_picked?(current_user)
-      redirect_to NewStart.resume_path(current_user)
-      return
-    end
-
-    track_animal_view unless crawler?
+    load_animal_screen
+    track_animal_view unless crawler? || NewStart.animal_picked?(current_user)
     render :animal
   end
 
   def pick_animal
     if honeypot_filled?
+      load_animal_screen
       render :animal
       return
     end
 
     key = params[:avatar_key].to_s
     unless User::AVATAR_KEYS.include?(key)
+      load_animal_screen
       render :animal, status: :unprocessable_entity
       return
     end
 
+    already_picked = NewStart.animal_picked?(current_user)
+    previous_key = current_user&.avatar_key.to_s
     guest = persist_guest_animal!(key)
     start_new_session_for guest unless current_user&.guest?
-    Analytics::Track.call(name: "start_animal_picked", user: guest, properties: { animal: key })
+    track_animal_pick(guest, key, already_picked: already_picked, previous_key: previous_key)
     redirect_to start_goal_path
   end
 
@@ -392,9 +392,24 @@ class StartsController < ApplicationController
     Analytics::Track.call(name: "start_animal_viewed")
   end
 
+  def track_animal_pick(guest, key, already_picked:, previous_key:)
+    if already_picked
+      if previous_key != key
+        Analytics::Track.call(name: "start_animal_changed", user: guest, properties: { animal: key })
+      end
+    else
+      Analytics::Track.call(name: "start_animal_picked", user: guest, properties: { animal: key })
+    end
+  end
+
+  def load_animal_screen
+    @animal_key = current_user&.avatar_key
+  end
+
   def rate_limited_animal
     @rate_limited = true
     flash.now[:alert] = t("start.rate_limited")
+    load_animal_screen
     render :animal, status: :too_many_requests
   end
 

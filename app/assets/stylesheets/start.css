@@ -353,6 +353,29 @@
   opacity: 0.4;
 }
 
+.lp-start-animal__card.is-picked {
+  border-color: var(--lp-green);
+}
+
+.lp-start-animal__check {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: var(--lp-radius-pill);
+  background: var(--lp-green);
+  color: var(--lp-surface);
+  font-size: var(--lp-type-15);
+  font-weight: var(--lp-weight-900);
+  line-height: 1;
+  font-style: normal;
+}
+
 .lp-start-animal__photo {
   position: absolute;
   inset: 0;

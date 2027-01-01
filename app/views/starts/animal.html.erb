@@ -19,8 +19,12 @@
 
       <div class="lp-start-animal__grid">
         <% User::AVATAR_KEYS.each do |key| %>
-          <button type="submit" name="avatar_key" value="<%= key %>" class="lp-start-animal__card" data-action="click->start-animal#pick">
+          <% picked = @animal_key.to_s == key %>
+          <button type="submit" name="avatar_key" value="<%= key %>" class="lp-start-animal__card<%= " is-picked" if picked %>" aria-pressed="<%= picked %>" data-action="click->start-animal#pick">
             <%= image_tag "avatars/#{key}.webp", class: "lp-start-animal__photo", alt: "", decoding: "sync", fetchpriority: "high" %>
+            <% if picked %>
+              <i class="lp-start-animal__check" aria-hidden="true">✓</i>
+            <% end %>
             <span><%= t("climb_together.avatar.animals.#{key}") %></span>
           </button>
         <% end %>
