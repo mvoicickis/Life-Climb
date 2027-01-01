@@ -557,7 +557,8 @@
   animation: lp-start-say 0.35s 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
-.lp-start-frame__animal.is-jump {
+/* As strong as is-arrive above, so the animal also jumps on the first visit. */
+.lp-start-frame .lp-start-frame__animal.is-jump {
   animation: lp-start-jump 0.5s;
 }
 

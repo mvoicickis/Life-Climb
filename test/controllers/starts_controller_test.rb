@@ -321,7 +321,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Pick an easy one.", response.body
     assert_match "Easy is good!", response.body
     assert_select "img[src*='avatars/cut/fox']"
-    assert_select ".lp-start-frame__sign b", text: "Run a 10K"
+    assert_select ".lp-start-frame__sign b", text: "1" + ("a" * 199)
     assert_select ".lp-start-goal__sr", text: "Step 3 of 3"
     assert_select ".lp-start-frame__bars i.is-on", count: 3
     assert_no_match(/🏃/, guest.reload.start_draft["goal"].to_s)
