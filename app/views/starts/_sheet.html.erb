@@ -3,6 +3,7 @@
   flip = %w[bird wolf].include?(animal_key.to_s)
   fallback = local_assigns[:fallback_words].to_s
   sign_text = sign_words.to_s.strip.presence || fallback.strip.presence || "?"
+  sign_long = NewStart.sign_long?(sign_text)
 %>
 <% content_for :head do %>
   <link rel="preload" href="<%= asset_path("avatars/cut/#{animal_key}.webp") %>" as="image" fetchpriority="high">
@@ -15,7 +16,7 @@
   <%# The scene keeps the picture's shape, so the sign stays on the peak when the keyboard opens. %>
   <div class="lp-start-frame__scene" data-start-frame-target="scene">
     <%= image_tag "mountain_trail_night_v2.webp", class: "lp-start-frame__mountain", alt: "", decoding: "sync", fetchpriority: "high" %>
-    <div class="lp-start-frame__sign" data-start-frame-target="sign">
+    <div class="lp-start-frame__sign<%= " is-long" if sign_long %>" data-start-frame-target="sign">
       <small><%= t("start.goal_label") %></small>
       <b data-start-frame-target="signWords"><%= sign_text %></b>
     </div>

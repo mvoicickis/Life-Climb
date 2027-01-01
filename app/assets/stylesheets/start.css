@@ -421,7 +421,7 @@
   border-radius: var(--lp-radius-card);
   padding: 0.3rem 0.95rem 0.45rem;
   text-align: center;
-  white-space: nowrap;
+  max-width: 13.25rem;
   box-shadow: var(--lp-shadow-card);
   font-weight: var(--lp-weight-900);
 }
@@ -435,12 +435,18 @@
 }
 
 .lp-start-frame__sign b {
-  display: block;
-  max-width: 12.5rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
   font-size: var(--lp-type-17);
   line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.lp-start-frame__sign.is-long b {
+  font-size: var(--lp-type-15);
 }
 
 .lp-start-frame__sign::after {
@@ -721,6 +727,37 @@
 .lp-start-goal__chip.is-picked {
   border-color: var(--lp-green);
   background: var(--lp-green-soft);
+}
+
+.lp-start-goal__chips--list {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.lp-start-goal__chips--list .lp-start-goal__chip {
+  align-self: stretch;
+  justify-content: flex-start;
+  min-width: 0;
+  border-radius: var(--lp-radius-card);
+  text-align: left;
+  white-space: normal;
+}
+
+.lp-start-goal__left {
+  margin: -0.35rem 0 0;
+  min-height: 1rem;
+  color: var(--lp-muted);
+  font-size: var(--lp-type-13);
+  font-weight: var(--lp-weight-800);
+  text-align: right;
+}
+
+.lp-start-now__battle {
+  margin: 0;
+  font-size: var(--lp-type-17);
+  font-weight: var(--lp-weight-800);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .lp-start-goal__next {

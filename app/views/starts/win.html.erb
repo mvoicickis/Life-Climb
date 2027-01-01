@@ -10,4 +10,28 @@
   fallback_words: @goal_words
 } do %>
   <h1><%= t("start.win_title") %></h1>
+
+  <%= form_with url: start_win_path, method: :post, class: "lp-start-goal__form", data: { controller: "browser-timezone start-goal", action: "submit->start-goal#send", start_goal_left_template_value: t("start.letters_left") } do %>
+    <%= hidden_field_tag :time_zone, "", data: { browser_timezone_target: "field" } %>
+
+    <% if @win_error.present? %>
+      <p class="lp-start-goal__alert" role="alert"><%= @win_error %></p>
+    <% end %>
+
+    <div class="lp-start-goal__chips lp-start-goal__chips--list">
+      <% @win_ideas.each do |idea| %>
+        <button type="button" class="lp-start-goal__chip" data-words="<%= idea[:words] %>" data-action="click->start-goal#fill">
+          <span aria-hidden="true"><%= idea[:emoji] %></span><%= idea[:words] %>
+        </button>
+      <% end %>
+    </div>
+
+    <label class="lp-start-goal__field">
+      <span class="lp-start-goal__sr"><%= t("start.win_field_label") %></span>
+      <%= text_field_tag :win, @win_words, maxlength: NewStart::WORDS_MAX, autocomplete: "off", placeholder: t("start.win_placeholder"), data: { start_goal_target: "field", action: "input->start-goal#typed" } %>
+    </label>
+    <p class="lp-start-goal__left" data-start-goal-target="left" hidden></p>
+
+    <button type="submit" class="lp-start-goal__next" data-start-goal-target="next" <%= "disabled" if @win_words.to_s.strip.blank? %>><%= t("start.win_start") %></button>
+  <% end %>
 <% end %>

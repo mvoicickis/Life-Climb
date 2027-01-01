@@ -3,7 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // One tap sends the goal. Later taps do nothing until the answer is back.
 // If the internet drops, or the climber comes back to this page, Next works again.
 export default class extends Controller {
-  static targets = [ "field", "next" ]
+  static targets = [ "field", "next", "left" ]
+  static values = { leftTemplate: String }
 
   connect() {
     this.wake = this.wake.bind(this)
@@ -74,6 +75,21 @@ export default class extends Controller {
     this.element.querySelectorAll(".lp-start-goal__chip").forEach((chip) => {
       chip.classList.toggle("is-picked", chip.dataset.words === words)
     })
+    this.showLeft()
+  }
+
+  showLeft() {
+    if (!this.hasLeftTarget || !this.hasFieldTarget) return
+
+    const max = this.fieldTarget.maxLength
+    const left = max - this.fieldTarget.value.length
+    if (left <= 10 && left >= 0 && max > 0) {
+      this.leftTarget.hidden = false
+      this.leftTarget.textContent = this.leftTemplateValue.replace("%{count}", String(left))
+    } else {
+      this.leftTarget.hidden = true
+      this.leftTarget.textContent = ""
+    }
   }
 
   get keepButtons() {

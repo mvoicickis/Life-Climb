@@ -2317,6 +2317,68 @@ en:
     win_title: "Your first small win"
     win_animal_line_1: "Pick an easy one."
     win_animal_line_2: "Easy is good!"
+    win_placeholder: "Or write your own"
+    win_start: "Start now"
+    win_need: "Type your first win."
+    win_field_label: "Your first win"
+    letters_left: "%{count} left"
+    not_saved: "Not saved. Tap to try again."
+    now_title: "Your first win"
+    clear_animal_long_line_1: "That is"
+    win_ideas:
+      sport:
+        keys: [ "run", "10k", "5k", "marathon", "fit", "gym", "kg", "weight", "push-ups", "walk" ]
+        ideas:
+          - emoji: "👟"
+            words: "Put your shoes by the door"
+          - emoji: "🏋️"
+            words: "Do 10 squats"
+          - emoji: "💧"
+            words: "Drink a glass of water"
+      language:
+        keys: [ "English", "Spanish", "German", "language", "speak" ]
+        ideas:
+          - emoji: "💬"
+            words: "Learn one new word"
+          - emoji: "✏️"
+            words: "Write one sentence"
+          - emoji: "👋"
+            words: "Say hello out loud"
+      money:
+        keys: [ "save", "money", "trip", "travel", "buy", "debt" ]
+        ideas:
+          - emoji: "🪙"
+            words: "Put 1 coin in a jar"
+          - emoji: "✏️"
+            words: "Write down the price"
+          - emoji: "🖼️"
+            words: "Find a photo of it"
+      books:
+        keys: [ "read", "book", "books" ]
+        ideas:
+          - emoji: "📖"
+            words: "Read one page"
+          - emoji: "🛏️"
+            words: "Put a book by your bed"
+          - emoji: "✏️"
+            words: "Write down your next book"
+      music:
+        keys: [ "piano", "guitar", "sing", "music" ]
+        ideas:
+          - emoji: "🎵"
+            words: "Pick one song to learn"
+          - emoji: "🎧"
+            words: "Listen for one minute"
+          - emoji: "✏️"
+            words: "Write down why you want it"
+      other:
+        ideas:
+          - emoji: "✏️"
+            words: "Write why you want it"
+          - emoji: "⏰"
+            words: "Pick a time for tomorrow"
+          - emoji: "📱"
+            words: "Tell one friend"
     rate_limited: "Too many tries. Wait a bit and tap again."
   v2_onboarding:
     title: "Start your adventure"

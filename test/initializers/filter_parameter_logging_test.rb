@@ -33,4 +33,13 @@ class FilterParameterLoggingTest < ActiveSupport::TestCase
     assert_equal "[FILTERED]", filtered["start_draft"]
     assert_equal "Europe/Berlin", filtered["time_zone"]
   end
+
+  test "filters the win field and not other words that contain win" do
+    filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+
+    filtered = filter.filter("win" => "Do 10 squats", "window" => "goal-window", "winning" => "keep")
+    assert_equal "[FILTERED]", filtered["win"]
+    assert_equal "goal-window", filtered["window"]
+    assert_equal "keep", filtered["winning"]
+  end
 end

@@ -11,7 +11,7 @@
 } do %>
   <h1><%= t("start.goal_title") %></h1>
 
-  <%= form_with url: start_goal_path, method: :post, class: "lp-start-goal__form", data: { controller: "browser-timezone start-goal", action: "submit->start-goal#send" } do %>
+  <%= form_with url: start_goal_path, method: :post, class: "lp-start-goal__form", data: { controller: "browser-timezone start-goal", action: "submit->start-goal#send", start_goal_left_template_value: t("start.letters_left") } do %>
     <%= hidden_field_tag :time_zone, "", data: { browser_timezone_target: "field" } %>
 
     <% if @goal_error.present? %>
@@ -20,8 +20,9 @@
 
     <label class="lp-start-goal__field">
       <span class="lp-start-goal__sr"><%= t("start.goal_field_label") %></span>
-      <%= text_field_tag :goal, @goal_words, maxlength: TextLimits::TITLE_MAX, autocomplete: "off", placeholder: t("start.goal_placeholder"), data: { start_goal_target: "field", action: "input->start-goal#typed" } %>
+      <%= text_field_tag :goal, @goal_words, maxlength: NewStart::WORDS_MAX, autocomplete: "off", placeholder: t("start.goal_placeholder"), data: { start_goal_target: "field", action: "input->start-goal#typed" } %>
     </label>
+    <p class="lp-start-goal__left" data-start-goal-target="left" hidden></p>
 
     <div class="lp-start-goal__chips">
       <% t("start.goal_ideas").each do |idea| %>
