@@ -79,6 +79,7 @@ class FloatingCheckpointCreateTest < ApplicationSystemTestCase
     assert_selector "#mountain-trail.lp-trail.is-v4", wait: 5
 
     open_v4_plant_composer!
+    wait_until_still!(".lp-trail-plant.is-open")
     within(".lp-trail-plant.is-open") do
       fill_in "title", with: "Notifications camp"
       find(".lp-trail-plant__submit").click

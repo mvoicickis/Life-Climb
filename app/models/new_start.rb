@@ -39,7 +39,37 @@ class NewStart
     user&.guest? && user.avatar_key.present? && user.companion_pick_done?
   end
 
+  def self.draft_for(user)
+    raw = user&.start_draft
+    raw.is_a?(Hash) ? raw.stringify_keys : {}
+  end
+
+  def self.goal_words(user)
+    draft_for(user)["goal"].to_s
+  end
+
+  def self.goal_ready?(user)
+    draft_for(user)["goal_ready"] == true
+  end
+
+  def self.clip_words(value)
+    value.to_s.strip[0, TextLimits::TITLE_MAX].to_s
+  end
+
   def self.resume_path(user)
-    animal_picked?(user) ? Rails.application.routes.url_helpers.start_goal_path : Rails.application.routes.url_helpers.start_path
+    helpers = Rails.application.routes.url_helpers
+    words = goal_words(user)
+
+    if !animal_picked?(user)
+      helpers.start_path
+    elsif words.blank?
+      helpers.start_goal_path
+    elsif goal_ready?(user)
+      helpers.start_win_path
+    elsif GoalClear.needed?(words)
+      helpers.start_clear_path
+    else
+      helpers.start_win_path
+    end
   end
 end

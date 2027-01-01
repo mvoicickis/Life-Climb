@@ -65,6 +65,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
 
     assert_equal "[FILTERED]", filter.filter("key" => "test-start-door")["key"]
+    assert_equal "[FILTERED]", filter.filter("goal" => "Get fit")["goal"]
     assert_equal "Europe/Berlin", filter.filter("time_zone" => "Europe/Berlin")["time_zone"]
   end
 
@@ -103,6 +104,8 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
       get start_path
       get start_animal_path
       get start_goal_path
+      get start_clear_path
+      get start_win_path
     end
   end
 
@@ -162,7 +165,13 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_match "What is your big goal?", response.body
+    assert_match "The top of your mountain.", response.body
+    assert_match "Think big!", response.body
+    assert_select "img[src*='mountain_trail_night_v2']"
     assert_select "img[src*='avatars/fox']"
+    assert_select "input[name=goal][required]", count: 0
+    assert_select "button.lp-start-goal__next[disabled]"
+    assert_select "button[type=button][data-words=?]", "Run a 10K"
   end
 
   test "second POST keeps the same guest and only changes the animal" do
@@ -260,6 +269,221 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_match(%r{Disallow:\s*/start}, response.body)
   end
 
+  test "empty goal stays on 1.3 with our own message" do
+    guest = guest_with_animal!
+
+    post start_goal_path, params: { goal: "   " }
+
+    assert_response :unprocessable_entity
+    assert_match "Type your goal.", response.body
+    assert_match "What is your big goal?", response.body
+    assert_equal({}, guest.reload.start_draft)
+    assert_nil session[:goal]
+
+    post start_goal_path, params: { goal: "Get fit" }
+    post start_goal_path, params: { goal: "" }
+    assert_response :unprocessable_entity
+    assert_equal "Get fit", guest.reload.start_draft["goal"]
+  end
+
+  test "clear goal skips 1.4 and saves the trimmed words" do
+    guest = guest_with_animal!
+
+    post start_goal_path, params: { goal: "  Run a 10K  " }
+
+    assert_redirected_to start_win_path
+    guest.reload
+    assert_equal "Run a 10K", guest.start_draft["goal"]
+
+    long = "1" + ("a" * 200)
+    post start_goal_path, params: { goal: long }
+    assert_redirected_to start_win_path
+    assert_equal "1" + ("a" * 199), guest.reload.start_draft["goal"]
+    assert_equal true, guest.start_draft["goal_ready"]
+    assert_nil session[:goal]
+
+    follow_redirect!
+    assert_response :success
+    assert_match "Your first small win", response.body
+    assert_select "img[src*='avatars/fox']"
+  end
+
+  test "starter idea skips 1.4 even with no digit" do
+    guest_with_animal!
+
+    post start_goal_path, params: { goal: "learn english" }
+
+    assert_redirected_to start_win_path
+  end
+
+  test "unclear goal shows 1.4" do
+    guest_with_animal!
+
+    post start_goal_path, params: { goal: "Get fit" }
+
+    assert_redirected_to start_clear_path
+    follow_redirect!
+    assert_response :success
+    assert_match "Get fit is a good start", response.body
+    assert_match "How will you know you made it?", response.body
+    assert_select "input[name=goal][value=?]", "Run a 10K"
+    assert_select "button[data-words=?]", "Do 20 push-ups"
+    assert_match "Keep “Get fit”", response.body
+  end
+
+  test "other unclear goals show their words and the keep button, not the fit choices" do
+    guest_with_animal!
+
+    post start_goal_path, params: { goal: "Be happy" }
+    follow_redirect!
+
+    assert_response :success
+    assert_select "input[name=goal][value=?]", "Be happy"
+    assert_select "button[data-words=?]", "Do 20 push-ups", count: 0
+    assert_match "Keep “Be happy”", response.body
+  end
+
+  test "keep my words marks the goal ready" do
+    guest = guest_with_animal!
+    post start_goal_path, params: { goal: "Get fit" }
+
+    post start_clear_path, params: { keep: "1" }
+
+    assert_redirected_to start_win_path
+    guest.reload
+    assert_equal "Get fit", guest.start_draft["goal"]
+    assert_equal true, guest.start_draft["goal_ready"]
+  end
+
+  test "a clearer goal replaces the old words" do
+    guest = guest_with_animal!
+    post start_goal_path, params: { goal: "Get fit" }
+
+    post start_clear_path, params: { goal: "Do 20 push-ups" }
+
+    assert_redirected_to start_win_path
+    guest.reload
+    assert_equal "Do 20 push-ups", guest.start_draft["goal"]
+    assert_equal true, guest.start_draft["goal_ready"]
+  end
+
+  test "Back from 1.4 and from win keeps the saved words on 1.3" do
+    guest_with_animal!
+    post start_goal_path, params: { goal: "Get fit" }
+
+    get start_goal_path
+    assert_response :success
+    assert_select "input[name=goal][value=?]", "Get fit"
+
+    get start_clear_path
+    assert_select "a[href=?]", start_goal_path, text: "Back"
+
+    post start_clear_path, params: { keep: "1" }
+    get start_win_path
+    assert_select "a[href=?]", start_goal_path, text: "Back"
+
+    get start_goal_path
+    assert_response :success
+    assert_select "input[name=goal][value=?]", "Get fit"
+  end
+
+  test "changed words replace the old ones" do
+    guest = guest_with_animal!
+    post start_goal_path, params: { goal: "Get fit" }
+
+    post start_goal_path, params: { goal: "Learn piano" }
+
+    assert_redirected_to start_win_path
+    guest.reload
+    assert_equal "Learn piano", guest.start_draft["goal"]
+    assert_equal true, guest.start_draft["goal_ready"]
+  end
+
+  test "every resume step" do
+    guest = User.create_guest!
+    sign_in_as guest
+    get dashboard_path
+    assert_redirected_to start_path
+
+    guest.update!(avatar_key: "fox", character: "fox")
+    guest.mark_companion_pick_done!
+    get dashboard_path
+    assert_redirected_to start_goal_path
+    get start_path
+    assert_redirected_to start_goal_path
+
+    guest.update!(start_draft: { "goal" => "Get fit", "goal_ready" => false })
+    get dashboard_path
+    assert_redirected_to start_clear_path
+    get start_win_path
+    assert_redirected_to start_clear_path
+
+    guest.update!(start_draft: { "goal" => "Get fit", "goal_ready" => true })
+    get dashboard_path
+    assert_redirected_to start_win_path
+    get start_path
+    assert_redirected_to start_win_path
+    get start_clear_path
+    assert_redirected_to start_win_path
+    get start_goal_path
+    assert_response :success
+    assert_select "input[name=goal][value=?]", "Get fit"
+  end
+
+  test "jumping ahead by address sends the guest to the right step" do
+    guest_with_animal!
+
+    get start_clear_path
+    assert_redirected_to start_goal_path
+    get start_win_path
+    assert_redirected_to start_goal_path
+  end
+
+  test "blank time zone is saved from the goal form" do
+    guest = guest_with_animal!
+    assert_nil guest.notification_preference
+
+    post start_goal_path, params: { goal: "Learn piano", time_zone: "Europe/Riga" }
+
+    guest.reload
+    assert_equal "Europe/Riga", guest.notification_preference.time_zone
+    assert_equal 1, NotificationPreference.where(user_id: guest.id).count
+  end
+
+  test "saved zone stays and no second preference is made" do
+    guest = guest_with_animal!
+    guest.create_notification_preference!(time_zone: "Europe/Berlin")
+
+    post start_goal_path, params: { goal: "Learn piano", time_zone: "America/New_York" }
+
+    guest.reload
+    assert_equal "Europe/Berlin", guest.notification_preference.time_zone
+    assert_equal 1, NotificationPreference.where(user_id: guest.id).count
+  end
+
+  test "closed door stays closed" do
+    get start_goal_path
+    assert_redirected_to root_path
+
+    get start_clear_path
+    assert_redirected_to root_path
+
+    get start_win_path
+    assert_redirected_to root_path
+
+    post start_goal_path, params: { goal: "Get fit" }
+    assert_redirected_to root_path
+  end
+
+  test "goal Next works again when the internet drops" do
+    source = Rails.root.join("app/javascript/controllers/start_goal_controller.js").read
+
+    assert_includes source, "turbo:submit-end"
+    assert_includes source, "turbo:fetch-request-error"
+    assert_includes source, "this.nextTarget.disabled"
+    assert_includes source, "button.disabled = false"
+  end
+
   test "admin ops page can turn the new start switch on" do
     sign_in_as users(:admin)
 
@@ -277,5 +501,14 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to admin_ops_path
     assert AppSetting.truthy?("feature.new_start")
+  end
+
+  private
+
+  def guest_with_animal!(key = "fox")
+    guest = User.create_guest!(avatar_key: key, character: key)
+    guest.mark_companion_pick_done!
+    sign_in_as guest
+    guest
   end
 end

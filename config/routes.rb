@@ -13,6 +13,10 @@ Rails.application.routes.draw do
   get "start/animal", to: "starts#animal", as: :start_animal
   post "start/animal", to: "starts#pick_animal"
   get "start/goal", to: "starts#goal", as: :start_goal
+  post "start/goal", to: "starts#save_goal"
+  get "start/clear", to: "starts#clear", as: :start_clear
+  post "start/clear", to: "starts#save_clear"
+  get "start/win", to: "starts#win", as: :start_win
   get "blog", to: "blog#index", as: :blog
   get "blog/:slug", to: "blog#show", as: :blog_post
   get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }

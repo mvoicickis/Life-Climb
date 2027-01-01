@@ -63,6 +63,7 @@ class CampArrangeAddTest < ApplicationSystemTestCase
     assert_selector ".lp-trail-plant.is-open", wait: 3
     assert page.evaluate_script("document.body.classList.contains('is-arrange-open')")
 
+    wait_until_still!(".lp-trail-plant.is-open")
     within(".lp-trail-plant.is-open") do
       fill_in "title", with: "Delta camp"
       find(".lp-trail-plant__submit").click

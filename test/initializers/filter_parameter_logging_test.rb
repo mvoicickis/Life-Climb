@@ -24,4 +24,13 @@ class FilterParameterLoggingTest < ActiveSupport::TestCase
     author = filter.filter({ "author" => "Mareks" })
     assert_equal "Mareks", author["author"]
   end
+
+  test "filters start goal words" do
+    filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+
+    filtered = filter.filter("goal" => "Get fit", "start_draft" => { "goal" => "Get fit" }, "time_zone" => "Europe/Berlin")
+    assert_equal "[FILTERED]", filtered["goal"]
+    assert_equal "[FILTERED]", filtered["start_draft"]
+    assert_equal "Europe/Berlin", filtered["time_zone"]
+  end
 end
