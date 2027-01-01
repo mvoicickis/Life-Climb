@@ -2,19 +2,28 @@
 
 class NewStart
   # 1.4 question and ideas. Whole words only; case does not matter.
-  # Love is checked before money, so "Save my marriage" stays a love goal.
+  # Money is checked before trip, so "Save money to buy a car" still asks how much.
   class GoalGroup
-    GROUPS = %w[love debt money language fit].freeze
     AMOUNT_GROUPS = %w[debt money].freeze
+    NUMBER_GROUPS = {
+      "write" => "pages",
+      "books" => "books",
+      "earn" => nil
+    }.freeze
 
     def self.for(goal)
-      GROUPS.find { |group| matches?(goal, group) }
+      group = NewStart::GoalList.for_clear(goal)
+      return if group.blank?
+      return if NewStart::GoalList.goals_for(group).empty?
+
+      group
     end
 
     def self.question_for(goal)
       group = self.for(goal)
-      if group
-        I18n.t("start.goal_groups.#{group}.question")
+      question = group && NewStart::GoalList.question_for(group)
+      if question.present?
+        question
       else
         I18n.t("start.clear_title")
       end
@@ -24,7 +33,11 @@ class NewStart
       group = self.for(goal)
       return [] unless group
 
-      Array(I18n.t("start.goal_groups.#{group}.ideas")).map { |idea| idea.with_indifferent_access }
+      ideas_for_group(group)
+    end
+
+    def self.ideas_for_group(group)
+      NewStart::GoalList.goals_for(group)
     end
 
     def self.whole_goal(original, answer)
@@ -34,6 +47,8 @@ class NewStart
         "#{I18n.t("start.clear_#{group}_lead")} #{text}"
       elsif group == "language" && one_word?(text)
         "#{I18n.t("start.clear_language_lead")} #{big_first(text)}"
+      elsif NUMBER_GROUPS.key?(group) && (number = numbered_answer(text, NUMBER_GROUPS[group]))
+        I18n.t("start.clear_#{group}_goal", n: number)
       else
         text
       end
@@ -41,12 +56,29 @@ class NewStart
       NewStart.clip_words(finished)
     end
 
-    def self.matches?(goal, group)
-      Array(I18n.t("start.goal_groups.#{group}.keys")).any? { |word| NewStart::WinIdeas.whole_word?(goal, word) }
-    end
-
     def self.amount_answer?(text)
       text.match?(/\A(?:\d|\p{Sc})/)
+    end
+
+    def self.numbered_answer(text, extra_word)
+      parts = text.to_s.strip.split(/\s+/)
+      if extra_word.present?
+        return parts[0] if parts.one? && number?(parts[0])
+        return parts[0] if parts.size == 2 && number?(parts[0]) && parts[1].casecmp?(extra_word)
+      elsif money_amount?(text)
+        return text.to_s.strip
+      end
+
+      nil
+    end
+
+    # "300", "€300", "300 €" and "300 euros" are all an amount.
+    def self.money_amount?(text)
+      text.to_s.strip.match?(/\A(?:\p{Sc}\s?)?\d[\d.,]*k?(?:\s?(?:\p{Sc}|euros?|eur|dollars?|usd))?\z/i)
+    end
+
+    def self.number?(text)
+      text.to_s.match?(/\A(?:\p{Sc})?\d[\d.,]*k?\z|\A\d[\d.,]*k?\p{Sc}\z/i)
     end
 
     def self.one_word?(text)

@@ -7,6 +7,7 @@ class NewStart::GoalClearTest < ActiveSupport::TestCase
     assert NewStart::GoalClear.needed?("Get fit")
     assert NewStart::GoalClear.needed?("Be happy")
     assert NewStart::GoalClear.needed?("  get fit  ")
+    assert NewStart::GoalClear.needed?("Get clean")
   end
 
   test "clear when the goal has a digit" do
@@ -28,6 +29,16 @@ class NewStart::GoalClearTest < ActiveSupport::TestCase
     assert_not NewStart::GoalClear.needed?("Learn Latvian")
     assert NewStart::GoalClear.needed?("Learn a language")
     assert NewStart::GoalClear.needed?("Learn Spanish please")
+  end
+
+  test "clear when the goal is Learn Play or Learn to play plus one instrument" do
+    assert_not NewStart::GoalClear.needed?("Learn guitar")
+    assert_not NewStart::GoalClear.needed?("Play piano")
+    assert_not NewStart::GoalClear.needed?("play the violin")
+    assert_not NewStart::GoalClear.needed?("Learn to play drums")
+    assert_not NewStart::GoalClear.needed?("Learn to play the harp")
+    assert NewStart::GoalClear.needed?("Learn to play")
+    assert NewStart::GoalClear.needed?("Play piano please")
   end
 
   test "blank words do not open the clear step" do

@@ -135,6 +135,8 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=time_zone]", count: 1
     assert_select "input[name=company]", count: 1
     assert_select "form[data-controller~='start-animal']"
+    assert_select "button[name=avatar_key][aria-pressed=true]", count: 0
+    assert_select "meta[name=turbo-cache-control][content=?]", "no-cache"
   end
 
   test "animal cards work again when the internet drops" do
@@ -142,6 +144,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
 
     assert_includes source, "turbo:submit-end"
     assert_includes source, "turbo:fetch-request-error"
+    assert_includes source, "pageshow"
     assert_includes source, "card.disabled = false"
   end
 
@@ -200,6 +203,57 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Or start with one of these", response.body
   end
 
+  test "picked animal stays marked after a bad pick" do
+    guest_with_animal!("fox")
+
+    post start_animal_path, params: { avatar_key: "dragon", time_zone: "Europe/Berlin" }
+
+    assert_response :unprocessable_entity
+    assert_select "button[name=avatar_key][value=fox][aria-pressed=true]"
+    assert_select ".lp-start-animal__check", count: 1
+  end
+
+  test "changing the animal after a planted battle keeps the same guest and mountain" do
+    guest = plant_first_battle!
+    draft = guest.reload.start_draft
+    journeys = guest.life_journeys.count
+    goals = guest.strategy_goals.count
+    todos = guest.daily_todos.count
+    battle_title = guest.strategy_goals.for_kind("day").first.title
+
+    post start_animal_path, params: { avatar_key: "wolf", time_zone: "Europe/Berlin" }
+
+    assert_redirected_to start_goal_path
+    guest.reload
+    assert_equal "wolf", guest.avatar_key
+    assert_equal "raven", guest.character
+    assert_equal draft, guest.start_draft
+    assert_equal 1, guest.life_journeys.count
+    assert_equal 1, guest.strategy_goals.for_kind("day").count
+    assert_equal journeys, guest.life_journeys.count
+    assert_equal goals, guest.strategy_goals.count
+    assert_equal todos, guest.daily_todos.count
+    assert_equal battle_title, guest.strategy_goals.for_kind("day").first.title
+    assert_equal 1, User.where(guest: true, id: guest.id).count
+
+    get start_goal_path
+    assert_select "img[src*='avatars/cut/wolf']"
+  end
+
+  test "animal mark uses a green border and a check on the top left" do
+    css = Rails.root.join("app/assets/stylesheets/start.css").read
+
+    assert_includes css, ".lp-start-animal__card.is-picked"
+    assert_includes css, "border-color: var(--lp-green)"
+    assert_includes css, ".lp-start-animal__check"
+    picked = css[/\.lp-start-animal__check \{[\s\S]*?\}/]
+    assert picked.present?
+    assert_includes picked, "left:"
+    assert_no_match(/right:/, picked)
+    assert_includes picked, "var(--lp-start-cta)"
+    assert_includes picked, "var(--lp-surface)"
+  end
+
   test "second POST keeps the same guest and only changes the animal" do
     AppSetting.write("feature.new_start", "true")
 
@@ -213,6 +267,30 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     guest.reload
     assert_equal "wolf", guest.avatar_key
     assert_equal "raven", guest.character
+    assert_redirected_to start_goal_path
+  end
+
+  test "a later animal is start_animal_changed, the same animal is silent" do
+    AppSetting.write("feature.new_start", "true")
+
+    post start_animal_path, params: { avatar_key: "fox", time_zone: "Europe/Berlin" }
+    guest = User.where(guest: true).order(:id).last
+
+    assert_difference -> { UserEvent.named("start_animal_changed").count }, 1 do
+      assert_no_difference -> { UserEvent.named("start_animal_picked").count } do
+        post start_animal_path, params: { avatar_key: "wolf", time_zone: "Europe/Berlin" }
+      end
+    end
+
+    assert_no_difference [
+      -> { UserEvent.named("start_animal_changed").count },
+      -> { UserEvent.named("start_animal_picked").count }
+    ] do
+      post start_animal_path, params: { avatar_key: "wolf", time_zone: "Europe/Berlin" }
+    end
+
+    guest.reload
+    assert_equal "wolf", guest.avatar_key
     assert_redirected_to start_goal_path
   end
 
@@ -261,6 +339,16 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
 
     get start_path
     assert_redirected_to start_goal_path
+
+    assert_no_difference -> { UserEvent.named("start_animal_viewed").count } do
+      get start_animal_path
+    end
+    assert_response :success
+    assert_select "button[name=avatar_key][value=bear][aria-pressed=true]"
+    assert_select "button[name=avatar_key][value=fox][aria-pressed=false]"
+    assert_select "button[name=avatar_key][aria-pressed=true]", count: 1
+    assert_select ".lp-start-animal__card.is-picked", count: 1
+    assert_select ".lp-start-animal__check", count: 1
   end
 
   test "unfinished email person still goes to v2 onboarding" do
@@ -492,7 +580,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
       assert fields.first["value"].to_s.strip.blank?
     end
     assert_select "button[data-words=?]", "Lose 5 kg"
-    assert_select "button[data-words=?]", "Gain 3 kg of muscle"
+    assert_select "button[data-words=?]", "Exercise 100 times"
     assert_select "button[data-words=?]", "Run a 10K"
     assert_select "button[data-words=?] span[aria-hidden=true]", "Run a 10K", text: "🏃"
     assert_select "button[data-words=?]", "Do 20 push-ups", count: 0
@@ -509,12 +597,12 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
   test "other unclear goals show their words and the keep button, not the fit choices" do
     guest_with_animal!
 
-    post start_goal_path, params: { goal: "Be happy" }
+    post start_goal_path, params: { goal: "Get clean" }
     follow_redirect!
 
     assert_response :success
     assert_select "input[name=goal][placeholder=?]", "Write it here"
-    assert_select "input[name=goal][value=?]", "Be happy", count: 0
+    assert_select "input[name=goal][value=?]", "Get clean", count: 0
     assert_select "input[name=goal]" do |fields|
       assert fields.first["value"].to_s.strip.blank?
     end
@@ -522,8 +610,8 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[data-words=?]", "Lose 5 kg", count: 0
     assert_select ".lp-start-goal__chip", count: 0
     assert_select "button.lp-start-goal__next[disabled]"
-    assert_select ".lp-start-frame__sign b", text: "Be happy"
-    assert_match "Keep “Be happy”", response.body
+    assert_select ".lp-start-frame__sign b", text: "Get clean"
+    assert_match "Keep “Get clean”", response.body
     assert_match "How will you know you made it?", response.body
   end
 
@@ -535,7 +623,11 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
       "Get out of debt" => [ "How much do you want to pay off?", "Pay off 500", "Pay off 1,000", "Pay off 5,000" ],
       "Save money" => [ "How much?", "Save 500", "Save 1,000", "Save 5,000" ],
       "Learn a language" => [ "Which one?", "Learn English", "Learn Spanish", "Learn German" ],
-      "Get fit" => [ "What do you want most?", "Lose 5 kg", "Gain 3 kg of muscle", "Run a 10K" ]
+      "Get fit" => [ "What do you want most?", "Lose 5 kg", "Exercise 100 times", "Run a 10K" ],
+      "Find a husband" => [ "What will you do to meet someone?", "Go on 12 first dates", "Meet 20 new people", "Join 3 new groups" ],
+      "Write a book" => [ "How many pages?", "Write a book of 50 pages", "Write a book of 100 pages", "Write a book of 200 pages" ],
+      "Make more money" => [ "How much more each month?", "Earn 200 more a month", "Earn 500 more a month", "Earn 1,000 more a month" ],
+      "Be happy" => [ "What will help you?", "Go outside on 50 days", "Write down 100 good things", "Sleep 8 hours on 30 nights" ]
     }.each do |goal, expected|
       post start_goal_path, params: { goal: goal }
       follow_redirect!
@@ -707,6 +799,7 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=goal][value=?]", "Get fit"
     assert_select ".lp-start-frame__sign b", text: "Get fit"
     assert_select ".lp-start-frame.is-arrive", count: 0
+    assert_select "a.lp-start-frame__back[href=?][aria-label=?]", start_animal_path, "Back"
 
     get start_clear_path
     assert_select "a.lp-start-frame__back[href=?][aria-label=?]", start_goal_path, "Back"
@@ -1141,6 +1234,43 @@ class StartsControllerTest < ActionDispatch::IntegrationTest
     get start_win_path
     assert_select "button[data-words=?]", "Learn one new word"
     assert_select "button[data-words=?]", "Put 1 coin in a jar", count: 0
+
+    post start_goal_path, params: { goal: "Save money to buy a car" }
+    post start_clear_path, params: { keep: "1" }
+    get start_win_path
+    assert_select "button[data-words=?]", "Write down the price"
+    assert_select "button[data-words=?]", "Find a photo of it"
+    assert_select "button[data-words=?]", "See how much you have now", count: 0
+  end
+
+  test "Learn guitar and Play the piano skip 1.4" do
+    guest_with_animal!
+
+    post start_goal_path, params: { goal: "Learn guitar" }
+    assert_redirected_to start_win_path
+
+    post start_goal_path, params: { goal: "Play the piano" }
+    assert_redirected_to start_win_path
+  end
+
+  test "write books and earn numbers become a whole goal on 1.4" do
+    guest = guest_with_animal!
+
+    post start_goal_path, params: { goal: "Write a book" }
+    post start_clear_path, params: { goal: "80" }
+    assert_equal "Write a book of 80 pages", guest.reload.start_draft["goal"]
+
+    post start_goal_path, params: { goal: "Write a book" }
+    post start_clear_path, params: { goal: "80 pages" }
+    assert_equal "Write a book of 80 pages", guest.reload.start_draft["goal"]
+
+    post start_goal_path, params: { goal: "Read more books" }
+    post start_clear_path, params: { goal: "10" }
+    assert_equal "Read 10 books", guest.reload.start_draft["goal"]
+
+    post start_goal_path, params: { goal: "Make more money" }
+    post start_clear_path, params: { goal: "300" }
+    assert_equal "Earn 300 more a month", guest.reload.start_draft["goal"]
   end
 
   test "1.7 shows the first win, the tent and both choices" do

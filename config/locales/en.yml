@@ -2325,57 +2325,330 @@ en:
     clear_debt_lead: "Pay off"
     clear_money_lead: "Save"
     clear_language_lead: "Learn"
-    goal_groups:
+    clear_write_goal: "Write a book of %{n} pages"
+    clear_books_goal: "Read %{n} books"
+    clear_earn_goal: "Earn %{n} more a month"
+    instrument_names:
+      - "piano"
+      - "guitar"
+      - "violin"
+      - "cello"
+      - "drums"
+      - "flute"
+      - "trumpet"
+      - "saxophone"
+      - "ukulele"
+      - "bass"
+      - "accordion"
+      - "harp"
+    find_love_last_keys: [ "love", "girlfriend", "boyfriend", "dates", "dating", "amor", "novia", "novio" ]
+    goal_lists:
+      find_love:
+        keys: [ "find love", "find a relationship", "new relationship", "soulmate", "soul mate", "find a partner", "find partner", "find a girlfriend", "find a boyfriend", "find a wife", "find a husband", "find wife", "find husband", "get a girlfriend", "get a boyfriend", "get a wife", "get a husband", "first dates", "new people", "new groups", "encontrar el amor", "encontrar pareja" ]
+        question: "What will you do to meet someone?"
+        goals:
+          - emoji: "💛"
+            words: "Go on 12 first dates"
+          - emoji: "👋"
+            words: "Meet 20 new people"
+          - emoji: "🎉"
+            words: "Join 3 new groups"
+        wins:
+          - emoji: "✏️"
+            words: "Write what you want in love"
+          - emoji: "💛"
+            words: "Write one good thing about you"
+          - emoji: "👋"
+            words: "Tell one friend you are looking"
       love:
-        keys: [ "relationship", "marriage", "wife", "husband", "partner", "find love", "time with" ]
+        keys: [ "relationship", "marriage", "my wife", "my husband", "my partner", "better partner", "my girlfriend", "my boyfriend", "wife", "husband", "time with", "time for my", "family time", "with my family", "my kids", "12 dates", "call mom", "meet friends" ]
         question: "What will you do together?"
-        ideas:
+        goals:
           - emoji: "💛"
             words: "Go on 12 dates"
           - emoji: "📞"
             words: "Call Mom 20 times"
           - emoji: "👋"
             words: "Meet friends 12 times"
+        wins:
+          - emoji: "💌"
+            words: "Send a kind message"
+          - emoji: "📞"
+            words: "Call for two minutes"
+          - emoji: "📅"
+            words: "Pick a day to meet"
+      write:
+        keys: [ "write a book", "write my book", "write book", "writing a book", "finish my book", "novel", "author", "escribir un libro" ]
+        question: "How many pages?"
+        goals:
+          - emoji: "✏️"
+            words: "Write a book of 50 pages"
+          - emoji: "✏️"
+            words: "Write a book of 100 pages"
+          - emoji: "✏️"
+            words: "Write a book of 200 pages"
+        wins:
+          - emoji: "✏️"
+            words: "Write the first sentence"
+          - emoji: "📖"
+            words: "Pick a name for your book"
+          - emoji: "🪑"
+            words: "Put pen and paper on the table"
       debt:
-        keys: [ "debt", "debts", "debt-free", "loan", "loans", "pay off" ]
+        keys: [ "debt", "debts", "debt-free", "loan", "loans", "pay off", "deuda", "deudas" ]
         question: "How much do you want to pay off?"
-        ideas:
+        goals:
           - emoji: "💳"
             words: "Pay off 500"
           - emoji: "💳"
             words: "Pay off 1,000"
           - emoji: "💳"
             words: "Pay off 5,000"
+        wins:
+          - emoji: "🪙"
+            words: "Put 1 coin in a jar"
+          - emoji: "👀"
+            words: "See how much you have now"
+          - emoji: "✏️"
+            words: "Write down one thing you bought"
+      earn:
+        keys: [ "more money", "make money", "earn", "ganar dinero", "ganar más dinero" ]
+        question: "How much more each month?"
+        goals:
+          - emoji: "💵"
+            words: "Earn 200 more a month"
+          - emoji: "💵"
+            words: "Earn 500 more a month"
+          - emoji: "💵"
+            words: "Earn 1,000 more a month"
+        wins:
+          - emoji: "✏️"
+            words: "Write 3 things you are good at"
+          - emoji: "💡"
+            words: "Write one way to earn more"
+          - emoji: "👀"
+            words: "Find one thing you can sell"
+      business:
+        keys: [ "business", "company", "shop", "clients", "customers", "sell", "negocio", "empresa", "clientes", "vender" ]
+        question: "What do you want most?"
+        goals:
+          - emoji: "🤝"
+            words: "Get 10 customers"
+          - emoji: "🛒"
+            words: "Sell 100 things"
+          - emoji: "🏪"
+            words: "Open my own shop"
+        wins:
+          - emoji: "✏️"
+            words: "Write down what you sell"
+          - emoji: "👀"
+            words: "Write down who will buy it"
+          - emoji: "💬"
+            words: "Tell one friend about it"
+      job:
+        keys: [ "new job", "a job", "better job", "good job", "dream job", "find work", "find job", "get job", "job letters", "trabajo", "empleo" ]
+        question: "What will you do to get it?"
+        goals:
+          - emoji: "✉️"
+            words: "Send 20 job letters"
+          - emoji: "💬"
+            words: "Talk to 10 people about a job"
+          - emoji: "🎓"
+            words: "Learn 3 new things for a job"
+        wins:
+          - emoji: "✏️"
+            words: "Write 3 things you are good at"
+          - emoji: "👀"
+            words: "Find one job you like"
+          - emoji: "💬"
+            words: "Tell one friend about it"
+      trip:
+        keys: [ "trip", "travel", "flight", "hotel", "buy", "comprar", "viajar", "viaje" ]
+        wins:
+          - emoji: "🪙"
+            words: "Put 1 coin in a jar"
+          - emoji: "✏️"
+            words: "Write down the price"
+          - emoji: "🖼️"
+            words: "Find a photo of it"
       money:
-        keys: [ "save", "saving", "savings" ]
+        keys: [ "save", "saving", "savings", "money", "ahorrar" ]
         question: "How much?"
-        ideas:
+        goals:
           - emoji: "💰"
             words: "Save 500"
           - emoji: "💰"
             words: "Save 1,000"
           - emoji: "💰"
             words: "Save 5,000"
+        wins:
+          - emoji: "🪙"
+            words: "Put 1 coin in a jar"
+          - emoji: "👀"
+            words: "See how much you have now"
+          - emoji: "✏️"
+            words: "Write down one thing you bought"
       language:
-        keys: [ "language", "languages" ]
+        keys: [ "language", "languages", "speak", "inglés", "español", "alemán" ]
         question: "Which one?"
-        ideas:
+        goals:
           - emoji: "💬"
             words: "Learn English"
           - emoji: "💬"
             words: "Learn Spanish"
           - emoji: "💬"
             words: "Learn German"
-      fit:
-        keys: [ "fit", "shape", "healthy", "weight", "muscle", "muscles" ]
+        wins:
+          - emoji: "💬"
+            words: "Learn one new word"
+          - emoji: "✏️"
+            words: "Write one sentence"
+          - emoji: "👋"
+            words: "Say hello out loud"
+      food:
+        keys: [ "eat", "eating", "food", "cook", "cooking", "fruit", "vegetables", "comer", "cocinar" ]
+        question: "What will you do?"
+        goals:
+          - emoji: "🍳"
+            words: "Cook at home 50 times"
+          - emoji: "🍎"
+            words: "Eat fruit on 100 days"
+          - emoji: "🥕"
+            words: "Eat vegetables on 100 days"
+        wins:
+          - emoji: "💧"
+            words: "Drink a glass of water"
+          - emoji: "🍎"
+            words: "Eat one piece of fruit"
+          - emoji: "✏️"
+            words: "Write down one healthy meal"
+      calm:
+        keys: [ "happy", "happier", "calm", "stress", "peace", "relax", "sleep", "mental health", "good things", "outside", "feliz", "estrés", "dormir" ]
+        question: "What will help you?"
+        goals:
+          - emoji: "🌳"
+            words: "Go outside on 50 days"
+          - emoji: "✏️"
+            words: "Write down 100 good things"
+          - emoji: "😴"
+            words: "Sleep 8 hours on 30 nights"
+        wins:
+          - emoji: "🌬️"
+            words: "Take 5 slow breaths"
+          - emoji: "✏️"
+            words: "Write one good thing from today"
+          - emoji: "🌳"
+            words: "Look out of the window"
+      music:
+        keys: [ "piano", "guitar", "violin", "cello", "drums", "flute", "trumpet", "saxophone", "ukulele", "bass", "accordion", "harp", "sing", "singing", "song", "songs", "music", "guitarra", "música", "cantar" ]
         question: "What do you want most?"
-        ideas:
+        goals:
+          - emoji: "🎵"
+            words: "Learn 5 songs"
+          - emoji: "👏"
+            words: "Play music for my family"
+          - emoji: "📅"
+            words: "Play music on 100 days"
+        wins:
+          - emoji: "🎵"
+            words: "Pick one song to learn"
+          - emoji: "🎧"
+            words: "Listen for one minute"
+          - emoji: "✏️"
+            words: "Write down why you want it"
+      study:
+        keys: [ "study", "studying", "exam", "exams", "school", "university", "course", "grades", "estudiar", "examen" ]
+        question: "What do you want most?"
+        goals:
+          - emoji: "✅"
+            words: "Pass 3 exams"
+          - emoji: "📚"
+            words: "Study for 100 hours"
+          - emoji: "🎓"
+            words: "Finish my course"
+        wins:
+          - emoji: "📚"
+            words: "Put your books on the table"
+          - emoji: "⏰"
+            words: "Study for 2 minutes"
+          - emoji: "✏️"
+            words: "Write down one thing to learn"
+      books:
+        keys: [ "read", "reading", "a book", "my book", "books", "leer", "libros" ]
+        question: "How many books?"
+        goals:
+          - emoji: "📖"
+            words: "Read 6 books"
+          - emoji: "📖"
+            words: "Read 12 books"
+          - emoji: "📖"
+            words: "Read 24 books"
+        wins:
+          - emoji: "📖"
+            words: "Read one page"
+          - emoji: "🛏️"
+            words: "Put a book by your bed"
+          - emoji: "✏️"
+            words: "Write down your next book"
+      home:
+        keys: [ "my home", "my house", "my room", "my garden", "clean house", "rooms", "tidy", "at home", "give away", "mi casa" ]
+        question: "What will you do?"
+        goals:
+          - emoji: "🧹"
+            words: "Clean 5 rooms"
+          - emoji: "🔧"
+            words: "Fix 10 things at home"
+          - emoji: "📦"
+            words: "Give away 50 things"
+        wins:
+          - emoji: "🧹"
+            words: "Clean one small table"
+          - emoji: "🗑️"
+            words: "Throw away 3 things"
+          - emoji: "🛏️"
+            words: "Make your bed"
+      do_it:
+        keys: [ "procrastinating", "procrastination", "putting things off", "lazy", "discipline", "disciplined", "focus", "old tasks", "hard thing", "plan my day" ]
+        question: "What will you do?"
+        goals:
+          - emoji: "✅"
+            words: "Finish 10 old tasks"
+          - emoji: "⛰️"
+            words: "Do the hard thing first 30 times"
+          - emoji: "🗓️"
+            words: "Plan my day 50 times"
+        wins:
+          - emoji: "✏️"
+            words: "Write down one thing to finish"
+          - emoji: "⏰"
+            words: "Do one thing for 2 minutes"
+          - emoji: "🧹"
+            words: "Clean one small table"
+      fit:
+        keys: [ "fit", "exercise", "exercising", "work out", "workout", "sport", "sports", "swim", "swimming", "bike", "shape", "healthy", "weight", "muscle", "muscles", "run", "running", "race", "marathon", "gym", "kg", "push-ups", "walk", "adelgazar", "bajar de peso", "gimnasio", "correr" ]
+        question: "What do you want most?"
+        goals:
           - emoji: "⚖️"
             words: "Lose 5 kg"
           - emoji: "💪"
-            words: "Gain 3 kg of muscle"
+            words: "Exercise 100 times"
           - emoji: "🏃"
             words: "Run a 10K"
+        wins:
+          - emoji: "👟"
+            words: "Put your shoes by the door"
+          - emoji: "🏋️"
+            words: "Do 10 squats"
+          - emoji: "💧"
+            words: "Drink a glass of water"
+      other:
+        wins:
+          - emoji: "✏️"
+            words: "Write why you want it"
+          - emoji: "⏰"
+            words: "Pick a time for tomorrow"
+          - emoji: "📱"
+            words: "Tell one friend"
     clear_keep: "Keep “%{goal}”"
     win_title: "Your first small win"
     win_animal_line_1: "Pick an easy one."
@@ -2417,78 +2690,6 @@ en:
     date_next: "Next"
     save_title: "Save my climb"
     clear_animal_long_line_1: "That is"
-    win_ideas:
-      love:
-        keys: [ "relationship", "marriage", "wife", "husband", "partner", "find love", "time with", "dates", "call mom", "meet friends" ]
-        ideas:
-          - emoji: "💌"
-            words: "Send a kind message"
-          - emoji: "📞"
-            words: "Call for two minutes"
-          - emoji: "📅"
-            words: "Pick a day to meet"
-      sport:
-        keys: [ "run", "running", "race", "marathon", "fit", "gym", "kg", "weight", "push-ups", "walk", "muscle", "muscles", "healthy", "shape" ]
-        ideas:
-          - emoji: "👟"
-            words: "Put your shoes by the door"
-          - emoji: "🏋️"
-            words: "Do 10 squats"
-          - emoji: "💧"
-            words: "Drink a glass of water"
-      language:
-        keys: [ "language", "languages", "speak" ]
-        ideas:
-          - emoji: "💬"
-            words: "Learn one new word"
-          - emoji: "✏️"
-            words: "Write one sentence"
-          - emoji: "👋"
-            words: "Say hello out loud"
-      trip:
-        keys: [ "trip", "travel", "buy" ]
-        ideas:
-          - emoji: "🪙"
-            words: "Put 1 coin in a jar"
-          - emoji: "✏️"
-            words: "Write down the price"
-          - emoji: "🖼️"
-            words: "Find a photo of it"
-      money:
-        keys: [ "save", "money", "debt", "debts", "pay off", "saving", "savings", "loan", "loans" ]
-        ideas:
-          - emoji: "🪙"
-            words: "Put 1 coin in a jar"
-          - emoji: "👀"
-            words: "See how much you have now"
-          - emoji: "✏️"
-            words: "Write down one thing you bought"
-      books:
-        keys: [ "read", "book", "books" ]
-        ideas:
-          - emoji: "📖"
-            words: "Read one page"
-          - emoji: "🛏️"
-            words: "Put a book by your bed"
-          - emoji: "✏️"
-            words: "Write down your next book"
-      music:
-        keys: [ "piano", "guitar", "sing", "music" ]
-        ideas:
-          - emoji: "🎵"
-            words: "Pick one song to learn"
-          - emoji: "🎧"
-            words: "Listen for one minute"
-          - emoji: "✏️"
-            words: "Write down why you want it"
-      other:
-        ideas:
-          - emoji: "✏️"
-            words: "Write why you want it"
-          - emoji: "⏰"
-            words: "Pick a time for tomorrow"
-          - emoji: "📱"
-            words: "Tell one friend"
     rate_limited: "Too many tries. Wait a bit and tap again."
   v2_onboarding:
     title: "Start your adventure"
